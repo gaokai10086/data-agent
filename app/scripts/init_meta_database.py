@@ -8,8 +8,10 @@ from app.models.mysql import (  # noqa: F401，导入以注册全部 ORM 模型
     ColumnInfoMySQL,
     ColumnMetricMySQL,
     ColumnSemanticDraftMySQL,
+    GoldenSqlMySQL,
     MetricExampleMySQL,
     MetricInfoMySQL,
+    SchemaSnapshotMySQL,
     TableInfoMySQL,
     TableRelationMySQL,
 )
@@ -54,6 +56,55 @@ async def _ensure_metric_info_decomposition(connection) -> bool:
     return True
 
 
+async def _ensure_column(connection, table: str, column: str, ddl: str) -> bool:
+    """通用幂等补列：已存在返回 False，否则执行 DDL 并返回 True。"""
+    exists = await connection.execute(text("""
+        SELECT COUNT(*) FROM information_schema.columns
+        WHERE table_schema = DATABASE()
+          AND table_name = :table
+          AND column_name = :column
+    """), {"table": table, "column": column})
+    if exists.scalar():
+        return False
+    await connection.execute(text(ddl))
+    return True
+
+
+async def _ensure_lifecycle_columns(connection) -> list[str]:
+    """为逻辑失效改造幂等补齐 status/dropped_at/invalid_reason 列。"""
+    added: list[str] = []
+    columns = [
+        (
+            "table_info", "status",
+            "ALTER TABLE table_info ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'active' COMMENT '生命周期状态：active、dropped'",
+        ),
+        (
+            "table_info", "dropped_at",
+            "ALTER TABLE table_info ADD COLUMN dropped_at DATETIME NULL COMMENT '逻辑失效时间'",
+        ),
+        (
+            "column_info", "status",
+            "ALTER TABLE column_info ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'active' COMMENT '生命周期状态：active、dropped'",
+        ),
+        (
+            "column_info", "dropped_at",
+            "ALTER TABLE column_info ADD COLUMN dropped_at DATETIME NULL COMMENT '逻辑失效时间'",
+        ),
+        (
+            "table_relation", "status",
+            "ALTER TABLE table_relation ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'active' COMMENT '生命周期状态：active、dropped'",
+        ),
+        (
+            "metric_info", "invalid_reason",
+            "ALTER TABLE metric_info ADD COLUMN invalid_reason TEXT NULL COMMENT 'Schema 变更导致指标失效时的原因'",
+        ),
+    ]
+    for table, column, ddl in columns:
+        if await _ensure_column(connection, table, column, ddl):
+            added.append(f"{table}.{column}")
+    return added
+
+
 async def init_meta_database() -> None:
     """幂等创建 Meta 表；已存在的表不会被删除或覆盖。"""
     print("🚀 正在初始化 Meta 数据库表结构...")
@@ -65,14 +116,17 @@ async def init_meta_database() -> None:
             await connection.run_sync(Base.metadata.create_all)
             added = await _ensure_column_info_value_type(connection)
             decomposition_added = await _ensure_metric_info_decomposition(connection)
+            lifecycle_added = await _ensure_lifecycle_columns(connection)
         print("✅ Meta 数据库表结构初始化完成。")
         if added:
             print("   已为 column_info 补充 value_type 列，历史数据默认为 open。")
         if decomposition_added:
             print("   已为 metric_info 补充 decomposition 列，历史指标默认无拆解配置。")
+        if lifecycle_added:
+            print(f"   已补充逻辑失效列：{', '.join(lifecycle_added)}。")
         print(
             "   已确保存在：table_info、column_info、column_semantic_draft、table_relation、"
-            "metric_info、column_metric、metric_example"
+            "metric_info、column_metric、metric_example、schema_snapshot、golden_sql"
         )
     finally:
         await meta_client_manager.close()

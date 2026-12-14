@@ -35,6 +35,19 @@ class TableInfoMySQL(Base):
         default="",
         comment="表描述"
     )
+    status: Mapped[str] = mapped_column(
+        String(32),
+        default="active",
+        server_default="active",
+        nullable=False,
+        index=True,
+        comment="生命周期状态：active、dropped",
+    )
+    dropped_at: Mapped[object | None] = mapped_column(
+        DateTime,
+        nullable=True,
+        comment="逻辑失效时间",
+    )
     created_at: Mapped[object] = mapped_column(
         DateTime,
         server_default=func.now(),

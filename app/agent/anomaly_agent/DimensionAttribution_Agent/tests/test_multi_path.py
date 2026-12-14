@@ -146,3 +146,35 @@ class MultiBranchGraphTest(unittest.TestCase):
         self.assertEqual(len(result.paths), 1)
         self.assertEqual(result.paths[0].branch_stop_reason, "max_depth_reached")
         self.assertEqual(result.pending_tasks, [])
+
+    def test_fixed_path_drills_through_single_member_levels_to_store(self):
+        async def single_member_mid_run(input_data, runtime, *, dimension_column, parent_scope, task_id, depth, overall, **_):
+            if not parent_scope:
+                amounts = [("A", "40"), ("B", "30"), ("C", "20"), ("D", "10")]
+            else:
+                amounts = [(f"{dimension_column.rsplit('.', 1)[-1]}-{parent_scope[-1].member_value}",
+                            str(overall.comparison_value))]
+            members = [DimensionMemberAttribution(
+                group_value=name, comparison_value=Decimal(value), current_value=Decimal("0"),
+                change_amount=-Decimal(value), overall_contribution_rate=Decimal(value) / Decimal("100"),
+            ) for name, value in amounts]
+            reconciliation = ReconciliationResult(
+                comparison_sum=sum((m.comparison_value for m in members), Decimal("0")),
+                current_sum=Decimal("0"), summed_change_amount=-overall.comparison_value,
+                overall_comparison_value=overall.comparison_value, overall_current_value=overall.current_value,
+                overall_change_amount=overall.change_amount, comparison_matches=True,
+                current_matches=True, change_matches=True, tolerance=Decimal("0.01"),
+            )
+            return {"dimension": next(d for d in input_data.metric_context.dimensions if d.column == dimension_column),
+                    "task_id": task_id, "depth": depth, "parent_scope": parent_scope, "members": members,
+                    "reconciliation": reconciliation, "sql_by_period": {"2026-07": "SELECT 1", "2026-08": "SELECT 2"},
+                    "query_count": 2, "informative": not parent_scope, "null_member_present": False}
+
+        with patch.object(ATTRIBUTION_TOOL_REGISTRY["dimension_period_comparison"], "run", single_member_mid_run):
+            state = asyncio.run(dimension_attribution_graph.ainvoke({"input": self.input}))
+        result = state["result"]
+        self.assertIn(3, {p.depth for p in result.paths})
+        self.assertTrue(any(p.depth == 3 and p.dimension_column == "dim_store.store_name" for p in result.paths))
+        city_paths = [p for p in result.paths if p.depth == 2]
+        self.assertTrue(city_paths)
+        self.assertTrue(all(p.branch_status == "children_scheduled" for p in city_paths))

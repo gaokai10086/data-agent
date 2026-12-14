@@ -32,6 +32,7 @@ QUESTIONS = {
     "A": "为什么 2026 年 8 月北京销售额相比 7 月下降？请分析渠道贡献、订单量与客单价，并进一步诊断主要影响渠道的下降因素。",
     "B": "为什么 2026 年 8 月北京销售额相比 7 月下降？请进一步诊断主要影响因素。",
     "C": "为什么 2026 年 8 月北京销售额相比 7 月上涨？请进一步诊断原因。",
+    "E": "为什么2026-11销售额相比2025-11发生变化？",
 }
 
 
@@ -85,6 +86,17 @@ async def run(scenario: str) -> dict:
                 inspection and inspection.get("status") == "rejected"
                 and inspection.get("reason") == "direction_mismatch"
                 and not scoped and not business
+            )
+        elif scenario == "E":
+            attribution = next((item for item in observations if item.get("action_name") == "dimension_attribution"), None)
+            store_paths = [
+                path for path in (attribution.get("attribution_result") or {}).get("paths") or []
+                if path.get("dimension_column") == "dim_store.store_name" and path.get("depth") == 3
+            ] if attribution else []
+            acceptance = bool(
+                inspection and inspection.get("status") == "ready"
+                and state.get("analysis_result")
+                and store_paths
             )
         else:
             acceptance = bool(

@@ -19,6 +19,13 @@ from app.core.datasource.base import (
     ForeignKeyProfile,
     TableProfile,
 )
+from app.core.datasource.schema_snapshot import (
+    ColumnSnapshot,
+    ForeignKeySnapshot,
+    SchemaSnapshot,
+    TableSnapshot,
+    UniqueConstraintSnapshot,
+)
 from app.core.logging import logger
 
 
@@ -189,6 +196,129 @@ class MySQLConnector(BaseDatasourceConnector):
             ]
             logger.info(f"🔗 [MySQLConnector] 探测到数仓 [{self.database}] 外键关系: {len(foreign_keys)} 条")
             return foreign_keys
+
+    async def get_schema_snapshot(self) -> SchemaSnapshot:
+        """只读捕获整库物理 Schema 快照，包含完整类型、默认值与唯一约束。"""
+        from datetime import datetime, timezone
+
+        async with self.session_factory() as session:
+            table_rows = (
+                await session.execute(
+                    text("""
+                        SELECT table_name, table_comment
+                        FROM information_schema.tables
+                        WHERE table_schema = :db AND table_type = 'BASE TABLE'
+                        ORDER BY table_name
+                    """),
+                    {"db": self.database},
+                )
+            ).fetchall()
+
+            column_rows = (
+                await session.execute(
+                    text("""
+                        SELECT
+                            table_name,
+                            column_name,
+                            ordinal_position,
+                            column_type,
+                            data_type,
+                            is_nullable,
+                            column_default,
+                            column_key,
+                            column_comment,
+                            extra
+                        FROM information_schema.columns
+                        WHERE table_schema = :db
+                        ORDER BY table_name, ordinal_position
+                    """),
+                    {"db": self.database},
+                )
+            ).fetchall()
+
+            unique_rows = (
+                await session.execute(
+                    text("""
+                        SELECT table_name, index_name, column_name, seq_in_index
+                        FROM information_schema.statistics
+                        WHERE table_schema = :db
+                          AND non_unique = 0
+                          AND index_name <> 'PRIMARY'
+                        ORDER BY table_name, index_name, seq_in_index
+                    """),
+                    {"db": self.database},
+                )
+            ).fetchall()
+
+        tables: dict[str, TableSnapshot] = {
+            name: TableSnapshot(name=name, comment=(comment or ""))
+            for name, comment in table_rows
+        }
+
+        unique_columns: set[tuple[str, str]] = set()
+        unique_by_table: dict[str, dict[str, list[str]]] = {}
+        for table_name, index_name, column_name, _seq in unique_rows:
+            unique_columns.add((table_name, column_name))
+            unique_by_table.setdefault(table_name, {}).setdefault(index_name, []).append(column_name)
+
+        columns_by_table: dict[str, list[ColumnSnapshot]] = {}
+        for row in column_rows:
+            (
+                table_name, column_name, ordinal_position, column_type, data_type,
+                is_nullable, column_default, column_key, column_comment, extra,
+            ) = row
+            columns_by_table.setdefault(table_name, []).append(ColumnSnapshot(
+                name=column_name,
+                column_type=(column_type or "").upper(),
+                data_type=(data_type or "").upper(),
+                is_nullable=(is_nullable == "YES"),
+                column_default=None if column_default is None else str(column_default),
+                is_primary_key=(column_key == "PRI"),
+                is_unique=(table_name, column_name) in unique_columns,
+                comment=(column_comment or ""),
+                ordinal_position=int(ordinal_position),
+                extra=(extra or "").lower(),
+            ))
+
+        for table_name, table in tables.items():
+            columns = sorted(
+                columns_by_table.get(table_name, []),
+                key=lambda c: c.ordinal_position,
+            )
+            table.columns = columns
+            table.unique_constraints = [
+                UniqueConstraintSnapshot(name=name, columns=columns_of_index)
+                for name, columns_of_index in sorted(unique_by_table.get(table_name, {}).items())
+            ]
+
+        foreign_key_groups: dict[tuple[str, str, str], tuple[list[str], list[str]]] = {}
+        for fk in await self.get_foreign_keys():
+            key = (fk.constraint_name, fk.source_table, fk.target_table)
+            source_columns, target_columns = foreign_key_groups.setdefault(key, ([], []))
+            source_columns.append(fk.source_column)
+            target_columns.append(fk.target_column)
+        foreign_keys = [
+            ForeignKeySnapshot(
+                constraint_name=constraint_name,
+                source_table=source_table,
+                source_columns=source_columns,
+                target_table=target_table,
+                target_columns=target_columns,
+            )
+            for (constraint_name, source_table, target_table), (
+                source_columns, target_columns,
+            ) in sorted(
+                foreign_key_groups.items(),
+                key=lambda item: (item[0][1], item[0][0]),
+            )
+        ]
+
+        return SchemaSnapshot(
+            database=self.database,
+            captured_at=datetime.now(timezone.utc).isoformat(),
+            tables=sorted(tables.values(), key=lambda t: t.name),
+            foreign_keys=foreign_keys,
+        )
 
     async def close(self):
         """平滑释放连接池"""

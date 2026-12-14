@@ -61,6 +61,19 @@ class ColumnInfoMySQL(Base):
         nullable=False,
         comment="取值类型：closed=封闭枚举（人工维护值），open=开放枚举（模型推导）",
     )
+    status: Mapped[str] = mapped_column(
+        String(32),
+        default="active",
+        server_default="active",
+        nullable=False,
+        index=True,
+        comment="生命周期状态：active、dropped",
+    )
+    dropped_at: Mapped[object | None] = mapped_column(
+        DateTime,
+        nullable=True,
+        comment="逻辑失效时间",
+    )
     table_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("table_info.id", ondelete="CASCADE"),

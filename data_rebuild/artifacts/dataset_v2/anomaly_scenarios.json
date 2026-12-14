@@ -1,0 +1,1542 @@
+[
+  {
+    "scenario_id": "ANOM_01",
+    "event_id": "EV01",
+    "scenario_type": "decomposition_both_down",
+    "business_question": "为什么2026-01销售额相比2025-01发生变化？",
+    "current_period": "2026-01",
+    "comparison_period": "2025-01",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 23388737.48,
+    "current_gmv": 19765292.38,
+    "gmv_delta": -3623445.1,
+    "gmv_change_rate": -15.49,
+    "expected_direction": "decrease",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_gmv": 7501056.45,
+        "current_gmv": 3877611.35,
+        "delta_gmv": -3623445.1
+      },
+      {
+        "member": "线下加盟店",
+        "base_gmv": 3819180.27,
+        "current_gmv": 3819180.27,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线上自营",
+        "base_gmv": 8076584.48,
+        "current_gmv": 8076584.48,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线下旗舰店",
+        "base_gmv": 3991916.28,
+        "current_gmv": 3991916.28,
+        "delta_gmv": 0.0
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 13175,
+      "order_count_current": 11397,
+      "avg_order_amount_base": 1775.24,
+      "avg_order_amount_current": 1734.25,
+      "order_count_contribution": -3119936.79,
+      "avg_order_amount_contribution": -503508.31,
+      "reconciles": true
+    },
+    "business_event": "线上商城大促结束，订单量与客单价同时下降"
+  },
+  {
+    "scenario_id": "ANOM_02",
+    "event_id": "EV02",
+    "scenario_type": "decomposition_aov_up",
+    "business_question": "为什么2026-02销售额相比2025-02发生变化？",
+    "current_period": "2026-02",
+    "comparison_period": "2025-02",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 21370792.14,
+    "current_gmv": 21752050.45,
+    "gmv_delta": 381258.31,
+    "gmv_change_rate": 1.78,
+    "expected_direction": "increase",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_gmv": 6926788.72,
+        "current_gmv": 6926788.72,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线下加盟店",
+        "base_gmv": 3469978.74,
+        "current_gmv": 3469978.74,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线上自营",
+        "base_gmv": 7304511.71,
+        "current_gmv": 7304511.71,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线下旗舰店",
+        "base_gmv": 3669512.97,
+        "current_gmv": 4050771.28,
+        "delta_gmv": 381258.31
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 12295,
+      "order_count_current": 12211,
+      "avg_order_amount_base": 1738.17,
+      "avg_order_amount_current": 1781.35,
+      "order_count_contribution": -147819.76,
+      "avg_order_amount_contribution": 529078.07,
+      "reconciles": true
+    },
+    "business_event": "旗舰店商品结构升级，客单价上升"
+  },
+  {
+    "scenario_id": "ANOM_03",
+    "event_id": "EV03",
+    "scenario_type": "no_single_dominant",
+    "business_question": "为什么2026-03销售额相比2025-03发生变化？",
+    "current_period": "2026-03",
+    "comparison_period": "2025-03",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 25489614.37,
+    "current_gmv": 22612874.2,
+    "gmv_delta": -2876740.17,
+    "gmv_change_rate": -11.29,
+    "expected_direction": "decrease",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_gmv": 8391597.64,
+        "current_gmv": 7378932.71,
+        "delta_gmv": -1012664.93
+      },
+      {
+        "member": "线上自营",
+        "base_gmv": 8862514.71,
+        "current_gmv": 7917414.91,
+        "delta_gmv": -945099.8
+      },
+      {
+        "member": "线下旗舰店",
+        "base_gmv": 4293913.25,
+        "current_gmv": 3831613.57,
+        "delta_gmv": -462299.68
+      },
+      {
+        "member": "线下加盟店",
+        "base_gmv": 3941588.77,
+        "current_gmv": 3484913.01,
+        "delta_gmv": -456675.76
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 14364,
+      "order_count_current": 12840,
+      "avg_order_amount_base": 1774.55,
+      "avg_order_amount_current": 1761.13,
+      "order_count_contribution": -2694184.92,
+      "avg_order_amount_contribution": -182555.25,
+      "reconciles": true
+    },
+    "business_event": "四个渠道同步小幅下滑，无单一主导因素"
+  },
+  {
+    "scenario_id": "ANOM_04",
+    "event_id": "EV04",
+    "scenario_type": "positive_channel",
+    "business_question": "为什么2026-04销售额相比2025-04发生变化？",
+    "current_period": "2026-04",
+    "comparison_period": "2025-04",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 26456181.01,
+    "current_gmv": 30398906.07,
+    "gmv_delta": 3942725.06,
+    "gmv_change_rate": 14.9,
+    "expected_direction": "increase",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_gmv": 8618396.65,
+        "current_gmv": 8618396.65,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线下加盟店",
+        "base_gmv": 4185768.73,
+        "current_gmv": 4185768.73,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线下旗舰店",
+        "base_gmv": 4488953.49,
+        "current_gmv": 4488953.49,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线上自营",
+        "base_gmv": 9163062.14,
+        "current_gmv": 13105787.2,
+        "delta_gmv": 3942725.06
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 14982,
+      "order_count_current": 16960,
+      "avg_order_amount_base": 1765.86,
+      "avg_order_amount_current": 1792.39,
+      "order_count_contribution": 3519111.99,
+      "avg_order_amount_contribution": 423613.07,
+      "reconciles": true
+    },
+    "business_event": "线上自营新品上线，销售明显上涨"
+  },
+  {
+    "scenario_id": "ANOM_05",
+    "event_id": "EV05",
+    "scenario_type": "offset_contributions",
+    "business_question": "为什么2026-05销售额相比2025-05发生变化？",
+    "current_period": "2026-05",
+    "comparison_period": "2025-05",
+    "scope": {},
+    "start_dimension": "region",
+    "base_gmv": 28165208.24,
+    "current_gmv": 28516679.79,
+    "gmv_delta": 351471.55,
+    "gmv_change_rate": 1.25,
+    "expected_direction": "increase",
+    "contributions": [
+      {
+        "member": "华东",
+        "base_gmv": 5813392.46,
+        "current_gmv": 4092716.12,
+        "delta_gmv": -1720676.34
+      },
+      {
+        "member": "华南",
+        "base_gmv": 5680855.38,
+        "current_gmv": 4075260.89,
+        "delta_gmv": -1605594.49
+      },
+      {
+        "member": "华中",
+        "base_gmv": 5075208.23,
+        "current_gmv": 5075208.23,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "华北",
+        "base_gmv": 5895678.36,
+        "current_gmv": 7500754.12,
+        "delta_gmv": 1605075.76
+      },
+      {
+        "member": "华西",
+        "base_gmv": 5700073.81,
+        "current_gmv": 7772740.43,
+        "delta_gmv": 2072666.62
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 16159,
+      "order_count_current": 16327,
+      "avg_order_amount_base": 1743.0,
+      "avg_order_amount_current": 1746.6,
+      "order_count_contribution": 293126.47,
+      "avg_order_amount_contribution": 58345.08,
+      "reconciles": true
+    },
+    "business_event": "华东华南下降、华西华北增长，正负贡献相互抵消"
+  },
+  {
+    "scenario_id": "ANOM_06",
+    "event_id": "EV06",
+    "scenario_type": "multi_store_and_brand_decline",
+    "business_question": "为什么2026-06销售额相比2025-06发生变化？",
+    "current_period": "2026-06",
+    "comparison_period": "2025-06",
+    "scope": {},
+    "start_dimension": "store",
+    "base_gmv": 39303031.37,
+    "current_gmv": 38244089.05,
+    "gmv_delta": -1058942.32,
+    "gmv_change_rate": -2.69,
+    "expected_direction": "decrease",
+    "contributions": [
+      {
+        "member": "石家庄线上商城4号店",
+        "base_gmv": 388287.35,
+        "current_gmv": 116151.32,
+        "delta_gmv": -272136.03
+      },
+      {
+        "member": "长沙线上自营1号店",
+        "base_gmv": 365073.64,
+        "current_gmv": 112199.42,
+        "delta_gmv": -252874.22
+      },
+      {
+        "member": "西安线上自营1号店",
+        "base_gmv": 323385.35,
+        "current_gmv": 117614.43,
+        "delta_gmv": -205770.92
+      },
+      {
+        "member": "杭州线上商城4号店",
+        "base_gmv": 331581.6,
+        "current_gmv": 323550.32,
+        "delta_gmv": -8031.28
+      },
+      {
+        "member": "海口线上商城3号店",
+        "base_gmv": 380912.35,
+        "current_gmv": 373113.68,
+        "delta_gmv": -7798.67
+      },
+      {
+        "member": "厦门线上自营2号店",
+        "base_gmv": 381274.18,
+        "current_gmv": 373585.88,
+        "delta_gmv": -7688.3
+      },
+      {
+        "member": "成都线上商城4号店",
+        "base_gmv": 352249.19,
+        "current_gmv": 344574.19,
+        "delta_gmv": -7675.0
+      },
+      {
+        "member": "广州线上自营2号店",
+        "base_gmv": 344431.3,
+        "current_gmv": 336962.36,
+        "delta_gmv": -7468.94
+      },
+      {
+        "member": "太原线上商城4号店",
+        "base_gmv": 326547.73,
+        "current_gmv": 319118.72,
+        "delta_gmv": -7429.01
+      },
+      {
+        "member": "重庆线下加盟店6号店",
+        "base_gmv": 406562.7,
+        "current_gmv": 399233.55,
+        "delta_gmv": -7329.15
+      },
+      {
+        "member": "天津线下旗舰店5号店",
+        "base_gmv": 361909.77,
+        "current_gmv": 354695.82,
+        "delta_gmv": -7213.95
+      },
+      {
+        "member": "深圳线上商城4号店",
+        "base_gmv": 333364.34,
+        "current_gmv": 326228.97,
+        "delta_gmv": -7135.37
+      },
+      {
+        "member": "南昌线上自营2号店",
+        "base_gmv": 347621.06,
+        "current_gmv": 340653.31,
+        "delta_gmv": -6967.75
+      },
+      {
+        "member": "广州线下旗舰店5号店",
+        "base_gmv": 375518.01,
+        "current_gmv": 368902.35,
+        "delta_gmv": -6615.66
+      },
+      {
+        "member": "深圳线上自营2号店",
+        "base_gmv": 282712.84,
+        "current_gmv": 276402.6,
+        "delta_gmv": -6310.24
+      },
+      {
+        "member": "西安线上自营2号店",
+        "base_gmv": 302024.54,
+        "current_gmv": 295714.47,
+        "delta_gmv": -6310.07
+      },
+      {
+        "member": "重庆线上商城3号店",
+        "base_gmv": 266032.17,
+        "current_gmv": 259750.34,
+        "delta_gmv": -6281.83
+      },
+      {
+        "member": "郑州线上自营2号店",
+        "base_gmv": 350841.02,
+        "current_gmv": 344625.39,
+        "delta_gmv": -6215.63
+      },
+      {
+        "member": "长沙线上自营2号店",
+        "base_gmv": 350365.6,
+        "current_gmv": 344195.92,
+        "delta_gmv": -6169.68
+      },
+      {
+        "member": "太原线上自营2号店",
+        "base_gmv": 366888.27,
+        "current_gmv": 360815.12,
+        "delta_gmv": -6073.15
+      },
+      {
+        "member": "郑州线上商城3号店",
+        "base_gmv": 361979.78,
+        "current_gmv": 356062.91,
+        "delta_gmv": -5916.87
+      },
+      {
+        "member": "厦门线上商城3号店",
+        "base_gmv": 305340.59,
+        "current_gmv": 299964.17,
+        "delta_gmv": -5376.42
+      },
+      {
+        "member": "太原线上商城3号店",
+        "base_gmv": 283616.29,
+        "current_gmv": 278291.37,
+        "delta_gmv": -5324.92
+      },
+      {
+        "member": "苏州线上自营2号店",
+        "base_gmv": 269853.0,
+        "current_gmv": 264548.66,
+        "delta_gmv": -5304.34
+      },
+      {
+        "member": "北京线上自营1号店",
+        "base_gmv": 364918.43,
+        "current_gmv": 360151.24,
+        "delta_gmv": -4767.19
+      },
+      {
+        "member": "北京线上商城3号店",
+        "base_gmv": 312802.18,
+        "current_gmv": 308051.83,
+        "delta_gmv": -4750.35
+      },
+      {
+        "member": "厦门线上自营1号店",
+        "base_gmv": 419922.8,
+        "current_gmv": 415240.48,
+        "delta_gmv": -4682.32
+      },
+      {
+        "member": "深圳线上商城3号店",
+        "base_gmv": 313978.72,
+        "current_gmv": 309351.38,
+        "delta_gmv": -4627.34
+      },
+      {
+        "member": "重庆线上自营2号店",
+        "base_gmv": 416821.17,
+        "current_gmv": 412540.45,
+        "delta_gmv": -4280.72
+      },
+      {
+        "member": "广州线上商城3号店",
+        "base_gmv": 310049.19,
+        "current_gmv": 305815.21,
+        "delta_gmv": -4233.98
+      },
+      {
+        "member": "杭州线下旗舰店5号店",
+        "base_gmv": 275839.81,
+        "current_gmv": 271619.79,
+        "delta_gmv": -4220.02
+      },
+      {
+        "member": "西安线下旗舰店5号店",
+        "base_gmv": 339865.8,
+        "current_gmv": 335664.88,
+        "delta_gmv": -4200.92
+      },
+      {
+        "member": "昆明线上商城4号店",
+        "base_gmv": 354052.27,
+        "current_gmv": 349858.94,
+        "delta_gmv": -4193.33
+      },
+      {
+        "member": "南京线上自营2号店",
+        "base_gmv": 392706.08,
+        "current_gmv": 388530.92,
+        "delta_gmv": -4175.16
+      },
+      {
+        "member": "天津线上自营1号店",
+        "base_gmv": 356067.83,
+        "current_gmv": 351927.99,
+        "delta_gmv": -4139.84
+      },
+      {
+        "member": "武汉线下加盟店6号店",
+        "base_gmv": 322524.15,
+        "current_gmv": 318463.59,
+        "delta_gmv": -4060.56
+      },
+      {
+        "member": "昆明线上商城3号店",
+        "base_gmv": 334643.18,
+        "current_gmv": 330613.22,
+        "delta_gmv": -4029.96
+      },
+      {
+        "member": "石家庄线上自营1号店",
+        "base_gmv": 303927.28,
+        "current_gmv": 299975.61,
+        "delta_gmv": -3951.67
+      },
+      {
+        "member": "成都线上自营2号店",
+        "base_gmv": 333662.4,
+        "current_gmv": 329818.44,
+        "delta_gmv": -3843.96
+      },
+      {
+        "member": "广州线上自营1号店",
+        "base_gmv": 355341.99,
+        "current_gmv": 351545.04,
+        "delta_gmv": -3796.95
+      },
+      {
+        "member": "昆明线下旗舰店5号店",
+        "base_gmv": 362384.25,
+        "current_gmv": 358610.42,
+        "delta_gmv": -3773.83
+      },
+      {
+        "member": "深圳线下旗舰店5号店",
+        "base_gmv": 341587.58,
+        "current_gmv": 337835.15,
+        "delta_gmv": -3752.43
+      },
+      {
+        "member": "上海线上自营2号店",
+        "base_gmv": 336503.1,
+        "current_gmv": 332809.99,
+        "delta_gmv": -3693.11
+      },
+      {
+        "member": "海口线下加盟店6号店",
+        "base_gmv": 325574.79,
+        "current_gmv": 321893.56,
+        "delta_gmv": -3681.23
+      },
+      {
+        "member": "南昌线上自营1号店",
+        "base_gmv": 369269.05,
+        "current_gmv": 365712.57,
+        "delta_gmv": -3556.48
+      },
+      {
+        "member": "石家庄线上商城3号店",
+        "base_gmv": 363373.08,
+        "current_gmv": 359823.57,
+        "delta_gmv": -3549.51
+      },
+      {
+        "member": "海口线上商城4号店",
+        "base_gmv": 337980.05,
+        "current_gmv": 334465.85,
+        "delta_gmv": -3514.2
+      },
+      {
+        "member": "厦门线上商城4号店",
+        "base_gmv": 249840.8,
+        "current_gmv": 246370.56,
+        "delta_gmv": -3470.24
+      },
+      {
+        "member": "成都线下旗舰店5号店",
+        "base_gmv": 357855.69,
+        "current_gmv": 354450.88,
+        "delta_gmv": -3404.81
+      },
+      {
+        "member": "北京线下加盟店6号店",
+        "base_gmv": 365298.13,
+        "current_gmv": 361898.49,
+        "delta_gmv": -3399.64
+      },
+      {
+        "member": "杭州线上商城3号店",
+        "base_gmv": 315082.85,
+        "current_gmv": 311708.62,
+        "delta_gmv": -3374.23
+      },
+      {
+        "member": "南京线上自营1号店",
+        "base_gmv": 338923.44,
+        "current_gmv": 335641.69,
+        "delta_gmv": -3281.75
+      },
+      {
+        "member": "苏州线下旗舰店5号店",
+        "base_gmv": 356636.87,
+        "current_gmv": 353388.86,
+        "delta_gmv": -3248.01
+      },
+      {
+        "member": "武汉线上自营2号店",
+        "base_gmv": 349576.63,
+        "current_gmv": 346346.74,
+        "delta_gmv": -3229.89
+      },
+      {
+        "member": "昆明线下加盟店6号店",
+        "base_gmv": 346675.96,
+        "current_gmv": 343454.54,
+        "delta_gmv": -3221.42
+      },
+      {
+        "member": "杭州线下加盟店6号店",
+        "base_gmv": 270647.47,
+        "current_gmv": 267693.97,
+        "delta_gmv": -2953.5
+      },
+      {
+        "member": "天津线上自营2号店",
+        "base_gmv": 336928.19,
+        "current_gmv": 333975.11,
+        "delta_gmv": -2953.08
+      },
+      {
+        "member": "天津线上商城4号店",
+        "base_gmv": 323971.5,
+        "current_gmv": 321085.28,
+        "delta_gmv": -2886.22
+      },
+      {
+        "member": "西安线上商城4号店",
+        "base_gmv": 320890.2,
+        "current_gmv": 318224.12,
+        "delta_gmv": -2666.08
+      },
+      {
+        "member": "武汉线上自营1号店",
+        "base_gmv": 316416.05,
+        "current_gmv": 314017.02,
+        "delta_gmv": -2399.03
+      },
+      {
+        "member": "成都线下加盟店6号店",
+        "base_gmv": 360919.6,
+        "current_gmv": 358549.54,
+        "delta_gmv": -2370.06
+      },
+      {
+        "member": "上海线上自营1号店",
+        "base_gmv": 353036.98,
+        "current_gmv": 350785.42,
+        "delta_gmv": -2251.56
+      },
+      {
+        "member": "太原线下加盟店6号店",
+        "base_gmv": 353024.66,
+        "current_gmv": 350784.33,
+        "delta_gmv": -2240.33
+      },
+      {
+        "member": "上海线下旗舰店5号店",
+        "base_gmv": 366727.1,
+        "current_gmv": 364703.9,
+        "delta_gmv": -2023.2
+      },
+      {
+        "member": "西安线下加盟店6号店",
+        "base_gmv": 341283.65,
+        "current_gmv": 339371.67,
+        "delta_gmv": -1911.98
+      },
+      {
+        "member": "广州线上商城4号店",
+        "base_gmv": 402451.26,
+        "current_gmv": 400706.6,
+        "delta_gmv": -1744.66
+      },
+      {
+        "member": "武汉线上商城3号店",
+        "base_gmv": 257262.18,
+        "current_gmv": 255703.36,
+        "delta_gmv": -1558.82
+      },
+      {
+        "member": "海口线上自营2号店",
+        "base_gmv": 311943.48,
+        "current_gmv": 310449.09,
+        "delta_gmv": -1494.39
+      },
+      {
+        "member": "苏州线上商城3号店",
+        "base_gmv": 313275.8,
+        "current_gmv": 311898.51,
+        "delta_gmv": -1377.29
+      },
+      {
+        "member": "上海线上商城4号店",
+        "base_gmv": 345640.36,
+        "current_gmv": 344271.9,
+        "delta_gmv": -1368.46
+      },
+      {
+        "member": "北京线下旗舰店5号店",
+        "base_gmv": 269480.93,
+        "current_gmv": 268126.39,
+        "delta_gmv": -1354.54
+      },
+      {
+        "member": "北京线上商城4号店",
+        "base_gmv": 291177.53,
+        "current_gmv": 289947.91,
+        "delta_gmv": -1229.62
+      },
+      {
+        "member": "太原线下旗舰店5号店",
+        "base_gmv": 348204.61,
+        "current_gmv": 346987.62,
+        "delta_gmv": -1216.99
+      },
+      {
+        "member": "长沙线上商城3号店",
+        "base_gmv": 337366.62,
+        "current_gmv": 336151.82,
+        "delta_gmv": -1214.8
+      },
+      {
+        "member": "厦门线下旗舰店5号店",
+        "base_gmv": 292719.19,
+        "current_gmv": 291558.55,
+        "delta_gmv": -1160.64
+      },
+      {
+        "member": "长沙线下旗舰店5号店",
+        "base_gmv": 301701.24,
+        "current_gmv": 300548.89,
+        "delta_gmv": -1152.35
+      },
+      {
+        "member": "杭州线上自营2号店",
+        "base_gmv": 391655.25,
+        "current_gmv": 390528.09,
+        "delta_gmv": -1127.16
+      },
+      {
+        "member": "长沙线下加盟店6号店",
+        "base_gmv": 321710.52,
+        "current_gmv": 320600.67,
+        "delta_gmv": -1109.85
+      },
+      {
+        "member": "南京线上商城3号店",
+        "base_gmv": 399423.86,
+        "current_gmv": 398345.94,
+        "delta_gmv": -1077.92
+      },
+      {
+        "member": "石家庄线下旗舰店5号店",
+        "base_gmv": 410418.34,
+        "current_gmv": 409372.04,
+        "delta_gmv": -1046.3
+      },
+      {
+        "member": "太原线上自营1号店",
+        "base_gmv": 368960.55,
+        "current_gmv": 367922.15,
+        "delta_gmv": -1038.4
+      },
+      {
+        "member": "石家庄线下加盟店6号店",
+        "base_gmv": 362824.17,
+        "current_gmv": 361798.83,
+        "delta_gmv": -1025.34
+      },
+      {
+        "member": "南京线上商城4号店",
+        "base_gmv": 348656.74,
+        "current_gmv": 347637.24,
+        "delta_gmv": -1019.5
+      },
+      {
+        "member": "郑州线下加盟店6号店",
+        "base_gmv": 331645.23,
+        "current_gmv": 330635.44,
+        "delta_gmv": -1009.79
+      },
+      {
+        "member": "厦门线下加盟店6号店",
+        "base_gmv": 308989.84,
+        "current_gmv": 307997.14,
+        "delta_gmv": -992.7
+      },
+      {
+        "member": "广州线下加盟店6号店",
+        "base_gmv": 320276.55,
+        "current_gmv": 319306.09,
+        "delta_gmv": -970.46
+      },
+      {
+        "member": "重庆线下旗舰店5号店",
+        "base_gmv": 356534.4,
+        "current_gmv": 355587.11,
+        "delta_gmv": -947.29
+      },
+      {
+        "member": "郑州线下旗舰店5号店",
+        "base_gmv": 330611.35,
+        "current_gmv": 329710.44,
+        "delta_gmv": -900.91
+      },
+      {
+        "member": "武汉线上商城4号店",
+        "base_gmv": 251778.68,
+        "current_gmv": 250883.73,
+        "delta_gmv": -894.95
+      },
+      {
+        "member": "武汉线下旗舰店5号店",
+        "base_gmv": 300237.8,
+        "current_gmv": 299355.1,
+        "delta_gmv": -882.7
+      },
+      {
+        "member": "郑州线上商城4号店",
+        "base_gmv": 352639.83,
+        "current_gmv": 351763.3,
+        "delta_gmv": -876.53
+      },
+      {
+        "member": "苏州线上自营1号店",
+        "base_gmv": 366077.1,
+        "current_gmv": 365215.12,
+        "delta_gmv": -861.98
+      },
+      {
+        "member": "深圳线下加盟店6号店",
+        "base_gmv": 374551.68,
+        "current_gmv": 373700.82,
+        "delta_gmv": -850.86
+      },
+      {
+        "member": "昆明线上自营2号店",
+        "base_gmv": 295101.49,
+        "current_gmv": 294289.01,
+        "delta_gmv": -812.48
+      },
+      {
+        "member": "天津线上商城3号店",
+        "base_gmv": 329395.51,
+        "current_gmv": 328611.13,
+        "delta_gmv": -784.38
+      },
+      {
+        "member": "成都线上商城3号店",
+        "base_gmv": 300158.66,
+        "current_gmv": 299400.21,
+        "delta_gmv": -758.45
+      },
+      {
+        "member": "苏州线上商城4号店",
+        "base_gmv": 403553.4,
+        "current_gmv": 402796.48,
+        "delta_gmv": -756.92
+      },
+      {
+        "member": "海口线下旗舰店5号店",
+        "base_gmv": 378402.44,
+        "current_gmv": 377664.05,
+        "delta_gmv": -738.39
+      },
+      {
+        "member": "天津线下加盟店6号店",
+        "base_gmv": 282780.25,
+        "current_gmv": 282120.84,
+        "delta_gmv": -659.41
+      },
+      {
+        "member": "郑州线上自营1号店",
+        "base_gmv": 296262.96,
+        "current_gmv": 295606.13,
+        "delta_gmv": -656.83
+      },
+      {
+        "member": "北京线上自营2号店",
+        "base_gmv": 354721.15,
+        "current_gmv": 354084.52,
+        "delta_gmv": -636.63
+      },
+      {
+        "member": "西安线上商城3号店",
+        "base_gmv": 349118.58,
+        "current_gmv": 348562.19,
+        "delta_gmv": -556.39
+      },
+      {
+        "member": "成都线上自营1号店",
+        "base_gmv": 315784.46,
+        "current_gmv": 315230.16,
+        "delta_gmv": -554.3
+      },
+      {
+        "member": "石家庄线上自营2号店",
+        "base_gmv": 367055.72,
+        "current_gmv": 366582.79,
+        "delta_gmv": -472.93
+      },
+      {
+        "member": "重庆线上商城4号店",
+        "base_gmv": 328079.5,
+        "current_gmv": 327619.46,
+        "delta_gmv": -460.04
+      },
+      {
+        "member": "南京线下旗舰店5号店",
+        "base_gmv": 389275.82,
+        "current_gmv": 388827.25,
+        "delta_gmv": -448.57
+      },
+      {
+        "member": "海口线上自营1号店",
+        "base_gmv": 386477.16,
+        "current_gmv": 386093.71,
+        "delta_gmv": -383.45
+      },
+      {
+        "member": "重庆线上自营1号店",
+        "base_gmv": 365021.24,
+        "current_gmv": 364639.08,
+        "delta_gmv": -382.16
+      },
+      {
+        "member": "昆明线上自营1号店",
+        "base_gmv": 259214.15,
+        "current_gmv": 258870.37,
+        "delta_gmv": -343.78
+      },
+      {
+        "member": "上海线下加盟店6号店",
+        "base_gmv": 357255.76,
+        "current_gmv": 356940.32,
+        "delta_gmv": -315.44
+      },
+      {
+        "member": "苏州线下加盟店6号店",
+        "base_gmv": 417670.24,
+        "current_gmv": 417393.55,
+        "delta_gmv": -276.69
+      },
+      {
+        "member": "深圳线上自营1号店",
+        "base_gmv": 311221.7,
+        "current_gmv": 310946.64,
+        "delta_gmv": -275.06
+      },
+      {
+        "member": "南京线下加盟店6号店",
+        "base_gmv": 251149.21,
+        "current_gmv": 250880.37,
+        "delta_gmv": -268.84
+      },
+      {
+        "member": "杭州线上自营1号店",
+        "base_gmv": 361197.4,
+        "current_gmv": 360933.3,
+        "delta_gmv": -264.1
+      },
+      {
+        "member": "上海线上商城3号店",
+        "base_gmv": 330898.2,
+        "current_gmv": 330648.34,
+        "delta_gmv": -249.86
+      },
+      {
+        "member": "长沙线上商城4号店",
+        "base_gmv": 379117.66,
+        "current_gmv": 378913.13,
+        "delta_gmv": -204.53
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 22279,
+      "order_count_current": 21901,
+      "avg_order_amount_base": 1764.13,
+      "avg_order_amount_current": 1746.23,
+      "order_count_contribution": -663457.05,
+      "avg_order_amount_contribution": -395485.27,
+      "reconciles": true
+    },
+    "business_event": "三处门店同步装修，同时苹果品牌供给下降"
+  },
+  {
+    "scenario_id": "ANOM_07",
+    "event_id": "EV07",
+    "scenario_type": "single_city_decline",
+    "business_question": "为什么2026-07销售额相比2025-07发生变化？",
+    "current_period": "2026-07",
+    "comparison_period": "2025-07",
+    "scope": {},
+    "start_dimension": "city",
+    "base_gmv": 28634433.89,
+    "current_gmv": 27777162.49,
+    "gmv_delta": -857271.4,
+    "gmv_change_rate": -2.99,
+    "expected_direction": "decrease",
+    "contributions": [
+      {
+        "member": "上海",
+        "base_gmv": 1366784.2,
+        "current_gmv": 509512.8,
+        "delta_gmv": -857271.4
+      },
+      {
+        "member": "南昌",
+        "base_gmv": 561661.35,
+        "current_gmv": 561661.35,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "武汉",
+        "base_gmv": 1575901.85,
+        "current_gmv": 1575901.85,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "南京",
+        "base_gmv": 1439885.11,
+        "current_gmv": 1439885.11,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "石家庄",
+        "base_gmv": 1520866.41,
+        "current_gmv": 1520866.41,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "广州",
+        "base_gmv": 1564932.19,
+        "current_gmv": 1564932.19,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "苏州",
+        "base_gmv": 1467280.0,
+        "current_gmv": 1467280.0,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "长沙",
+        "base_gmv": 1395680.18,
+        "current_gmv": 1395680.18,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "重庆",
+        "base_gmv": 1512897.21,
+        "current_gmv": 1512897.21,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "成都",
+        "base_gmv": 1462412.3,
+        "current_gmv": 1462412.3,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "西安",
+        "base_gmv": 1540629.38,
+        "current_gmv": 1540629.38,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "深圳",
+        "base_gmv": 1338013.49,
+        "current_gmv": 1338013.49,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "郑州",
+        "base_gmv": 1459045.49,
+        "current_gmv": 1459045.49,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "厦门",
+        "base_gmv": 1595648.32,
+        "current_gmv": 1595648.32,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "北京",
+        "base_gmv": 1480421.91,
+        "current_gmv": 1480421.91,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "昆明",
+        "base_gmv": 1477292.37,
+        "current_gmv": 1477292.37,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "太原",
+        "base_gmv": 1605884.14,
+        "current_gmv": 1605884.14,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "杭州",
+        "base_gmv": 1389201.16,
+        "current_gmv": 1389201.16,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "天津",
+        "base_gmv": 1437220.79,
+        "current_gmv": 1437220.79,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "海口",
+        "base_gmv": 1442776.04,
+        "current_gmv": 1442776.04,
+        "delta_gmv": 0.0
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 16191,
+      "order_count_current": 15704,
+      "avg_order_amount_base": 1768.54,
+      "avg_order_amount_current": 1768.8,
+      "order_count_contribution": -861341.2,
+      "avg_order_amount_contribution": 4069.8,
+      "reconciles": true
+    },
+    "business_event": "上海核心门店改造，城市销售集中下滑"
+  },
+  {
+    "scenario_id": "ANOM_08",
+    "event_id": "EV08",
+    "scenario_type": "single_channel_decline",
+    "business_question": "为什么2026-08销售额相比2025-08发生变化？",
+    "current_period": "2026-08",
+    "comparison_period": "2025-08",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 26520442.04,
+    "current_gmv": 23080593.44,
+    "gmv_delta": -3439848.6,
+    "gmv_change_rate": -12.97,
+    "expected_direction": "decrease",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_gmv": 8312117.24,
+        "current_gmv": 4872268.64,
+        "delta_gmv": -3439848.6
+      },
+      {
+        "member": "线下加盟店",
+        "base_gmv": 4387525.57,
+        "current_gmv": 4387525.57,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线上自营",
+        "base_gmv": 9212883.75,
+        "current_gmv": 9212883.75,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线下旗舰店",
+        "base_gmv": 4607915.48,
+        "current_gmv": 4607915.48,
+        "delta_gmv": 0.0
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 14919,
+      "order_count_current": 12880,
+      "avg_order_amount_base": 1777.63,
+      "avg_order_amount_current": 1791.97,
+      "order_count_contribution": -3639207.41,
+      "avg_order_amount_contribution": 199358.81,
+      "reconciles": true
+    },
+    "business_event": "线上商城平台补贴结束，订单量明显下滑"
+  },
+  {
+    "scenario_id": "ANOM_09",
+    "event_id": "EV09",
+    "scenario_type": "multi_channel_decline",
+    "business_question": "为什么2026-09销售额相比2025-09发生变化？",
+    "current_period": "2026-09",
+    "comparison_period": "2025-09",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 25748137.26,
+    "current_gmv": 22956951.91,
+    "gmv_delta": -2791185.35,
+    "gmv_change_rate": -10.84,
+    "expected_direction": "decrease",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_gmv": 8193374.88,
+        "current_gmv": 6717103.09,
+        "delta_gmv": -1476271.79
+      },
+      {
+        "member": "线下加盟店",
+        "base_gmv": 4198649.55,
+        "current_gmv": 2883735.99,
+        "delta_gmv": -1314913.56
+      },
+      {
+        "member": "线上自营",
+        "base_gmv": 9040382.17,
+        "current_gmv": 9040382.17,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线下旗舰店",
+        "base_gmv": 4315730.66,
+        "current_gmv": 4315730.66,
+        "delta_gmv": 0.0
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 14399,
+      "order_count_current": 12837,
+      "avg_order_amount_base": 1788.19,
+      "avg_order_amount_current": 1788.34,
+      "order_count_contribution": -2793271.26,
+      "avg_order_amount_contribution": 2085.91,
+      "reconciles": true
+    },
+    "business_event": "商城与加盟渠道同步走弱"
+  },
+  {
+    "scenario_id": "ANOM_10",
+    "event_id": "EV10",
+    "scenario_type": "multi_region_decline",
+    "business_question": "为什么2026-10销售额相比2025-10发生变化？",
+    "current_period": "2026-10",
+    "comparison_period": "2025-10",
+    "scope": {},
+    "start_dimension": "region",
+    "base_gmv": 26799536.25,
+    "current_gmv": 24213884.82,
+    "gmv_delta": -2585651.43,
+    "gmv_change_rate": -9.65,
+    "expected_direction": "decrease",
+    "contributions": [
+      {
+        "member": "华南",
+        "base_gmv": 5323192.18,
+        "current_gmv": 3779401.8,
+        "delta_gmv": -1543790.38
+      },
+      {
+        "member": "华东",
+        "base_gmv": 5612107.71,
+        "current_gmv": 4570246.66,
+        "delta_gmv": -1041861.05
+      },
+      {
+        "member": "华北",
+        "base_gmv": 5588291.7,
+        "current_gmv": 5588291.7,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "华中",
+        "base_gmv": 4765569.29,
+        "current_gmv": 4765569.29,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "华西",
+        "base_gmv": 5510375.37,
+        "current_gmv": 5510375.37,
+        "delta_gmv": 0.0
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 15251,
+      "order_count_current": 13742,
+      "avg_order_amount_base": 1757.23,
+      "avg_order_amount_current": 1762.03,
+      "order_count_contribution": -2655286.5,
+      "avg_order_amount_contribution": 69635.07,
+      "reconciles": true
+    },
+    "business_event": "华东、华南两个大区需求回落"
+  },
+  {
+    "scenario_id": "ANOM_11",
+    "event_id": "EV11",
+    "scenario_type": "full_drilldown",
+    "business_question": "为什么2026-11销售额相比2025-11发生变化？",
+    "current_period": "2026-11",
+    "comparison_period": "2025-11",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 44730859.06,
+    "current_gmv": 39356368.99,
+    "gmv_delta": -5374490.07,
+    "gmv_change_rate": -12.02,
+    "expected_direction": "decrease",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_gmv": 14506938.57,
+        "current_gmv": 9132448.5,
+        "delta_gmv": -5374490.07
+      },
+      {
+        "member": "线下加盟店",
+        "base_gmv": 7007279.27,
+        "current_gmv": 7007279.27,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线上自营",
+        "base_gmv": 15722487.27,
+        "current_gmv": 15722487.27,
+        "delta_gmv": 0.0
+      },
+      {
+        "member": "线下旗舰店",
+        "base_gmv": 7494153.95,
+        "current_gmv": 7494153.95,
+        "delta_gmv": 0.0
+      }
+    ],
+    "decomposition": {
+      "order_count_base": 25803,
+      "order_count_current": 22754,
+      "avg_order_amount_base": 1733.55,
+      "avg_order_amount_current": 1729.65,
+      "order_count_contribution": -5279646.61,
+      "avg_order_amount_contribution": -94843.46,
+      "reconciles": true
+    },
+    "business_event": "商城渠道下滑，集中在华东上海两家商城门店"
+  },
+  {
+    "scenario_id": "ANOM_12",
+    "event_id": "EV06",
+    "scenario_type": "brand_volume_decline",
+    "business_question": "为什么2026年6月苹果品牌销售额相比2025年6月下降？",
+    "current_period": "2026-06",
+    "comparison_period": "2025-06",
+    "scope": {
+      "brand": "苹果"
+    },
+    "start_dimension": "brand",
+    "base_gmv": 1272730.86,
+    "current_gmv": 919613.72,
+    "gmv_delta": -353117.14,
+    "gmv_change_rate": -27.74,
+    "expected_direction": "decrease",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "苹果重点商品供给下降并调价"
+  },
+  {
+    "scenario_id": "ANOM_13",
+    "event_id": "none",
+    "scenario_type": "no_significant_change",
+    "business_question": "为什么2026-09销售额相比2026-08没有明显变化？",
+    "current_period": "2026-09",
+    "comparison_period": "2026-08",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 23080593.44,
+    "current_gmv": 22956951.91,
+    "gmv_delta": -123641.53,
+    "gmv_change_rate": -0.54,
+    "expected_direction": "decrease",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "无特殊事件"
+  },
+  {
+    "scenario_id": "ANOM_14",
+    "event_id": "EV10",
+    "scenario_type": "cumulative_coverage_80",
+    "business_question": "2026年10月销售额下降，哪些区域的累计贡献覆盖率达到80%？",
+    "current_period": "2026-10",
+    "comparison_period": "2025-10",
+    "scope": {},
+    "start_dimension": "region",
+    "base_gmv": 26799536.25,
+    "current_gmv": 24213884.82,
+    "gmv_delta": -2585651.43,
+    "gmv_change_rate": -9.65,
+    "expected_direction": "decrease",
+    "coverage": [
+      {
+        "member": "华南",
+        "delta_gmv": -1543790.38,
+        "cumulative_coverage": 59.71
+      },
+      {
+        "member": "华东",
+        "delta_gmv": -1041861.05,
+        "cumulative_coverage": 100.0
+      }
+    ],
+    "decomposition": {},
+    "business_event": "华东、华南两个大区需求回落"
+  },
+  {
+    "scenario_id": "ANOM_15",
+    "event_id": "none",
+    "scenario_type": "month_over_month",
+    "business_question": "2026-08销售额相比2026-07环比变化多少？",
+    "current_period": "2026-08",
+    "comparison_period": "2026-07",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 27777162.49,
+    "current_gmv": 23080593.44,
+    "gmv_delta": -4696569.05,
+    "gmv_change_rate": -16.91,
+    "expected_direction": "decrease",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "线上商城补贴结束（环比）"
+  },
+  {
+    "scenario_id": "ANOM_16",
+    "event_id": "EV02",
+    "scenario_type": "perceived_decline_actual_increase",
+    "business_question": "2026年2月销售额为什么下降了？",
+    "current_period": "2026-02",
+    "comparison_period": "2025-02",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 21370792.14,
+    "current_gmv": 21752050.45,
+    "gmv_delta": 381258.31,
+    "gmv_change_rate": 1.78,
+    "expected_direction": "increase",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "问题前提与数据方向相反"
+  },
+  {
+    "scenario_id": "ANOM_17",
+    "event_id": "EV01",
+    "scenario_type": "perceived_increase_actual_decrease",
+    "business_question": "2026年1月销售额为什么上涨了？",
+    "current_period": "2026-01",
+    "comparison_period": "2025-01",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 23388737.48,
+    "current_gmv": 19765292.38,
+    "gmv_delta": -3623445.1,
+    "gmv_change_rate": -15.49,
+    "expected_direction": "decrease",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "问题前提与数据方向相反"
+  },
+  {
+    "scenario_id": "ANOM_18",
+    "event_id": "EV14",
+    "scenario_type": "base_gmv_zero",
+    "business_question": "为什么2026年12月南昌销售额相比2025年12月增长？",
+    "current_period": "2026-12",
+    "comparison_period": "2025-12",
+    "scope": {
+      "city": "南昌"
+    },
+    "start_dimension": "store",
+    "base_gmv": 782387.01,
+    "current_gmv": 2038318.07,
+    "gmv_delta": 1255931.06,
+    "gmv_change_rate": null,
+    "expected_direction": "increase",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "南昌四家新门店于2026年12月开业"
+  },
+  {
+    "scenario_id": "ANOM_19",
+    "event_id": "none",
+    "scenario_type": "comparison_no_data",
+    "business_question": "2026年11月销售额相比2024年11月变化多少？",
+    "current_period": "2026-11",
+    "comparison_period": "2024-11",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 0.0,
+    "current_gmv": 39356368.99,
+    "gmv_delta": null,
+    "gmv_change_rate": null,
+    "expected_direction": "no_data",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "对比周期无数据"
+  },
+  {
+    "scenario_id": "ANOM_20",
+    "event_id": "none",
+    "scenario_type": "yoy_up_mom_down",
+    "business_question": "2026-05同比与环比方向相反，如何解释？",
+    "current_period": "2026-05",
+    "comparison_period": "2025-05",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 28165208.24,
+    "current_gmv": 28516679.79,
+    "gmv_delta": 351471.55,
+    "gmv_change_rate": 1.25,
+    "expected_direction": "increase",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "同比与环比方向相反",
+    "mom_change_rate": -6.19,
+    "mom_period": "2026-04"
+  },
+  {
+    "scenario_id": "ANOM_21",
+    "event_id": "none",
+    "scenario_type": "yoy_down_mom_up",
+    "business_question": "2026-03同比与环比方向相反，如何解释？",
+    "current_period": "2026-03",
+    "comparison_period": "2025-03",
+    "scope": {},
+    "start_dimension": "channel",
+    "base_gmv": 25489614.37,
+    "current_gmv": 22612874.2,
+    "gmv_delta": -2876740.17,
+    "gmv_change_rate": -11.29,
+    "expected_direction": "decrease",
+    "contributions": [],
+    "decomposition": {},
+    "business_event": "同比与环比方向相反",
+    "mom_change_rate": 3.96,
+    "mom_period": "2026-02"
+  }
+]

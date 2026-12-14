@@ -34,4 +34,12 @@ class TableRelationMySQL(Base):
     join_operator: Mapped[str] = mapped_column(
         String(8), default="=", nullable=False, comment="Join 操作符"
     )
+    status: Mapped[str] = mapped_column(
+        String(32),
+        default="active",
+        server_default="active",
+        nullable=False,
+        index=True,
+        comment="生命周期状态：active、dropped",
+    )
     created_at: Mapped[object] = mapped_column(DateTime, server_default=func.now(), nullable=False)

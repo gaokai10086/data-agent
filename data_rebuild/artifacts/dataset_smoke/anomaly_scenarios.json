@@ -1,0 +1,1252 @@
+[
+  {
+    "scenario_id": "ANOM_01",
+    "business_question": "为什么2025-07销售额相比2025-06发生变化？",
+    "current_period": "2025-07",
+    "comparison_period": "2025-06",
+    "scope": {},
+    "base_gmv": 510312.22,
+    "current_gmv": 289879.56,
+    "gmv_delta": -220432.66,
+    "gmv_change_rate": -43.2,
+    "primary_dimension": "渠道",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_sales": 132615.26,
+        "current_sales": 33038.85,
+        "delta_sales": -99576.41
+      },
+      {
+        "member": "线下加盟店",
+        "base_sales": 154278.43,
+        "current_sales": 83065.27,
+        "delta_sales": -71213.16
+      },
+      {
+        "member": "线上自营",
+        "base_sales": 134001.3,
+        "current_sales": 78312.37,
+        "delta_sales": -55688.93
+      },
+      {
+        "member": "线下旗舰店",
+        "base_sales": 89417.23,
+        "current_sales": 95463.07,
+        "delta_sales": 6045.84
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.channel_type"
+    ],
+    "decomposition": {
+      "order_count_base": 271,
+      "order_count_current": 168,
+      "avg_order_amount_base": 1883.07,
+      "avg_order_amount_current": 1725.47,
+      "order_count_contribution": -185840.04,
+      "avg_order_amount_contribution": -34592.62,
+      "reconciles": true
+    },
+    "business_event": "EV01",
+    "standard_conclusion": "销售额下降，主要由渠道维度的负向贡献驱动。"
+  },
+  {
+    "scenario_id": "ANOM_02",
+    "business_question": "为什么2025-08销售额相比2025-07发生变化？",
+    "current_period": "2025-08",
+    "comparison_period": "2025-07",
+    "scope": {},
+    "base_gmv": 289879.56,
+    "current_gmv": 359568.77,
+    "gmv_delta": 69689.21,
+    "gmv_change_rate": 24.04,
+    "primary_dimension": "大区",
+    "contributions": [
+      {
+        "member": "华东",
+        "base_sales": 83041.85,
+        "current_sales": 51291.69,
+        "delta_sales": -31750.16
+      },
+      {
+        "member": "华南",
+        "base_sales": 54779.46,
+        "current_sales": 68906.59,
+        "delta_sales": 14127.13
+      },
+      {
+        "member": "华北",
+        "base_sales": 52212.91,
+        "current_sales": 71517.72,
+        "delta_sales": 19304.81
+      },
+      {
+        "member": "华中",
+        "base_sales": 49674.97,
+        "current_sales": 74486.91,
+        "delta_sales": 24811.94
+      },
+      {
+        "member": "华西",
+        "base_sales": 50170.37,
+        "current_sales": 93365.86,
+        "delta_sales": 43195.49
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.region"
+    ],
+    "decomposition": {
+      "order_count_base": 168,
+      "order_count_current": 189,
+      "avg_order_amount_base": 1725.47,
+      "avg_order_amount_current": 1902.48,
+      "order_count_contribution": 38093.52,
+      "avg_order_amount_contribution": 31595.69,
+      "reconciles": true
+    },
+    "business_event": "EV02",
+    "standard_conclusion": "销售额增长，正向贡献抵消了负向因素。"
+  },
+  {
+    "scenario_id": "ANOM_03",
+    "business_question": "为什么2025-09销售额相比2025-08发生变化？",
+    "current_period": "2025-09",
+    "comparison_period": "2025-08",
+    "scope": {},
+    "base_gmv": 359568.77,
+    "current_gmv": 324741.83,
+    "gmv_delta": -34826.94,
+    "gmv_change_rate": -9.69,
+    "primary_dimension": "城市",
+    "contributions": [
+      {
+        "member": "昆明",
+        "base_sales": 24968.46,
+        "current_sales": 7173.99,
+        "delta_sales": -17794.47
+      },
+      {
+        "member": "石家庄",
+        "base_sales": 30611.51,
+        "current_sales": 13075.6,
+        "delta_sales": -17535.91
+      },
+      {
+        "member": "海口",
+        "base_sales": 20223.68,
+        "current_sales": 2981.4,
+        "delta_sales": -17242.28
+      },
+      {
+        "member": "深圳",
+        "base_sales": 27222.64,
+        "current_sales": 14758.23,
+        "delta_sales": -12464.41
+      },
+      {
+        "member": "长沙",
+        "base_sales": 28420.83,
+        "current_sales": 16400.78,
+        "delta_sales": -12020.05
+      },
+      {
+        "member": "重庆",
+        "base_sales": 37432.33,
+        "current_sales": 27075.11,
+        "delta_sales": -10357.22
+      },
+      {
+        "member": "苏州",
+        "base_sales": 21472.57,
+        "current_sales": 11694.86,
+        "delta_sales": -9777.71
+      },
+      {
+        "member": "天津",
+        "base_sales": 18736.42,
+        "current_sales": 10690.68,
+        "delta_sales": -8045.74
+      },
+      {
+        "member": "南昌",
+        "base_sales": 16275.59,
+        "current_sales": 13934.74,
+        "delta_sales": -2340.85
+      },
+      {
+        "member": "南京",
+        "base_sales": 12959.58,
+        "current_sales": 11764.96,
+        "delta_sales": -1194.62
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.city"
+    ],
+    "decomposition": {
+      "order_count_base": 189,
+      "order_count_current": 202,
+      "avg_order_amount_base": 1902.48,
+      "avg_order_amount_current": 1607.63,
+      "order_count_contribution": 22815.74,
+      "avg_order_amount_contribution": -57642.68,
+      "reconciles": true
+    },
+    "business_event": "EV03",
+    "standard_conclusion": "销售额下降，主要由城市维度的负向贡献驱动。"
+  },
+  {
+    "scenario_id": "ANOM_04",
+    "business_question": "为什么2025-10销售额相比2025-09发生变化？",
+    "current_period": "2025-10",
+    "comparison_period": "2025-09",
+    "scope": {},
+    "base_gmv": 324741.83,
+    "current_gmv": 329190.62,
+    "gmv_delta": 4448.79,
+    "gmv_change_rate": 1.37,
+    "primary_dimension": "门店",
+    "contributions": [
+      {
+        "member": "重庆线上商城3号店",
+        "base_sales": 17101.99,
+        "current_sales": 7392.11,
+        "delta_sales": -9709.88
+      },
+      {
+        "member": "北京线上自营2号店",
+        "base_sales": 8565.28,
+        "current_sales": 388.39,
+        "delta_sales": -8176.89
+      },
+      {
+        "member": "南京线下旗舰店1号店",
+        "base_sales": 8057.31,
+        "current_sales": 641.27,
+        "delta_sales": -7416.04
+      },
+      {
+        "member": "太原线下加盟店6号店",
+        "base_sales": 7904.93,
+        "current_sales": 910.25,
+        "delta_sales": -6994.68
+      },
+      {
+        "member": "武汉线上自营5号店",
+        "base_sales": 7585.48,
+        "current_sales": 736.61,
+        "delta_sales": -6848.87
+      },
+      {
+        "member": "太原线下加盟店3号店",
+        "base_sales": 7712.04,
+        "current_sales": 1216.59,
+        "delta_sales": -6495.45
+      },
+      {
+        "member": "长沙线上商城5号店",
+        "base_sales": 6353.38,
+        "current_sales": 165.67,
+        "delta_sales": -6187.71
+      },
+      {
+        "member": "天津线上商城6号店",
+        "base_sales": 7097.14,
+        "current_sales": 1051.56,
+        "delta_sales": -6045.58
+      },
+      {
+        "member": "上海线上自营6号店",
+        "base_sales": 6139.62,
+        "current_sales": 506.86,
+        "delta_sales": -5632.76
+      },
+      {
+        "member": "北京线上自营5号店",
+        "base_sales": 6320.75,
+        "current_sales": 763.88,
+        "delta_sales": -5556.87
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.store_name"
+    ],
+    "decomposition": {
+      "order_count_base": 202,
+      "order_count_current": 200,
+      "avg_order_amount_base": 1607.63,
+      "avg_order_amount_current": 1645.95,
+      "order_count_contribution": -3253.59,
+      "avg_order_amount_contribution": 7702.38,
+      "reconciles": true
+    },
+    "business_event": "EV04",
+    "standard_conclusion": "销售额增长，正向贡献抵消了负向因素。"
+  },
+  {
+    "scenario_id": "ANOM_05",
+    "business_question": "为什么2025-11销售额相比2025-10发生变化？",
+    "current_period": "2025-11",
+    "comparison_period": "2025-10",
+    "scope": {},
+    "base_gmv": 329190.62,
+    "current_gmv": 581903.29,
+    "gmv_delta": 252712.67,
+    "gmv_change_rate": 76.77,
+    "primary_dimension": "渠道",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_sales": 83382.98,
+        "current_sales": 102912.09,
+        "delta_sales": 19529.11
+      },
+      {
+        "member": "线下旗舰店",
+        "base_sales": 80126.19,
+        "current_sales": 141229.15,
+        "delta_sales": 61102.96
+      },
+      {
+        "member": "线下加盟店",
+        "base_sales": 71457.85,
+        "current_sales": 148833.49,
+        "delta_sales": 77375.64
+      },
+      {
+        "member": "线上自营",
+        "base_sales": 94223.6,
+        "current_sales": 188928.56,
+        "delta_sales": 94704.96
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.channel_type"
+    ],
+    "decomposition": {
+      "order_count_base": 200,
+      "order_count_current": 349,
+      "avg_order_amount_base": 1645.95,
+      "avg_order_amount_current": 1667.34,
+      "order_count_contribution": 246840.68,
+      "avg_order_amount_contribution": 5871.99,
+      "reconciles": true
+    },
+    "business_event": "EV05",
+    "standard_conclusion": "销售额增长，正向贡献抵消了负向因素。"
+  },
+  {
+    "scenario_id": "ANOM_06",
+    "business_question": "为什么2026-01销售额相比2025-12发生变化？",
+    "current_period": "2026-01",
+    "comparison_period": "2025-12",
+    "scope": {},
+    "base_gmv": 573889.92,
+    "current_gmv": 346373.79,
+    "gmv_delta": -227516.13,
+    "gmv_change_rate": -39.64,
+    "primary_dimension": "大区",
+    "contributions": [
+      {
+        "member": "华中",
+        "base_sales": 123953.3,
+        "current_sales": 65174.39,
+        "delta_sales": -58778.91
+      },
+      {
+        "member": "华东",
+        "base_sales": 128907.08,
+        "current_sales": 76900.69,
+        "delta_sales": -52006.39
+      },
+      {
+        "member": "华南",
+        "base_sales": 117776.31,
+        "current_sales": 72142.29,
+        "delta_sales": -45634.02
+      },
+      {
+        "member": "华西",
+        "base_sales": 108149.17,
+        "current_sales": 67211.67,
+        "delta_sales": -40937.5
+      },
+      {
+        "member": "华北",
+        "base_sales": 95104.06,
+        "current_sales": 64944.75,
+        "delta_sales": -30159.31
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.region"
+    ],
+    "decomposition": {
+      "order_count_base": 323,
+      "order_count_current": 190,
+      "avg_order_amount_base": 1776.75,
+      "avg_order_amount_current": 1823.02,
+      "order_count_contribution": -239384.63,
+      "avg_order_amount_contribution": 11868.5,
+      "reconciles": true
+    },
+    "business_event": "EV06",
+    "standard_conclusion": "销售额下降，主要由大区维度的负向贡献驱动。"
+  },
+  {
+    "scenario_id": "ANOM_07",
+    "business_question": "为什么2026-02销售额相比2026-01发生变化？",
+    "current_period": "2026-02",
+    "comparison_period": "2026-01",
+    "scope": {},
+    "base_gmv": 346373.79,
+    "current_gmv": 338172.7,
+    "gmv_delta": -8201.09,
+    "gmv_change_rate": -2.37,
+    "primary_dimension": "城市",
+    "contributions": [
+      {
+        "member": "上海",
+        "base_sales": 36659.55,
+        "current_sales": 19717.83,
+        "delta_sales": -16941.72
+      },
+      {
+        "member": "重庆",
+        "base_sales": 32014.76,
+        "current_sales": 15413.17,
+        "delta_sales": -16601.59
+      },
+      {
+        "member": "深圳",
+        "base_sales": 25321.89,
+        "current_sales": 8862.7,
+        "delta_sales": -16459.19
+      },
+      {
+        "member": "厦门",
+        "base_sales": 16382.4,
+        "current_sales": 4251.08,
+        "delta_sales": -12131.32
+      },
+      {
+        "member": "石家庄",
+        "base_sales": 25069.26,
+        "current_sales": 13583.86,
+        "delta_sales": -11485.4
+      },
+      {
+        "member": "武汉",
+        "base_sales": 23933.52,
+        "current_sales": 16325.86,
+        "delta_sales": -7607.66
+      },
+      {
+        "member": "海口",
+        "base_sales": 12420.43,
+        "current_sales": 8424.02,
+        "delta_sales": -3996.41
+      },
+      {
+        "member": "郑州",
+        "base_sales": 18167.86,
+        "current_sales": 15835.61,
+        "delta_sales": -2332.25
+      },
+      {
+        "member": "南京",
+        "base_sales": 11708.79,
+        "current_sales": 9798.05,
+        "delta_sales": -1910.74
+      },
+      {
+        "member": "广州",
+        "base_sales": 18017.57,
+        "current_sales": 16608.6,
+        "delta_sales": -1408.97
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.city"
+    ],
+    "decomposition": {
+      "order_count_base": 190,
+      "order_count_current": 182,
+      "avg_order_amount_base": 1823.02,
+      "avg_order_amount_current": 1858.09,
+      "order_count_contribution": -14724.45,
+      "avg_order_amount_contribution": 6523.36,
+      "reconciles": true
+    },
+    "business_event": "EV07",
+    "standard_conclusion": "销售额下降，主要由城市维度的负向贡献驱动。"
+  },
+  {
+    "scenario_id": "ANOM_08",
+    "business_question": "为什么2026-03销售额相比2026-02发生变化？",
+    "current_period": "2026-03",
+    "comparison_period": "2026-02",
+    "scope": {},
+    "base_gmv": 338172.7,
+    "current_gmv": 438909.53,
+    "gmv_delta": 100736.83,
+    "gmv_change_rate": 29.79,
+    "primary_dimension": "门店",
+    "contributions": [
+      {
+        "member": "西安线下旗舰店4号店",
+        "base_sales": 14384.42,
+        "current_sales": 2472.72,
+        "delta_sales": -11911.7
+      },
+      {
+        "member": "北京线上自营3号店",
+        "base_sales": 10905.2,
+        "current_sales": 355.77,
+        "delta_sales": -10549.43
+      },
+      {
+        "member": "长沙线上商城4号店",
+        "base_sales": 11962.76,
+        "current_sales": 3556.52,
+        "delta_sales": -8406.24
+      },
+      {
+        "member": "西安线下旗舰店2号店",
+        "base_sales": 11225.65,
+        "current_sales": 3525.66,
+        "delta_sales": -7699.99
+      },
+      {
+        "member": "成都线上自营3号店",
+        "base_sales": 8642.82,
+        "current_sales": 1008.48,
+        "delta_sales": -7634.34
+      },
+      {
+        "member": "太原线下加盟店2号店",
+        "base_sales": 7799.82,
+        "current_sales": 746.41,
+        "delta_sales": -7053.41
+      },
+      {
+        "member": "昆明线下加盟店5号店",
+        "base_sales": 7112.57,
+        "current_sales": 174.01,
+        "delta_sales": -6938.56
+      },
+      {
+        "member": "苏州线下加盟店3号店",
+        "base_sales": 6889.97,
+        "current_sales": 272.55,
+        "delta_sales": -6617.42
+      },
+      {
+        "member": "昆明线下加盟店1号店",
+        "base_sales": 8490.09,
+        "current_sales": 2290.02,
+        "delta_sales": -6200.07
+      },
+      {
+        "member": "北京线上自营2号店",
+        "base_sales": 6478.41,
+        "current_sales": 375.46,
+        "delta_sales": -6102.95
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.store_name"
+    ],
+    "decomposition": {
+      "order_count_base": 182,
+      "order_count_current": 213,
+      "avg_order_amount_base": 1858.09,
+      "avg_order_amount_current": 2060.61,
+      "order_count_contribution": 60739.85,
+      "avg_order_amount_contribution": 39996.98,
+      "reconciles": true
+    },
+    "business_event": "EV08",
+    "standard_conclusion": "销售额增长，正向贡献抵消了负向因素。"
+  },
+  {
+    "scenario_id": "ANOM_09",
+    "business_question": "为什么2026-04销售额相比2026-03发生变化？",
+    "current_period": "2026-04",
+    "comparison_period": "2026-03",
+    "scope": {},
+    "base_gmv": 438909.53,
+    "current_gmv": 417739.06,
+    "gmv_delta": -21170.47,
+    "gmv_change_rate": -4.82,
+    "primary_dimension": "渠道",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_sales": 139514.25,
+        "current_sales": 97669.62,
+        "delta_sales": -41844.63
+      },
+      {
+        "member": "线下加盟店",
+        "base_sales": 109981.28,
+        "current_sales": 85072.36,
+        "delta_sales": -24908.92
+      },
+      {
+        "member": "线上自营",
+        "base_sales": 99391.36,
+        "current_sales": 102162.38,
+        "delta_sales": 2771.02
+      },
+      {
+        "member": "线下旗舰店",
+        "base_sales": 90022.64,
+        "current_sales": 132834.7,
+        "delta_sales": 42812.06
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.channel_type"
+    ],
+    "decomposition": {
+      "order_count_base": 213,
+      "order_count_current": 213,
+      "avg_order_amount_base": 2060.61,
+      "avg_order_amount_current": 1961.22,
+      "order_count_contribution": 0.0,
+      "avg_order_amount_contribution": -21170.47,
+      "reconciles": true
+    },
+    "business_event": "EV09",
+    "standard_conclusion": "销售额下降，主要由渠道维度的负向贡献驱动。"
+  },
+  {
+    "scenario_id": "ANOM_10",
+    "business_question": "为什么2026-05销售额相比2026-04发生变化？",
+    "current_period": "2026-05",
+    "comparison_period": "2026-04",
+    "scope": {},
+    "base_gmv": 417739.06,
+    "current_gmv": 365926.02,
+    "gmv_delta": -51813.04,
+    "gmv_change_rate": -12.4,
+    "primary_dimension": "大区",
+    "contributions": [
+      {
+        "member": "华中",
+        "base_sales": 91456.04,
+        "current_sales": 67211.68,
+        "delta_sales": -24244.36
+      },
+      {
+        "member": "华东",
+        "base_sales": 89373.35,
+        "current_sales": 73848.01,
+        "delta_sales": -15525.34
+      },
+      {
+        "member": "华南",
+        "base_sales": 74664.28,
+        "current_sales": 66866.09,
+        "delta_sales": -7798.19
+      },
+      {
+        "member": "华北",
+        "base_sales": 82681.55,
+        "current_sales": 77675.13,
+        "delta_sales": -5006.42
+      },
+      {
+        "member": "华西",
+        "base_sales": 79563.84,
+        "current_sales": 80325.11,
+        "delta_sales": 761.27
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.region"
+    ],
+    "decomposition": {
+      "order_count_base": 213,
+      "order_count_current": 229,
+      "avg_order_amount_base": 1961.22,
+      "avg_order_amount_current": 1597.93,
+      "order_count_contribution": 28473.17,
+      "avg_order_amount_contribution": -80286.21,
+      "reconciles": true
+    },
+    "business_event": "EV10",
+    "standard_conclusion": "销售额下降，主要由大区维度的负向贡献驱动。"
+  },
+  {
+    "scenario_id": "ANOM_11",
+    "business_question": "为什么2026-06销售额相比2026-05发生变化？",
+    "current_period": "2026-06",
+    "comparison_period": "2026-05",
+    "scope": {},
+    "base_gmv": 365926.02,
+    "current_gmv": 709320.49,
+    "gmv_delta": 343394.47,
+    "gmv_change_rate": 93.84,
+    "primary_dimension": "城市",
+    "contributions": [
+      {
+        "member": "重庆",
+        "base_sales": 18022.19,
+        "current_sales": 18205.03,
+        "delta_sales": 182.84
+      },
+      {
+        "member": "太原",
+        "base_sales": 27866.19,
+        "current_sales": 33975.26,
+        "delta_sales": 6109.07
+      },
+      {
+        "member": "郑州",
+        "base_sales": 12092.31,
+        "current_sales": 18608.45,
+        "delta_sales": 6516.14
+      },
+      {
+        "member": "苏州",
+        "base_sales": 29034.65,
+        "current_sales": 35708.26,
+        "delta_sales": 6673.61
+      },
+      {
+        "member": "石家庄",
+        "base_sales": 25995.81,
+        "current_sales": 33848.82,
+        "delta_sales": 7853.01
+      },
+      {
+        "member": "天津",
+        "base_sales": 10083.48,
+        "current_sales": 18596.14,
+        "delta_sales": 8512.66
+      },
+      {
+        "member": "杭州",
+        "base_sales": 22887.34,
+        "current_sales": 32900.0,
+        "delta_sales": 10012.66
+      },
+      {
+        "member": "深圳",
+        "base_sales": 22255.8,
+        "current_sales": 33091.14,
+        "delta_sales": 10835.34
+      },
+      {
+        "member": "昆明",
+        "base_sales": 24090.01,
+        "current_sales": 35185.12,
+        "delta_sales": 11095.11
+      },
+      {
+        "member": "南昌",
+        "base_sales": 18597.48,
+        "current_sales": 33217.62,
+        "delta_sales": 14620.14
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.city"
+    ],
+    "decomposition": {
+      "order_count_base": 229,
+      "order_count_current": 357,
+      "avg_order_amount_base": 1597.93,
+      "avg_order_amount_current": 1986.89,
+      "order_count_contribution": 229428.63,
+      "avg_order_amount_contribution": 113965.84,
+      "reconciles": true
+    },
+    "business_event": "EV11",
+    "standard_conclusion": "销售额增长，正向贡献抵消了负向因素。"
+  },
+  {
+    "scenario_id": "ANOM_12",
+    "business_question": "为什么2026-07销售额相比2026-06发生变化？",
+    "current_period": "2026-07",
+    "comparison_period": "2026-06",
+    "scope": {},
+    "base_gmv": 709320.49,
+    "current_gmv": 456997.45,
+    "gmv_delta": -252323.04,
+    "gmv_change_rate": -35.57,
+    "primary_dimension": "门店",
+    "contributions": [
+      {
+        "member": "厦门线下旗舰店4号店",
+        "base_sales": 18482.31,
+        "current_sales": 704.06,
+        "delta_sales": -17778.25
+      },
+      {
+        "member": "武汉线上自营5号店",
+        "base_sales": 18496.06,
+        "current_sales": 1421.41,
+        "delta_sales": -17074.65
+      },
+      {
+        "member": "北京线上自营1号店",
+        "base_sales": 14815.62,
+        "current_sales": 567.58,
+        "delta_sales": -14248.04
+      },
+      {
+        "member": "杭州线上商城6号店",
+        "base_sales": 14395.95,
+        "current_sales": 695.04,
+        "delta_sales": -13700.91
+      },
+      {
+        "member": "南京线下旗舰店1号店",
+        "base_sales": 13654.6,
+        "current_sales": 2312.4,
+        "delta_sales": -11342.2
+      },
+      {
+        "member": "太原线下加盟店4号店",
+        "base_sales": 15256.41,
+        "current_sales": 3967.8,
+        "delta_sales": -11288.61
+      },
+      {
+        "member": "长沙线上商城4号店",
+        "base_sales": 10853.49,
+        "current_sales": 243.7,
+        "delta_sales": -10609.79
+      },
+      {
+        "member": "深圳线上商城3号店",
+        "base_sales": 11303.38,
+        "current_sales": 1215.22,
+        "delta_sales": -10088.16
+      },
+      {
+        "member": "成都线上自营1号店",
+        "base_sales": 10315.8,
+        "current_sales": 1255.32,
+        "delta_sales": -9060.48
+      },
+      {
+        "member": "郑州线下旗舰店2号店",
+        "base_sales": 11980.08,
+        "current_sales": 3140.39,
+        "delta_sales": -8839.69
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.store_name"
+    ],
+    "decomposition": {
+      "order_count_base": 357,
+      "order_count_current": 224,
+      "avg_order_amount_base": 1986.89,
+      "avg_order_amount_current": 2040.17,
+      "order_count_contribution": -267799.44,
+      "avg_order_amount_contribution": 15476.4,
+      "reconciles": true
+    },
+    "business_event": "EV12",
+    "standard_conclusion": "销售额下降，主要由门店维度的负向贡献驱动。"
+  },
+  {
+    "scenario_id": "ANOM_13",
+    "business_question": "为什么2026-08销售额相比2026-07发生变化？",
+    "current_period": "2026-08",
+    "comparison_period": "2026-07",
+    "scope": {},
+    "base_gmv": 456997.45,
+    "current_gmv": 398959.29,
+    "gmv_delta": -58038.16,
+    "gmv_change_rate": -12.7,
+    "primary_dimension": "渠道",
+    "contributions": [
+      {
+        "member": "线上商城",
+        "base_sales": 97244.45,
+        "current_sales": 70571.54,
+        "delta_sales": -26672.91
+      },
+      {
+        "member": "线下旗舰店",
+        "base_sales": 141138.28,
+        "current_sales": 117416.63,
+        "delta_sales": -23721.65
+      },
+      {
+        "member": "线上自营",
+        "base_sales": 101968.72,
+        "current_sales": 89554.05,
+        "delta_sales": -12414.67
+      },
+      {
+        "member": "线下加盟店",
+        "base_sales": 116646.0,
+        "current_sales": 121417.07,
+        "delta_sales": 4771.07
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.channel_type"
+    ],
+    "decomposition": {
+      "order_count_base": 224,
+      "order_count_current": 210,
+      "avg_order_amount_base": 2040.17,
+      "avg_order_amount_current": 1899.81,
+      "order_count_contribution": -27579.81,
+      "avg_order_amount_contribution": -30458.35,
+      "reconciles": true
+    },
+    "business_event": "EV13",
+    "standard_conclusion": "销售额下降，主要由渠道维度的负向贡献驱动。"
+  },
+  {
+    "scenario_id": "ANOM_14",
+    "business_question": "为什么2026-09销售额相比2026-08发生变化？",
+    "current_period": "2026-09",
+    "comparison_period": "2026-08",
+    "scope": {},
+    "base_gmv": 398959.29,
+    "current_gmv": 422616.25,
+    "gmv_delta": 23656.96,
+    "gmv_change_rate": 5.93,
+    "primary_dimension": "大区",
+    "contributions": [
+      {
+        "member": "华南",
+        "base_sales": 113155.31,
+        "current_sales": 57364.55,
+        "delta_sales": -55790.76
+      },
+      {
+        "member": "华中",
+        "base_sales": 107750.11,
+        "current_sales": 99512.03,
+        "delta_sales": -8238.08
+      },
+      {
+        "member": "华西",
+        "base_sales": 55409.65,
+        "current_sales": 75677.37,
+        "delta_sales": 20267.72
+      },
+      {
+        "member": "华北",
+        "base_sales": 53952.29,
+        "current_sales": 79049.79,
+        "delta_sales": 25097.5
+      },
+      {
+        "member": "华东",
+        "base_sales": 68691.93,
+        "current_sales": 111012.51,
+        "delta_sales": 42320.58
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.region"
+    ],
+    "decomposition": {
+      "order_count_base": 210,
+      "order_count_current": 222,
+      "avg_order_amount_base": 1899.81,
+      "avg_order_amount_current": 1903.68,
+      "order_count_contribution": 22820.9,
+      "avg_order_amount_contribution": 836.06,
+      "reconciles": true
+    },
+    "business_event": "EV14",
+    "standard_conclusion": "销售额增长，正向贡献抵消了负向因素。"
+  },
+  {
+    "scenario_id": "ANOM_15",
+    "business_question": "为什么2026-10销售额相比2026-09发生变化？",
+    "current_period": "2026-10",
+    "comparison_period": "2026-09",
+    "scope": {},
+    "base_gmv": 422616.25,
+    "current_gmv": 423764.81,
+    "gmv_delta": 1148.56,
+    "gmv_change_rate": 0.27,
+    "primary_dimension": "城市",
+    "contributions": [
+      {
+        "member": "南京",
+        "base_sales": 39909.14,
+        "current_sales": 12941.18,
+        "delta_sales": -26967.96
+      },
+      {
+        "member": "上海",
+        "base_sales": 25286.52,
+        "current_sales": 7385.93,
+        "delta_sales": -17900.59
+      },
+      {
+        "member": "广州",
+        "base_sales": 19734.69,
+        "current_sales": 6259.11,
+        "delta_sales": -13475.58
+      },
+      {
+        "member": "长沙",
+        "base_sales": 31556.45,
+        "current_sales": 22188.63,
+        "delta_sales": -9367.82
+      },
+      {
+        "member": "武汉",
+        "base_sales": 24465.97,
+        "current_sales": 18013.94,
+        "delta_sales": -6452.03
+      },
+      {
+        "member": "海口",
+        "base_sales": 15368.41,
+        "current_sales": 12147.38,
+        "delta_sales": -3221.03
+      },
+      {
+        "member": "北京",
+        "base_sales": 17856.73,
+        "current_sales": 14731.63,
+        "delta_sales": -3125.1
+      },
+      {
+        "member": "西安",
+        "base_sales": 19686.13,
+        "current_sales": 17193.41,
+        "delta_sales": -2492.72
+      },
+      {
+        "member": "杭州",
+        "base_sales": 31085.9,
+        "current_sales": 30372.97,
+        "delta_sales": -712.93
+      },
+      {
+        "member": "石家庄",
+        "base_sales": 30528.04,
+        "current_sales": 30092.77,
+        "delta_sales": -435.27
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.city"
+    ],
+    "decomposition": {
+      "order_count_base": 222,
+      "order_count_current": 219,
+      "avg_order_amount_base": 1903.68,
+      "avg_order_amount_current": 1935.0,
+      "order_count_contribution": -5758.01,
+      "avg_order_amount_contribution": 6906.57,
+      "reconciles": true
+    },
+    "business_event": "EV15",
+    "standard_conclusion": "销售额增长，正向贡献抵消了负向因素。"
+  },
+  {
+    "scenario_id": "ANOM_16",
+    "business_question": "为什么2026-11销售额相比2026-10发生变化？",
+    "current_period": "2026-11",
+    "comparison_period": "2026-10",
+    "scope": {},
+    "base_gmv": 423764.81,
+    "current_gmv": 648649.27,
+    "gmv_delta": 224884.46,
+    "gmv_change_rate": 53.07,
+    "primary_dimension": "门店",
+    "contributions": [
+      {
+        "member": "长沙线上商城1号店",
+        "base_sales": 13103.24,
+        "current_sales": 1138.84,
+        "delta_sales": -11964.4
+      },
+      {
+        "member": "天津线上商城4号店",
+        "base_sales": 12280.6,
+        "current_sales": 546.7,
+        "delta_sales": -11733.9
+      },
+      {
+        "member": "天津线上商城2号店",
+        "base_sales": 13371.25,
+        "current_sales": 2460.12,
+        "delta_sales": -10911.13
+      },
+      {
+        "member": "成都线上自营6号店",
+        "base_sales": 11658.19,
+        "current_sales": 1069.7,
+        "delta_sales": -10588.49
+      },
+      {
+        "member": "杭州线上商城3号店",
+        "base_sales": 11687.3,
+        "current_sales": 1797.47,
+        "delta_sales": -9889.83
+      },
+      {
+        "member": "石家庄线下旗舰店1号店",
+        "base_sales": 10669.67,
+        "current_sales": 1227.92,
+        "delta_sales": -9441.75
+      },
+      {
+        "member": "厦门线下旗舰店5号店",
+        "base_sales": 10580.69,
+        "current_sales": 1232.89,
+        "delta_sales": -9347.8
+      },
+      {
+        "member": "重庆线上商城2号店",
+        "base_sales": 10078.18,
+        "current_sales": 794.8,
+        "delta_sales": -9283.38
+      },
+      {
+        "member": "南昌线下加盟店6号店",
+        "base_sales": 13853.28,
+        "current_sales": 5749.12,
+        "delta_sales": -8104.16
+      },
+      {
+        "member": "郑州线下旗舰店3号店",
+        "base_sales": 8593.9,
+        "current_sales": 2169.67,
+        "delta_sales": -6424.23
+      }
+    ],
+    "expected_drilldown_path": [
+      "dim_store.store_name"
+    ],
+    "decomposition": {
+      "order_count_base": 219,
+      "order_count_current": 340,
+      "avg_order_amount_base": 1935.0,
+      "avg_order_amount_current": 1907.79,
+      "order_count_contribution": 232488.86,
+      "avg_order_amount_contribution": -7604.4,
+      "reconciles": true
+    },
+    "business_event": "EV16",
+    "standard_conclusion": "销售额增长，正向贡献抵消了负向因素。"
+  },
+  {
+    "scenario_id": "ANOM_17",
+    "business_question": "用户认为2026年9月销售额下降，实际变化如何？",
+    "current_period": "2026-09",
+    "comparison_period": "2026-08",
+    "expected_direction": "由SQL结果判定",
+    "scope": {},
+    "business_event": "EV14",
+    "base_gmv": 398959.29,
+    "current_gmv": 422616.25,
+    "gmv_delta": 23656.96,
+    "gmv_change_rate": 5.93,
+    "primary_dimension": null,
+    "contributions": [],
+    "expected_drilldown_path": [],
+    "decomposition": {
+      "order_count_base": 210,
+      "order_count_current": 222,
+      "avg_order_amount_base": 1899.81,
+      "avg_order_amount_current": 1903.68,
+      "order_count_contribution": null,
+      "avg_order_amount_contribution": null,
+      "reconciles": false
+    },
+    "standard_conclusion": "由SQL结果判定"
+  },
+  {
+    "scenario_id": "ANOM_18",
+    "business_question": "基期无订单时如何处理拆解？",
+    "current_period": "2026-01",
+    "comparison_period": "2024-12",
+    "expected_direction": "unavailable",
+    "scope": {},
+    "business_event": "none",
+    "base_gmv": 0.0,
+    "current_gmv": 346373.79,
+    "gmv_delta": 346373.79,
+    "gmv_change_rate": null,
+    "primary_dimension": null,
+    "contributions": [],
+    "expected_drilldown_path": [],
+    "decomposition": {
+      "order_count_base": 0,
+      "order_count_current": 190,
+      "avg_order_amount_base": null,
+      "avg_order_amount_current": 1823.02,
+      "order_count_contribution": null,
+      "avg_order_amount_contribution": null,
+      "reconciles": false
+    },
+    "standard_conclusion": "unavailable"
+  },
+  {
+    "scenario_id": "ANOM_19",
+    "business_question": "2027年1月与2026年12月无数据如何处理？",
+    "current_period": "2027-01",
+    "comparison_period": "2026-12",
+    "expected_direction": "no_data",
+    "scope": {},
+    "business_event": "none",
+    "base_gmv": 610759.72,
+    "current_gmv": 0.0,
+    "gmv_delta": -610759.72,
+    "gmv_change_rate": -100.0,
+    "primary_dimension": null,
+    "contributions": [],
+    "expected_drilldown_path": [],
+    "decomposition": {
+      "order_count_base": 332,
+      "order_count_current": 0,
+      "avg_order_amount_base": 1839.64,
+      "avg_order_amount_current": null,
+      "order_count_contribution": null,
+      "avg_order_amount_contribution": null,
+      "reconciles": false
+    },
+    "standard_conclusion": "no_data"
+  },
+  {
+    "scenario_id": "ANOM_20",
+    "business_question": "2026年11月线上商城促销结束造成的变化如何归因？",
+    "current_period": "2026-11",
+    "comparison_period": "2026-10",
+    "expected_direction": "由SQL结果判定",
+    "scope": {
+      "channel": "线上商城"
+    },
+    "business_event": "EV16",
+    "base_gmv": 125449.83,
+    "current_gmv": 107522.06,
+    "gmv_delta": -17927.77,
+    "gmv_change_rate": -14.29,
+    "primary_dimension": null,
+    "contributions": [],
+    "expected_drilldown_path": [],
+    "decomposition": {
+      "order_count_base": 56,
+      "order_count_current": 58,
+      "avg_order_amount_base": 2240.18,
+      "avg_order_amount_current": 1853.83,
+      "order_count_contribution": null,
+      "avg_order_amount_contribution": null,
+      "reconciles": false
+    },
+    "standard_conclusion": "由SQL结果判定"
+  }
+]

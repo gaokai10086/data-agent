@@ -15,6 +15,8 @@ from app.models.mysql.table_relation_mysql import TableRelationMySQL
 from app.models.mysql.column_metric_mysql import ColumnMetricMySQL
 from app.models.mysql.column_semantic_draft_mysql import ColumnSemanticDraftMySQL
 from app.models.mysql.metric_example_mysql import MetricExampleMySQL
+from app.models.mysql.schema_snapshot_mysql import SchemaSnapshotMySQL
+from app.models.mysql.golden_sql_mysql import GoldenSqlMySQL
 
 
 class MetaMySQLRepository:
@@ -62,19 +64,27 @@ class MetaMySQLRepository:
         return column
 
     async def list_qualified_columns(self) -> list[tuple[str, str]]:
-        """按表名、字段名排序返回全部 Meta 字段，用于全量生成草稿。"""
+        """按表名、字段名排序返回全部生效 Meta 字段，用于全量生成草稿。"""
         result = await self.session.execute(
             select(TableInfoMySQL.name, ColumnInfoMySQL.name)
             .join(ColumnInfoMySQL, ColumnInfoMySQL.table_id == TableInfoMySQL.id)
+            .where(
+                TableInfoMySQL.status == "active",
+                ColumnInfoMySQL.status == "active",
+            )
             .order_by(TableInfoMySQL.name, ColumnInfoMySQL.name)
         )
         return [(row[0], row[1]) for row in result.all()]
 
     async def list_columns_with_tables(self) -> list[tuple[TableInfoMySQL, ColumnInfoMySQL]]:
-        """返回全部表和字段 ORM 对象，供索引重建使用。"""
+        """返回全部生效表和字段 ORM 对象，供索引重建使用。"""
         result = await self.session.execute(
             select(TableInfoMySQL, ColumnInfoMySQL)
             .join(ColumnInfoMySQL, ColumnInfoMySQL.table_id == TableInfoMySQL.id)
+            .where(
+                TableInfoMySQL.status == "active",
+                ColumnInfoMySQL.status == "active",
+            )
             .order_by(TableInfoMySQL.name, ColumnInfoMySQL.name)
         )
         return [(row[0], row[1]) for row in result.all()]
@@ -150,10 +160,13 @@ class MetaMySQLRepository:
         return result.scalars().first()
 
     async def list_columns_by_table_id(self, table_id: int) -> list[ColumnInfoMySQL]:
-        """返回某张表的全部字段，供候选 Schema 补齐主外键和指标字段。"""
+        """返回某张表的全部生效字段，供候选 Schema 补齐主外键和指标字段。"""
         result = await self.session.execute(
             select(ColumnInfoMySQL)
-            .where(ColumnInfoMySQL.table_id == table_id)
+            .where(
+                ColumnInfoMySQL.table_id == table_id,
+                ColumnInfoMySQL.status == "active",
+            )
             .order_by(ColumnInfoMySQL.name)
         )
         return list(result.scalars().all())
@@ -199,6 +212,7 @@ class MetaMySQLRepository:
             select(TableRelationMySQL).where(
                 TableRelationMySQL.source_table_id.in_(table_ids),
                 TableRelationMySQL.target_table_id.in_(table_ids),
+                TableRelationMySQL.status == "active",
             )
         )
         relations: list[dict] = []
@@ -291,3 +305,89 @@ class MetaMySQLRepository:
         self.session.add(example)
         await self.session.flush()
         return example
+
+    # ==================== Schema 快照操作 ====================
+
+    async def get_current_schema_snapshot(self, database: str) -> SchemaSnapshotMySQL | None:
+        """读取当前生效的 Schema 快照；不存在返回 None。"""
+        result = await self.session.execute(
+            select(SchemaSnapshotMySQL).where(
+                SchemaSnapshotMySQL.database == database,
+                SchemaSnapshotMySQL.status == "current",
+            )
+        )
+        return result.scalars().first()
+
+    async def save_schema_snapshot(self, snapshot: SchemaSnapshotMySQL) -> SchemaSnapshotMySQL:
+        self.session.add(snapshot)
+        await self.session.flush()
+        return snapshot
+
+    async def supersede_schema_snapshots(self, database: str) -> None:
+        """把该库所有 current 快照标记为 superseded，保留历史审计。"""
+        result = await self.session.execute(
+            select(SchemaSnapshotMySQL).where(
+                SchemaSnapshotMySQL.database == database,
+                SchemaSnapshotMySQL.status == "current",
+            )
+        )
+        for snapshot in result.scalars().all():
+            snapshot.status = "superseded"
+        await self.session.flush()
+
+    # ==================== 金标 SQL 权威资产操作 ====================
+
+    async def get_golden_sql(self, golden_id: str) -> GoldenSqlMySQL | None:
+        result = await self.session.execute(
+            select(GoldenSqlMySQL).where(GoldenSqlMySQL.id == golden_id)
+        )
+        return result.scalars().first()
+
+    async def get_golden_sql_by_content_hash(self, content_hash: str) -> GoldenSqlMySQL | None:
+        result = await self.session.execute(
+            select(GoldenSqlMySQL).where(GoldenSqlMySQL.content_hash == content_hash)
+        )
+        return result.scalars().first()
+
+    async def save_golden_sql(self, golden: GoldenSqlMySQL) -> GoldenSqlMySQL:
+        self.session.add(golden)
+        await self.session.flush()
+        return golden
+
+    async def list_golden_sql(self, status: str | None = "active") -> list[GoldenSqlMySQL]:
+        statement = select(GoldenSqlMySQL)
+        if status:
+            statement = statement.where(GoldenSqlMySQL.status == status)
+        result = await self.session.execute(statement.order_by(GoldenSqlMySQL.question))
+        return list(result.scalars().all())
+
+    async def list_all_golden_sql(self) -> list[GoldenSqlMySQL]:
+        result = await self.session.execute(
+            select(GoldenSqlMySQL).order_by(GoldenSqlMySQL.question)
+        )
+        return list(result.scalars().all())
+
+    async def list_active_tables(self) -> list[TableInfoMySQL]:
+        result = await self.session.execute(
+            select(TableInfoMySQL)
+            .where(TableInfoMySQL.status == "active")
+            .order_by(TableInfoMySQL.name)
+        )
+        return list(result.scalars().all())
+
+    async def list_active_relations(self) -> list[TableRelationMySQL]:
+        result = await self.session.execute(
+            select(TableRelationMySQL).where(TableRelationMySQL.status == "active")
+        )
+        return list(result.scalars().all())
+
+    async def list_relations_by_table_ids(self, table_ids: list[int]) -> list[TableRelationMySQL]:
+        if not table_ids:
+            return []
+        result = await self.session.execute(
+            select(TableRelationMySQL).where(
+                (TableRelationMySQL.source_table_id.in_(table_ids))
+                | (TableRelationMySQL.target_table_id.in_(table_ids))
+            )
+        )
+        return list(result.scalars().all())

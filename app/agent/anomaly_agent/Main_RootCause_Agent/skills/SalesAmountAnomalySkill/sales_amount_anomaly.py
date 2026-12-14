@@ -1,5 +1,7 @@
 """销售额异动分析 Skill 的可执行实现。"""
 
+from decimal import Decimal
+
 from app.agent.anomaly_agent.Main_RootCause_Agent.skills.base import (
     AttributionToolContract,
     BaseSkill,
@@ -60,12 +62,15 @@ class SalesAmountAnomalySkill(BaseSkill):
                 preserve_filters=True,
                 ambiguity_action="reject",
                 allow_dynamic_dimension_selection=True,
-                max_analysis_rounds=100,
-                max_dimensions=100,
-                max_query_budget=150,
+                max_analysis_rounds=48,
+                max_dimensions=6,
+                max_query_budget=96,
+                max_attribution_tasks=48,
                 max_depth=3,
-                max_attribution_tasks=100,
-                max_concurrent_branches=6,
+                coverage_threshold=Decimal("0.80"),
+                # 每一层按下降贡献覆盖率收敛，而不是固定只取前 3；
+                # 6 只是高基数维度的安全上限，正常场景会被 0.80 阈值先触发。
+                max_children_per_parent=6,
                 dimension_path=(
                     "dim_store.channel_type", "dim_store.region",
                     "dim_store.city", "dim_store.store_name",

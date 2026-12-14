@@ -12,6 +12,8 @@ from abc import ABC, abstractmethod
 from typing import Any
 from pydantic import BaseModel, Field
 
+from app.core.datasource.schema_snapshot import SchemaSnapshot
+
 
 class ColumnProfile(BaseModel):
     """字段元数据画像实体"""
@@ -92,6 +94,14 @@ class BaseDatasourceConnector(ABC):
     @abstractmethod
     async def get_foreign_keys(self) -> list[ForeignKeyProfile]:
         """扫描当前数据源的真实外键关系。"""
+        pass
+
+    @abstractmethod
+    async def get_schema_snapshot(self) -> SchemaSnapshot:
+        """
+        只读捕获整个数据库的物理 Schema 快照，包含表、字段、主键、外键
+        与唯一约束。仅执行字典表查询，不得写入 DW 或 Meta。
+        """
         pass
 
     @abstractmethod

@@ -354,7 +354,11 @@ async def execute_attribution_tools(state: DimensionAttributionState, runtime=No
         abandoned = list(state.get("abandoned_paths", []))
         strategy = state["input"].skill_strategy
         next_dimension = _next_branch_dimension(state["input"], decision.parent_scope, payload["dimension"].column)
-        if payload["informative"] and decision.depth < strategy.max_depth and next_dimension:
+        fixed_path = tuple(getattr(strategy, "dimension_path", ()) or ())
+        # 固定下钻路径（如 渠道→大区→城市→门店）需要走到最细颗粒度；
+        # 即使中间层只返回单个成员（informative=False），也不能阻断下一层下钻。
+        should_drill = decision.depth < strategy.max_depth and next_dimension is not None
+        if should_drill and (payload["informative"] or fixed_path):
             for member in selected:
                 if member.group_value is None:
                     abandoned.append({"parent_task_id": payload["task_id"], "member": None, "reason": "null_member_scope"})
@@ -376,7 +380,7 @@ async def execute_attribution_tools(state: DimensionAttributionState, runtime=No
                 ))
         branch_stop = ("max_depth_reached" if decision.depth >= strategy.max_depth else
                        "no_candidate_dimensions" if next_dimension is None else
-                       "uninformative" if not payload["informative"] else
+                       "uninformative" if (not payload["informative"] and not fixed_path) else
                        coverage_reason)
         branch_status = "children_scheduled" if any(item.parent_task_id == payload["task_id"] for item in pending) else "stopped"
         path = AttributionPath(

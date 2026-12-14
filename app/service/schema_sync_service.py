@@ -1,7 +1,9 @@
 """将 DW 的可验证物理 Schema 幂等同步到 Meta 数据库。"""
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 from app.core.datasource.base import BaseDatasourceConnector, ForeignKeyProfile
+from app.core.datasource.schema_snapshot import SchemaDiff, SchemaSnapshot
 from app.models.mysql.column_info_mysql import ColumnInfoMySQL
 from app.models.mysql.table_info_mysql import TableInfoMySQL
 from app.models.mysql.table_relation_mysql import TableRelationMySQL
@@ -16,6 +18,17 @@ class SchemaSyncReport:
     columns_updated: int = 0
     relations_created: int = 0
     relations_existing: int = 0
+
+
+@dataclass
+class SchemaDiffApplyReport:
+    tables_created: int = 0
+    tables_dropped: int = 0
+    columns_created: int = 0
+    columns_updated: int = 0
+    columns_dropped: int = 0
+    relations_created: int = 0
+    relations_dropped: int = 0
 
 
 class SchemaSyncService:
@@ -139,5 +152,225 @@ class SchemaSyncService:
                 report.relations_created += 1
             else:
                 report.relations_existing += 1
+
+        return report
+
+    async def apply_diff(
+        self,
+        diff: SchemaDiff,
+        old_snapshot: SchemaSnapshot,
+        new_snapshot: SchemaSnapshot,
+    ) -> SchemaDiffApplyReport:
+        """根据差异增量同步 Meta，并逻辑失效被删除的表、字段与关系。
+
+        只更新可验证的物理事实；description、alias、examples 等人工维护语义
+        一律保留。删除采用 status='dropped' 逻辑失效，不物理删除历史记录。
+        """
+        report = SchemaDiffApplyReport()
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        new_tables = {t.name: t for t in new_snapshot.tables}
+        old_fks = {f.constraint_name: f for f in old_snapshot.foreign_keys}
+        new_fks = {f.constraint_name: f for f in new_snapshot.foreign_keys}
+
+        # 1. 新增表及其字段。
+        for table_name in diff.tables_added:
+            profile = new_tables[table_name]
+            table_record = await self.meta_repository.get_table_by_name(table_name)
+            if table_record is None:
+                table_record = TableInfoMySQL(
+                    name=table_name,
+                    role=self._table_role(table_name),
+                    description=profile.comment or table_name,
+                    status="active",
+                )
+                await self.meta_repository.save_table(table_record)
+                report.tables_created += 1
+            else:
+                table_record.status = "active"
+                table_record.dropped_at = None
+                await self.meta_repository.save_table(table_record)
+            for column_profile in profile.columns:
+                if await self.meta_repository.get_column(table_record.id, column_profile.name) is not None:
+                    continue
+                column = ColumnInfoMySQL(
+                    name=column_profile.name,
+                    type=column_profile.data_type,
+                    role=self._column_role(
+                        table_name,
+                        column_profile.name,
+                        column_profile.is_primary_key,
+                        {(fk.source_table, fk.source_column) for fk in new_snapshot.foreign_keys},
+                    ),
+                    examples=[],
+                    description=column_profile.comment or column_profile.name,
+                    alias=[],
+                    table_id=table_record.id,
+                    status="active",
+                )
+                await self.meta_repository.save_column(column)
+                report.columns_created += 1
+
+        # 2. 逻辑失效已删除的表及其字段与关系。
+        for table_name in diff.tables_deleted:
+            table_record = await self.meta_repository.get_table_by_name(table_name)
+            if table_record is None:
+                continue
+            table_record.status = "dropped"
+            table_record.dropped_at = now
+            await self.meta_repository.save_table(table_record)
+            report.tables_dropped += 1
+            for column in await self.meta_repository.list_columns_by_table_id(table_record.id):
+                column.status = "dropped"
+                column.dropped_at = now
+                await self.meta_repository.save_column(column)
+            for relation in await self.meta_repository.list_relations_by_table_ids([table_record.id]):
+                if relation.status == "active":
+                    relation.status = "dropped"
+                    report.relations_dropped += 1
+
+        # 3. 共同表：新增/失效/修改字段，并更新主键角色。
+        common_tables = sorted(
+            {t.name for t in old_snapshot.tables}
+            & {t.name for t in new_snapshot.tables}
+        )
+        for table_name in common_tables:
+            table_record = await self.meta_repository.get_table_by_name(table_name)
+            if table_record is None:
+                continue
+            profile = new_tables[table_name]
+            pk_names = {c.name for c in profile.columns if c.is_primary_key}
+
+            for column_change in diff.columns_added:
+                if column_change.table != table_name:
+                    continue
+                profile_column = next(
+                    (c for c in profile.columns if c.name == column_change.column), None
+                )
+                if profile_column is None:
+                    continue
+                if await self.meta_repository.get_column(table_record.id, profile_column.name) is not None:
+                    continue
+                await self.meta_repository.save_column(ColumnInfoMySQL(
+                    name=profile_column.name,
+                    type=profile_column.data_type,
+                    role=self._column_role(
+                        table_name,
+                        profile_column.name,
+                        profile_column.is_primary_key,
+                        {(fk.source_table, fk.source_column) for fk in new_snapshot.foreign_keys},
+                    ),
+                    examples=[],
+                    description=profile_column.comment or profile_column.name,
+                    alias=[],
+                    table_id=table_record.id,
+                    status="active",
+                ))
+                report.columns_created += 1
+
+            for column_change in diff.columns_deleted:
+                if column_change.table != table_name:
+                    continue
+                column = await self.meta_repository.get_column(table_record.id, column_change.column)
+                if column is not None and column.status == "active":
+                    column.status = "dropped"
+                    column.dropped_at = now
+                    await self.meta_repository.save_column(column)
+                    report.columns_dropped += 1
+
+            for column_change in diff.columns_modified:
+                if column_change.table != table_name:
+                    continue
+                profile_column = next(
+                    (c for c in profile.columns if c.name == column_change.column), None
+                )
+                column = await self.meta_repository.get_column(table_record.id, column_change.column)
+                if column is None or profile_column is None:
+                    continue
+                changed = False
+                if column.type != profile_column.data_type:
+                    column.type = profile_column.data_type
+                    changed = True
+                if profile_column.is_primary_key and column.role != "primary_key":
+                    column.role = "primary_key"
+                    changed = True
+                if changed:
+                    await self.meta_repository.save_column(column)
+                    report.columns_updated += 1
+
+            # 主键集合变化时，刷新该表全部字段的角色。
+            old_table = next(t for t in old_snapshot.tables if t.name == table_name)
+            old_pk = {c.name for c in old_table.columns if c.is_primary_key}
+            if old_pk != pk_names:
+                for profile_column in profile.columns:
+                    column = await self.meta_repository.get_column(table_record.id, profile_column.name)
+                    if column is None or column.status != "active":
+                        continue
+                    new_role = "primary_key" if profile_column.is_primary_key else column.role
+                    if new_role == "primary_key" and column.role != "primary_key":
+                        column.role = new_role
+                        await self.meta_repository.save_column(column)
+                        report.columns_updated += 1
+
+        # 4. 外键关系：新增、失效、变更。
+        removed_fks = set(old_fks) - set(new_fks)
+        added_fks = set(new_fks) - set(old_fks)
+        modified_fks = {
+            name for name in set(old_fks) & set(new_fks)
+            if (old_fks[name].source_table, old_fks[name].source_columns,
+                old_fks[name].target_table, old_fks[name].target_columns)
+            != (new_fks[name].source_table, new_fks[name].source_columns,
+                new_fks[name].target_table, new_fks[name].target_columns)
+        }
+
+        async def drop_relation(fk) -> None:
+            source_table = await self.meta_repository.get_table_by_name(fk.source_table)
+            target_table = await self.meta_repository.get_table_by_name(fk.target_table)
+            if source_table is None or target_table is None:
+                return
+            for source_column_name, target_column_name in zip(fk.source_columns, fk.target_columns):
+                source_column = await self.meta_repository.get_column(source_table.id, source_column_name)
+                target_column = await self.meta_repository.get_column(target_table.id, target_column_name)
+                if source_column is None or target_column is None:
+                    continue
+                relation = await self.meta_repository.get_table_relation(
+                    source_table.id, source_column.id, target_table.id, target_column.id
+                )
+                if relation is not None and relation.status == "active":
+                    relation.status = "dropped"
+                    report.relations_dropped += 1
+
+        for name in removed_fks | modified_fks:
+            await drop_relation(old_fks[name])
+
+        async def create_relation(fk) -> None:
+            source_table = await self.meta_repository.get_table_by_name(fk.source_table)
+            target_table = await self.meta_repository.get_table_by_name(fk.target_table)
+            if source_table is None or target_table is None:
+                return
+            for source_column_name, target_column_name in zip(fk.source_columns, fk.target_columns):
+                source_column = await self.meta_repository.get_column(source_table.id, source_column_name)
+                target_column = await self.meta_repository.get_column(target_table.id, target_column_name)
+                if source_column is None or target_column is None:
+                    continue
+                relation = await self.meta_repository.get_table_relation(
+                    source_table.id, source_column.id, target_table.id, target_column.id
+                )
+                if relation is None:
+                    await self.meta_repository.save_table_relation(TableRelationMySQL(
+                        source_table_id=source_table.id,
+                        source_column_id=source_column.id,
+                        target_table_id=target_table.id,
+                        target_column_id=target_column.id,
+                        relation_type="foreign_key",
+                        join_operator="=",
+                        status="active",
+                    ))
+                    report.relations_created += 1
+                elif relation.status == "dropped":
+                    relation.status = "active"
+                    report.relations_created += 1
+
+        for name in added_fks | modified_fks:
+            await create_relation(new_fks[name])
 
         return report

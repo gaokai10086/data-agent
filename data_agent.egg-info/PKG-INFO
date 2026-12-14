@@ -1,0 +1,24 @@
+Metadata-Version: 2.4
+Name: data-agent
+Version: 0.1.0
+Summary: Add your description here
+Requires-Python: >=3.11
+Requires-Dist: asyncmy>=0.2.11
+Requires-Dist: cryptography>=46.0.3
+Requires-Dist: elasticsearch[async]<9
+Requires-Dist: fastapi[standard]>=0.128.0
+Requires-Dist: huggingface-hub>=0.36.0
+Requires-Dist: jieba>=0.42.1
+Requires-Dist: langchain>=1.2.6
+Requires-Dist: langchain-community>=0.4.1
+Requires-Dist: langchain-deepseek>=1.0.1
+Requires-Dist: langchain-huggingface>=1.2.0
+Requires-Dist: langgraph>=1.0.6
+Requires-Dist: loguru>=0.7.3
+Requires-Dist: omegaconf>=2.3.0
+Requires-Dist: pyyaml>=6.0.3
+Requires-Dist: python-dotenv>=1.0.1
+Requires-Dist: qdrant-client>=1.16.2
+Requires-Dist: sqlalchemy[asyncio]>=2.0.45
+Requires-Dist: streamlit-echarts<0.5.0,>=0.4.0
+Requires-Dist: zhipuai>=2.1.5.20250825

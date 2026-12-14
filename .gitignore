@@ -8,6 +8,10 @@ conf/app_config.yaml
 archives/
 logs/
 
+# Rebuilt dataset artifacts (large data files, keep local only)
+data_rebuild/artifacts/**/*.csv
+data_rebuild/artifacts/**/*.parquet
+
 # Python tooling
 __pycache__/
 *.py[cod]

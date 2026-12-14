@@ -92,7 +92,11 @@ class DWMySQLRepository:
         }
 
     async def validate_sql(self, query):
-        await self.dw_session.execute(text(f"explain {query}"))
+        # 使用 FORMAT=JSON 并消费结果：既能验证可解析性，又避免 EXPLAIN 经典格式
+        # 把改写后的查询文本打印到标准输出污染启动日志。
+        result = await self.dw_session.execute(text(f"EXPLAIN FORMAT=JSON {query}"))
+        if not result.scalar():
+            raise RuntimeError("EXPLAIN 返回为空，无法生成执行计划")
 
     async def get_used_columns_from_sql(self, query: str) -> list[str]:
         """从 EXPLAIN FORMAT=JSON 的执行计划中提取 SQL 实际使用的字段。"""

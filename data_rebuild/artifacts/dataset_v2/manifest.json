@@ -1,0 +1,254 @@
+{
+  "version": "dw-retail-v2",
+  "seed": 20261203,
+  "generated_at": "2026-12-03 16:37:18",
+  "date_range": [
+    "2025-01-01",
+    "2026-12-31"
+  ],
+  "row_counts": {
+    "dim_user": 3000,
+    "dim_product": 240,
+    "dim_store": 120,
+    "dim_promotion": 8,
+    "fact_order": 426758,
+    "fact_order_detail": 695373
+  },
+  "events": [
+    {
+      "id": "EV01",
+      "target": "2026-01",
+      "comparison": "2025-01",
+      "scenario": "decomposition_both_down",
+      "start_dimension": "channel",
+      "clauses": [
+        {
+          "channel": "线上商城",
+          "volume": 0.58,
+          "aov": 0.9
+        }
+      ],
+      "note": "线上商城大促结束，订单量与客单价同时下降"
+    },
+    {
+      "id": "EV02",
+      "target": "2026-02",
+      "comparison": "2025-02",
+      "scenario": "decomposition_aov_up",
+      "start_dimension": "channel",
+      "clauses": [
+        {
+          "channel": "线下旗舰店",
+          "volume": 0.96,
+          "aov": 1.16
+        }
+      ],
+      "note": "旗舰店商品结构升级，客单价上升"
+    },
+    {
+      "id": "EV03",
+      "target": "2026-03",
+      "comparison": "2025-03",
+      "scenario": "no_single_dominant",
+      "start_dimension": "channel",
+      "clauses": [
+        {
+          "channel": "线上自营",
+          "volume": 0.9,
+          "aov": 1.0
+        },
+        {
+          "channel": "线上商城",
+          "volume": 0.88,
+          "aov": 1.0
+        },
+        {
+          "channel": "线下旗舰店",
+          "volume": 0.91,
+          "aov": 1.0
+        },
+        {
+          "channel": "线下加盟店",
+          "volume": 0.89,
+          "aov": 1.0
+        }
+      ],
+      "note": "四个渠道同步小幅下滑，无单一主导因素"
+    },
+    {
+      "id": "EV04",
+      "target": "2026-04",
+      "comparison": "2025-04",
+      "scenario": "positive_channel",
+      "start_dimension": "channel",
+      "clauses": [
+        {
+          "channel": "线上自营",
+          "volume": 1.38,
+          "aov": 1.06
+        }
+      ],
+      "note": "线上自营新品上线，销售明显上涨"
+    },
+    {
+      "id": "EV05",
+      "target": "2026-05",
+      "comparison": "2025-05",
+      "scenario": "offset_contributions",
+      "start_dimension": "region",
+      "clauses": [
+        {
+          "region": "华东",
+          "volume": 0.7,
+          "aov": 1.0
+        },
+        {
+          "region": "华南",
+          "volume": 0.72,
+          "aov": 1.0
+        },
+        {
+          "region": "华西",
+          "volume": 1.35,
+          "aov": 1.0
+        },
+        {
+          "region": "华北",
+          "volume": 1.28,
+          "aov": 1.0
+        }
+      ],
+      "note": "华东华南下降、华西华北增长，正负贡献相互抵消"
+    },
+    {
+      "id": "EV06",
+      "target": "2026-06",
+      "comparison": "2025-06",
+      "scenario": "multi_store_and_brand_decline",
+      "start_dimension": "store",
+      "clauses": [
+        {
+          "stores": [
+            "S0040",
+            "S0085",
+            "S0103"
+          ],
+          "volume": 0.35,
+          "aov": 1.0
+        },
+        {
+          "brand": "苹果",
+          "volume": 0.6,
+          "aov": 0.94
+        }
+      ],
+      "note": "三处门店同步装修，同时苹果品牌供给下降"
+    },
+    {
+      "id": "EV07",
+      "target": "2026-07",
+      "comparison": "2025-07",
+      "scenario": "single_city_decline",
+      "start_dimension": "city",
+      "clauses": [
+        {
+          "city": "上海",
+          "volume": 0.4,
+          "aov": 0.92
+        }
+      ],
+      "note": "上海核心门店改造，城市销售集中下滑"
+    },
+    {
+      "id": "EV08",
+      "target": "2026-08",
+      "comparison": "2025-08",
+      "scenario": "single_channel_decline",
+      "start_dimension": "channel",
+      "clauses": [
+        {
+          "channel": "线上商城",
+          "volume": 0.58,
+          "aov": 1.0
+        }
+      ],
+      "note": "线上商城平台补贴结束，订单量明显下滑"
+    },
+    {
+      "id": "EV09",
+      "target": "2026-09",
+      "comparison": "2025-09",
+      "scenario": "multi_channel_decline",
+      "start_dimension": "channel",
+      "clauses": [
+        {
+          "channel": "线上商城",
+          "volume": 0.82,
+          "aov": 1.0
+        },
+        {
+          "channel": "线下加盟店",
+          "volume": 0.68,
+          "aov": 1.0
+        }
+      ],
+      "note": "商城与加盟渠道同步走弱"
+    },
+    {
+      "id": "EV10",
+      "target": "2026-10",
+      "comparison": "2025-10",
+      "scenario": "multi_region_decline",
+      "start_dimension": "region",
+      "clauses": [
+        {
+          "region": "华东",
+          "volume": 0.8,
+          "aov": 1.0
+        },
+        {
+          "region": "华南",
+          "volume": 0.72,
+          "aov": 1.0
+        }
+      ],
+      "note": "华东、华南两个大区需求回落"
+    },
+    {
+      "id": "EV11",
+      "target": "2026-11",
+      "comparison": "2025-11",
+      "scenario": "full_drilldown",
+      "start_dimension": "channel",
+      "clauses": [
+        {
+          "channel": "线上商城",
+          "volume": 0.72,
+          "aov": 1.0
+        },
+        {
+          "channel": "线上商城",
+          "region": "华东",
+          "volume": 0.55,
+          "aov": 1.0
+        },
+        {
+          "channel": "线上商城",
+          "region": "华东",
+          "city": "上海",
+          "volume": 0.45,
+          "aov": 0.94
+        },
+        {
+          "stores": [
+            "S0003",
+            "S0004"
+          ],
+          "volume": 0.18,
+          "aov": 1.0
+        }
+      ],
+      "note": "商城渠道下滑，集中在华东上海两家商城门店"
+    }
+  ]
+}

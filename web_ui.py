@@ -724,6 +724,54 @@ else:
         for tier in LLMFactory.available_model_tiers(provider)
     }
 
+    # 发送按钮与模型下拉框保持同一浅色底，并放大向上箭头。
+    st.markdown(
+        """
+        <style>
+            div[data-testid="stFormSubmitButton"] button,
+            button[data-testid="stFormSubmitButton"] {
+                background: #FFFFFF !important;
+                border: 1px solid #D0D5DD !important;
+                color: #344054 !important;
+                box-shadow: none !important;
+                min-height: 2.5rem !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+            div[data-testid="stFormSubmitButton"] button p,
+            button[data-testid="stFormSubmitButton"] p {
+                margin: 0 !important;
+                font-size: 1.6rem !important;
+                line-height: 1 !important;
+                font-weight: 700 !important;
+                color: #344054 !important;
+            }
+            div[data-testid="stFormSubmitButton"] button:hover,
+            button[data-testid="stFormSubmitButton"]:hover {
+                background: #F8F9FA !important;
+                border-color: #98A2B3 !important;
+                color: #1D2939 !important;
+            }
+            div[data-testid="stFormSubmitButton"] button:hover p,
+            button[data-testid="stFormSubmitButton"]:hover p {
+                color: #1D2939 !important;
+            }
+            div[data-testid="stFormSubmitButton"] button:disabled,
+            button[data-testid="stFormSubmitButton"]:disabled {
+                background: #F2F4F7 !important;
+                border-color: #E4E7EC !important;
+                color: #C4C9D2 !important;
+            }
+            div[data-testid="stFormSubmitButton"] button:disabled p,
+            button[data-testid="stFormSubmitButton"]:disabled p {
+                color: #C4C9D2 !important;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
     # 输入框、模型选择和发送按钮使用同一个表单，确保三者真正处于同一行。
     with st.form("chat_input_form", clear_on_submit=True, border=False):
         input_col, model_col, send_col = st.columns(

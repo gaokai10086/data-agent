@@ -1,0 +1,176 @@
+{
+  "version": "dw-retail-v1",
+  "seed": 20261201,
+  "generated_at": "2026-12-01",
+  "date_range": [
+    "2025-01-01",
+    "2026-12-31"
+  ],
+  "row_counts": {
+    "dim_user": 3000,
+    "dim_product": 240,
+    "dim_store": 120,
+    "dim_promotion": 8,
+    "fact_order": 5876,
+    "fact_order_detail": 9650
+  },
+  "events": [
+    {
+      "id": "EV01",
+      "period": "2025-07",
+      "kind": "channel_decline",
+      "channel": "线上商城",
+      "volume": 0.58,
+      "aov": 1.0,
+      "note": "平台促销活动结束"
+    },
+    {
+      "id": "EV02",
+      "period": "2025-08",
+      "kind": "region_decline",
+      "region": "华东",
+      "volume": 0.72,
+      "aov": 1.0,
+      "note": "区域仓配调整"
+    },
+    {
+      "id": "EV03",
+      "period": "2025-09",
+      "kind": "city_decline",
+      "city": "上海",
+      "volume": 0.48,
+      "aov": 0.92,
+      "note": "上海核心门店短暂停业"
+    },
+    {
+      "id": "EV04",
+      "period": "2025-10",
+      "kind": "multi_store_decline",
+      "stores": [
+        "S0005",
+        "S0006",
+        "S0007"
+      ],
+      "volume": 0.5,
+      "aov": 1.0,
+      "note": "三家门店装修"
+    },
+    {
+      "id": "EV05",
+      "period": "2025-11",
+      "kind": "product_decline",
+      "brand": "苹果",
+      "volume": 0.68,
+      "aov": 0.86,
+      "note": "重点商品供给下降并调价"
+    },
+    {
+      "id": "EV06",
+      "period": "2026-01",
+      "kind": "channel_mix",
+      "channel": "线下加盟店",
+      "volume": 0.63,
+      "aov": 1.03,
+      "note": "加盟渠道订单减少"
+    },
+    {
+      "id": "EV07",
+      "period": "2026-02",
+      "kind": "region_decline",
+      "region": "华南",
+      "volume": 0.62,
+      "aov": 1.0,
+      "note": "区域需求回落"
+    },
+    {
+      "id": "EV08",
+      "period": "2026-03",
+      "kind": "city_decline",
+      "city": "北京",
+      "volume": 0.76,
+      "aov": 0.72,
+      "note": "价格调整导致客单价下降"
+    },
+    {
+      "id": "EV09",
+      "period": "2026-04",
+      "kind": "store_pause",
+      "stores": [
+        "S0001"
+      ],
+      "volume": 0.04,
+      "aov": 1.0,
+      "note": "门店暂停营业"
+    },
+    {
+      "id": "EV10",
+      "period": "2026-05",
+      "kind": "new_store_open",
+      "stores": [
+        "S0117",
+        "S0118",
+        "S0119",
+        "S0120"
+      ],
+      "volume": 1.85,
+      "aov": 0.96,
+      "note": "新门店开业"
+    },
+    {
+      "id": "EV11",
+      "period": "2026-06",
+      "kind": "positive_channel",
+      "channel": "线上自营",
+      "volume": 1.42,
+      "aov": 1.08,
+      "note": "自营渠道新品上线"
+    },
+    {
+      "id": "EV12",
+      "period": "2026-07",
+      "kind": "offset",
+      "region": "华东",
+      "volume": 0.72,
+      "aov": 1.0,
+      "note": "区域下降与线上增长抵消"
+    },
+    {
+      "id": "EV13",
+      "period": "2026-08",
+      "kind": "multi_city",
+      "cities": [
+        "成都",
+        "重庆"
+      ],
+      "volume": 0.64,
+      "aov": 0.97,
+      "note": "西部多城市需求下降"
+    },
+    {
+      "id": "EV14",
+      "period": "2026-09",
+      "kind": "stable",
+      "volume": 1.0,
+      "aov": 1.0,
+      "note": "无明显变化对照月"
+    },
+    {
+      "id": "EV15",
+      "period": "2026-10",
+      "kind": "positive_product",
+      "brand": "三只松鼠",
+      "volume": 1.55,
+      "aov": 1.04,
+      "note": "食品品牌联名活动"
+    },
+    {
+      "id": "EV16",
+      "period": "2026-11",
+      "kind": "promotion_end",
+      "channel": "线上商城",
+      "volume": 0.55,
+      "aov": 0.9,
+      "note": "双11后促销结束"
+    }
+  ]
+}

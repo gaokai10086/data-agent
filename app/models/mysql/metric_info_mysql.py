@@ -90,7 +90,12 @@ class MetricInfoMySQL(Base):
         default="draft",
         index=True,
         nullable=False,
-        comment="状态：draft、published、deprecated"
+        comment="状态：draft、published、invalidated、deprecated"
+    )
+    invalid_reason: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        comment="Schema 变更导致指标失效时的原因",
     )
     version: Mapped[int] = mapped_column(
         Integer,

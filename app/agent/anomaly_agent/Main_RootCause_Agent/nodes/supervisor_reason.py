@@ -66,29 +66,52 @@ def _wants_business_diagnosis(question: str, task_type: str | None) -> bool:
     )
 
 
-def _specialist_preference(question: str, task_type: str | None) -> list[str]:
+def _metric_has_decomposition(observations: list[dict]) -> bool:
+    """从 change_inspection 的 MetricContext 判断指标是否发布过拆解公式。"""
+    for item in observations:
+        if item.get("action_name") != "change_inspection":
+            continue
+        metric_context = (item.get("inspection_outcome") or {}).get("metric_context") or {}
+        if isinstance(metric_context, dict):
+            return bool(metric_context.get("decomposition"))
+        return bool(getattr(metric_context, "decomposition", None))
+    return False
+
+
+def _specialist_preference(
+    question: str,
+    task_type: str | None,
+    has_decomposition: bool = False,
+) -> list[str]:
     """返回受限的专业 Action 顺序；顺序仅用于组合问题，不是 LLM 自由规划。"""
     decomposition = _wants_decomposition(question, task_type)
     dimension = _wants_dimension(question, task_type)
     business = _wants_business_diagnosis(question, task_type)
-    generic_why = "为什么" in question and not any(
-        marker in question for marker in ("渠道", "商品", "门店", "地区", "维度", "订单量", "客单价", "指标拆解", "构成因素")
-    )
-    if generic_why and dimension and not decomposition:
-        return ["dimension_attribution", "metric_decomposition"]
+
+    # “为什么下降/变化”类默认至少做维度归因；指标有拆解公式时再补指标拆解。
+    if not (decomposition or dimension or business):
+        actions = ["dimension_attribution"]
+        if has_decomposition:
+            actions.append("metric_decomposition")
+        actions.append("diagnosis")
+        return actions
+
     if decomposition and dimension:
         dim_pos = min((question.find(x) for x in ("渠道", "商品", "门店", "地区", "维度") if x in question), default=10**9)
         dec_pos = min((question.find(x) for x in ("订单量", "客单价", "构成因素", "指标拆解") if x in question), default=10**9)
         ordered = ["dimension_attribution", "metric_decomposition"] if dim_pos <= dec_pos else ["metric_decomposition", "dimension_attribution"]
-        return ordered + (["diagnosis"] if business else [])
+        return ordered + ["diagnosis"]
     if decomposition:
-        return ["metric_decomposition"] + (["diagnosis"] if business else [])
+        return ["metric_decomposition", "diagnosis"]
     if dimension:
-        return ["dimension_attribution"] + (["diagnosis"] if business else [])
+        actions = ["dimension_attribution"]
+        if has_decomposition:
+            actions.append("metric_decomposition")
+        actions.append("diagnosis")
+        return actions
     if business:
         return ["diagnosis"]
-    # 通用“为什么下降”同时需要定位贡献维度和解释指标构成。
-    return ["dimension_attribution", "metric_decomposition"]
+    return ["dimension_attribution", "diagnosis"]
 
 
 async def supervisor_reason(
@@ -121,11 +144,11 @@ async def supervisor_reason(
             1 for item in observations
             if item.get("action_name") == "change_inspection" and item.get("status") == "failed"
         )
-        if failures < 6 and "change_inspection" in allowed_actions:
+        if failures < 2 and "change_inspection" in allowed_actions:
             return {
                 "supervisor_decision": {
                     "action": "call_tool", "tool_name": "change_inspection",
-                    "reason": "变化检验技术失败，按最多六次尝试协议重试",
+                    "reason": "变化检验技术失败，按有限重试协议重试一次",
                 },
                 "step_count": state.get("step_count", 0) + 1,
             }
@@ -137,7 +160,9 @@ async def supervisor_reason(
         }
     question = state.get("raw_question", "")
     task_type = (state.get("schema_result") or {}).get("task_type")
-    preferences = _specialist_preference(question, task_type)
+    preferences = _specialist_preference(
+        question, task_type, has_decomposition=_metric_has_decomposition(observations)
+    )
     if latest and latest.get("action_name") in {"dimension_attribution", "metric_decomposition", "scoped_metric_decomposition"}:
         status = latest.get("status") or "blocked"
         completion = latest.get("completion_status") or "none"
@@ -166,7 +191,11 @@ async def supervisor_reason(
                                         "reason": f"保留上一专业 Agent 证据，继续执行 {next_action}"},
                 "step_count": state.get("step_count", 0) + 1,
             }
-        if "diagnosis" in preferences and "scoped_metric_decomposition" in allowed_actions:
+        if (
+            "diagnosis" in preferences
+            and "scoped_metric_decomposition" in allowed_actions
+            and status == "completed"
+        ):
             from app.agent.anomaly_agent.Main_RootCause_Agent.nodes.action_executor import _build_analysis_request
             try:
                 request = _build_analysis_request((state.get("parsed_result") or {}).get("parsed_request") or {})
@@ -174,10 +203,21 @@ async def supervisor_reason(
                 evidence = evidence_for(state, input_data)
                 budget_limit = min(skill.strategy.max_query_budget, state.get("sql_budget_limit", skill.strategy.max_query_budget))
                 remaining = max(0, budget_limit - int(sql_usage(observations)["total"]))
-                choice, hypotheses = await diagnosis_reason(state, runtime, input_data, evidence, remaining_sql=remaining)
             except Exception as exc:
                 return {"supervisor_decision": {"action": "stop", "tool_name": None, "reason": f"diagnosis_reason_failed:{type(exc).__name__}"},
                         "step_count": state.get("step_count", 0) + 1, "stop_reason": "diagnosis_reason_failed"}
+            try:
+                choice, hypotheses = await diagnosis_reason(state, runtime, input_data, evidence, remaining_sql=remaining)
+            except Exception as exc:
+                # 假设生成/解析失败时，仍基于已验证证据产出确定性结论，不中断诊断收尾。
+                diagnostic_state = {**state, "diagnosis_hypotheses": state.get("diagnosis_hypotheses", [])}
+                return {
+                    "diagnosis_result": finalize(diagnostic_state, input_data, evidence).model_dump(mode="json"),
+                    "supervisor_decision": {"action": "finish", "tool_name": None,
+                                            "reason": f"假设生成失败，已基于证据产出确定性结论（{type(exc).__name__}）"},
+                    "step_count": state.get("step_count", 0) + 1,
+                    "stop_reason": "partial_completion",
+                }
             prior = {item["hypothesis_id"]: item for item in state.get("diagnosis_hypotheses", [])}
             prior.update({item["hypothesis_id"]: item for item in hypotheses})
             output = {"diagnosis_hypotheses": list(prior.values()), "step_count": state.get("step_count", 0) + 1}
@@ -205,18 +245,12 @@ async def supervisor_reason(
         if next_action is None and "diagnosis" in preferences and "dimension_attribution" in allowed_actions:
             next_action = "dimension_attribution"
         if next_action:
-            budget_limit = min(skill.strategy.max_query_budget, state.get("sql_budget_limit", skill.strategy.max_query_budget))
-            # Dimension attribution and metric decomposition share the
-            # analysis pool. ChangeInspection has its separate six-attempt
-            # ceiling and is excluded from this pool.
-            reserve = 0
             return {
                 "supervisor_decision": {
                     "action": "call_tool", "tool_name": next_action,
                     "reason": f"变化检验 ready，委派已授权的 {next_action} Agent",
                 },
                 "step_count": state.get("step_count", 0) + 1,
-                "sql_budget_reserve": reserve,
             }
     if len(observations) >= 3:
         return {
