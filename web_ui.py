@@ -53,13 +53,8 @@ def _format_value(value) -> str:
 
 
 def _display_model_name(provider: str, model_tier: str) -> str:
-    """把内部模型名转换成页面展示名，不展示 provider 与规格分隔符。"""
-    model_name = LLMFactory.model_name(provider, model_tier)
-    if provider.lower() == "deepseek":
-        model_name = re.sub(r"^deepseek", "DeepSeek", model_name, flags=re.IGNORECASE)
-        model_name = re.sub(r"-flash$", "-Flash", model_name, flags=re.IGNORECASE)
-        model_name = re.sub(r"-pro$", "-Pro", model_name, flags=re.IGNORECASE)
-    return model_name
+    """展示名称统一来自 conf/llm_config.yaml，不在前端硬编码转换规则。"""
+    return LLMFactory.display_name(provider, model_tier)
 
 
 def _split_top_level_csv(text: str) -> list[str]:
@@ -680,10 +675,24 @@ model_choices = [
     for provider in provider_options
     for tier in LLMFactory.available_model_tiers(provider)
 ]
+model_labels = {
+    f"{provider}:{tier}": _display_model_name(provider, tier)
+    for provider in provider_options
+    for tier in LLMFactory.available_model_tiers(provider)
+}
 default_model_choice = f"{DEFAULT_LLM_PROVIDER}:{DEFAULT_LLM_MODEL}"
 # Streamlit 会跨页面刷新保留 session_state；无选择或旧值失效时回到配置默认模型。
-if st.session_state.get("selected_llm_choice") not in model_choices:
+previous_model_choice = st.session_state.get("selected_llm_choice")
+if previous_model_choice not in model_choices:
     st.session_state["selected_llm_choice"] = default_model_choice
+    if previous_model_choice:
+        st.session_state["model_restored_notice"] = (
+            f"原选择的模型 {previous_model_choice} 已失效，已恢复默认模型："
+            f"{model_labels.get(default_model_choice, default_model_choice)}"
+        )
+restored_notice = st.session_state.pop("model_restored_notice", None)
+if restored_notice:
+    st.info(restored_notice)
 
 pending_query = st.session_state.pop("pending_query", None)
 if pending_query:
@@ -717,12 +726,6 @@ else:
             """,
             unsafe_allow_html=True,
         )
-
-    model_labels = {
-        f"{provider}:{tier}": _display_model_name(provider, tier)
-        for provider in provider_options
-        for tier in LLMFactory.available_model_tiers(provider)
-    }
 
     # 发送按钮与模型下拉框保持同一浅色底，并放大向上箭头。
     st.markdown(

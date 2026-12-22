@@ -4,7 +4,14 @@ from __future__ import annotations
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 
-from app.core.llm.base import LLMProvider, ProviderConfig
+from app.core.llm.base import (
+    LLMProvider,
+    ModelDisabledError,
+    ModelNotFoundError,
+    ModelSpec,
+    ProviderConfig,
+)
+from app.core.llm.callbacks import LLMCallLogCallback
 
 
 class OpenAICompatibleProvider(LLMProvider):
@@ -18,8 +25,12 @@ class OpenAICompatibleProvider(LLMProvider):
         return self.config.name
 
     @property
-    def models(self) -> dict[str, str]:
-        return self.config.models
+    def model_specs(self) -> dict[str, ModelSpec]:
+        return self.config.model_specs
+
+    @property
+    def legacy_aliases(self) -> dict[str, str]:
+        return self.config.legacy_aliases
 
     def create(
         self,
@@ -29,17 +40,28 @@ class OpenAICompatibleProvider(LLMProvider):
         streaming: bool,
         max_retries: int,
     ) -> BaseChatModel:
-        model = self.models.get(model_tier)
-        if model is None:
+        spec = self.model_specs.get(model_tier)
+        if spec is None:
             supported = ", ".join(sorted(self.models))
-            raise ValueError(f"{self.name} 不支持模型规格 {model_tier}，当前支持: {supported}")
+            raise ModelNotFoundError(
+                f"{self.name} 不支持模型规格 {model_tier}，当前支持: {supported}"
+            )
+        if not spec.enabled:
+            raise ModelDisabledError(f"{self.name} 模型规格 {model_tier} 已被禁用")
 
         return ChatOpenAI(
             api_key=self.config.api_key,
             base_url=self.config.base_url,
-            model=model,
+            model=spec.model_id,
             temperature=temperature,
             streaming=streaming,
             max_retries=max_retries,
             timeout=60.0,
+            callbacks=[
+                LLMCallLogCallback(
+                    provider=self.name,
+                    model_key=spec.key,
+                    model_id=spec.model_id,
+                )
+            ],
         )

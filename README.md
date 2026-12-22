@@ -39,6 +39,37 @@ python start_all.py
 
 5. 打开 <http://localhost:8501>。
 
+## 模型配置与版本升级
+
+模型列表、API Model ID、展示名称、启用状态、展示顺序和默认模型统一维护在
+[`conf/llm_config.yaml`](conf/llm_config.yaml)，业务代码不再硬编码具体模型版本。
+API Key 与 Base URL 等敏感/环境配置仍保存在 `.env` 中。
+
+- `default.provider` / `default.model`：默认模型（模型唯一标识 `key`）。
+- `providers.<provider>.models`：每个模型的 `key`、`model_id`、`display_name`、`enabled`、`order`
+  以及 `supports_streaming` / `supports_tool_calling` / `supports_structured_output` 能力标记。
+- `providers.<provider>.legacy_aliases`：旧模型标识到当前 `key` 的显式兼容映射，
+  用于兼容历史会话和旧客户端请求。
+
+常见操作：
+
+1. **同系列模型版本升级**：修改对应模型的 `model_id` 与 `display_name`，重启服务即可，无需修改 Python 业务代码。
+2. **模型下线**：将对应模型 `enabled` 改为 `false`，重启服务；前端下拉框只展示启用模型，
+   请求已禁用模型会明确报错，不会静默切换到其他模型。
+3. **默认模型切换**：修改 `default.provider` 和 `default.model`，重启服务；新建会话和未显式选择模型的辅助任务使用新默认模型。
+4. **新增模型**：在对应 Provider 的 `models` 中新增条目并设置唯一 `key` 与真实 API `model_id`。
+5. **旧模型标识兼容**：在 `legacy_aliases` 中显式添加 `旧标识: 当前key`；未配置且不存在的标识会直接返回错误。
+
+配置会在启动时通过 Pydantic 校验：默认模型必须存在且启用，Provider 必须已注册，
+同一 Provider 内模型 `key` 与 API Model ID 不得重复，`model_id` 不得为空。
+模型调用日志会记录 Provider、模型 `key`、实际 API Model ID 和调用结果，但不会输出 API Key。
+
+相关 Mock 测试：
+
+```bash
+pytest app/tests/test_llm_config_factory.py app/tests/test_llm_model_usage.py app/tests/test_llm_selection_chat_service.py
+```
+
 ## 核心链路
 
 ```text

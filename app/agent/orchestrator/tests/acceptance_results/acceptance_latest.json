@@ -1,7 +1,7 @@
 {
   "evaluated_at": "2026-11-05T19:29:57+08:00",
   "dataset": {
-    "path": "/Users/gaokai/Desktop/CodeProjects/large_models/data-agent/app/agent/orchestrator/tests/acceptance_cases.json",
+    "path": "/Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/agent/orchestrator/tests/acceptance_cases.json",
     "suite_name": "orchestrator_stage_acceptance",
     "label_status": "draft",
     "description": "应用层阶段性验收：30 条路由与改写语义用例，不修改业务实现。"

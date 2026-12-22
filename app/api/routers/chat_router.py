@@ -1,9 +1,10 @@
 import json
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from starlette.responses import StreamingResponse
 from app.api.deps import get_chat_service
 from app.schemas.chat import QuerySchema
+from app.core.llm import LLMConfigError, LLMFactory
 from app.core.logging import logger
 from app.service.sql_error_handling import safe_error_detail
 from app.service.mysql_conversation_repository import conversation_repository
@@ -48,6 +49,13 @@ def _next_assistant_status(current: str, chunk: object) -> str:
 # chat_service=Depends(get_chat_service)：可以理解为“帮我把真正会干活的师傅叫过来，名字叫 chat_service
 @chat_router.post("/query")
 async def date_query(query: QuerySchema, chat_service=Depends(get_chat_service)):
+    try:
+        provider, model_tier = LLMFactory.resolve_selection(query.provider, query.model_tier)
+    except LLMConfigError as exc:
+        logger.warning("[Chat API] invalid model selection: {}", exc)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    query.provider = provider
+    query.model_tier = model_tier
     logger.info(
         "[Chat API] received provider={} model={} session_id={} query={}",
         query.provider,

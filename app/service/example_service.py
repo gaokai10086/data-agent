@@ -71,7 +71,7 @@ class ExampleService:
 
     async def audit_and_enrich_single(self, question: str, sql: str, warehouse_tables: List[str]) -> Dict[str, Any]:
         """单条样本大模型审查与打标"""
-        llm = get_llm(provider="deepseek", model_tier="deepseek-v4-flash", temperature=0.0)
+        llm = get_llm(temperature=0.0)
         prompt_template = load_prompt("data_agent/audit_sql_example")
         tables_str = ", ".join([f"`{t}`" for t in warehouse_tables])
 

@@ -1,0 +1,71 @@
+# ============================================================================
+# LLM 模型配置中心（非敏感配置）
+#
+# - API Key、Base URL 等环境相关信息仍由 .env 提供；
+# - 模型列表、API Model ID、展示名称、启用状态、排序统一在此维护；
+# - 同系列模型升级：修改 model_id / display_name 后重启服务即可；
+# - 新增/下线模型：修改 enabled 或调整列表后重启服务即可。
+#
+# 字段说明：
+#   default.provider / default.model : 默认模型（provider + 模型唯一标识 key）
+#   providers.<provider>.models      : 模型列表，按 order 升序展示
+#   key                              : 稳定模型标识，前后端传递使用
+#   model_id                         : 供应商 API 实际请求的模型 ID
+#   display_name                     : 前端展示名称
+#   enabled                          : 是否启用
+#   legacy_aliases                   : 旧模型标识 -> 新模型 key 的显式兼容映射
+# ============================================================================
+
+default:
+  provider: deepseek
+  model: flash
+
+providers:
+  deepseek:
+    # 旧会话 / 旧客户端可能传入历史模型标识，显式映射到当前模型 key。
+    legacy_aliases:
+      deepseek-v4-flash: flash
+      deepseek-v4-pro: pro
+      deepseek-chat: flash
+      deepseek-reasoner: pro
+    models:
+      - key: flash
+        model_id: deepseek-flash
+        display_name: DeepSeek-V4.1-Flash-1214
+        enabled: true
+        order: 1
+        supports_streaming: true
+        supports_tool_calling: true
+        supports_structured_output: true
+
+      - key: pro
+        model_id: deepseek-v4-pro
+        display_name: DeepSeek-V4-Pro-0813
+        enabled: true
+        order: 2
+        supports_streaming: true
+        supports_tool_calling: true
+        supports_structured_output: true
+
+  zhipu:
+    legacy_aliases:
+      glm-4.6-flash: flash
+      glm-5.3: flagship
+    models:
+      - key: flash
+        model_id: glm-5.3-flash
+        display_name: GLM-5.3-Flash
+        enabled: true
+        order: 1
+        supports_streaming: true
+        supports_tool_calling: true
+        supports_structured_output: true
+
+      - key: flagship
+        model_id: glm-5.4
+        display_name: GLM-5.4
+        enabled: true
+        order: 2
+        supports_streaming: true
+        supports_tool_calling: true
+        supports_structured_output: true

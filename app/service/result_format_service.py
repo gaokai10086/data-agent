@@ -13,6 +13,7 @@ from typing import Any, Dict, List
 
 from langchain_core.prompts import ChatPromptTemplate
 
+from app.config.app_config import DEFAULT_LLM_MODEL, DEFAULT_LLM_PROVIDER
 from app.core.llm import get_llm
 from app.core.logging import logger
 
@@ -47,8 +48,8 @@ class ResultFormatService:
         query: str,
         missing_columns: List[str],
         *,
-        provider: str = "deepseek",
-        model_tier: str = "deepseek-v4-flash",
+        provider: str = DEFAULT_LLM_PROVIDER,
+        model_tier: str = DEFAULT_LLM_MODEL,
     ) -> Dict[str, str]:
         """对 SQL 临时聚合别名调用 LLM 推断中文表头。"""
         llm = get_llm(provider=provider, model_tier=model_tier, temperature=0.0)
@@ -134,8 +135,8 @@ class ResultFormatService:
         sql_result: List[Dict[str, Any]],
         chart_config: dict,
         *,
-        provider: str = "deepseek",
-        model_tier: str = "deepseek-v4-flash",
+        provider: str = DEFAULT_LLM_PROVIDER,
+        model_tier: str = DEFAULT_LLM_MODEL,
     ) -> Dict[str, Any]:
         """一次完成字段映射、格式化、图表本地化。"""
         column_mapping = self.build_column_mapping(table_infos)

@@ -14,6 +14,7 @@ from langgraph.runtime import Runtime
 
 from app.agent.data_agent.context import DataAgentContext
 from app.agent.data_agent.state import DataAgentState
+from app.core.llm import get_context_model_selection
 from app.core.logging import logger
 from app.agent.data_agent.progress import emit_node_result
 from app.service.result_format_service import ResultFormatService
@@ -107,13 +108,14 @@ async def present_result(
     follow_up_actions = state.get("follow_up_actions") or []
 
     service = ResultFormatService()
+    provider, model_tier = get_context_model_selection(runtime)
     report_data = await service.format_report_data(
         query=query,
         table_infos=table_infos,
         sql_result=sql_result,
         chart_config=chart_config,
-        provider=(runtime.context or {}).get("llm_provider", "deepseek"),
-        model_tier=(runtime.context or {}).get("llm_model_tier", "deepseek-v4-flash"),
+        provider=provider,
+        model_tier=model_tier,
     )
     formatted_data = report_data["formatted_data"]
     localized_chart_config = report_data["chart_config"]

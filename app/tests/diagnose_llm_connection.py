@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 import httpx
 
 from app.config.app_config import DEFAULT_LLM_MODEL, DEFAULT_LLM_PROVIDER, app_config
-from app.core.llm import get_llm
+from app.core.llm import LLMFactory, get_llm
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,10 +48,13 @@ def host_check(url: str) -> dict:
 
 
 async def main() -> int:
-    config = app_config.llm
+    provider = DEFAULT_LLM_PROVIDER.lower()
+    config = app_config.zhipu_llm if provider == "zhipu" else app_config.llm
+    model_id = LLMFactory.model_name(provider, DEFAULT_LLM_MODEL)
     result: dict = {
-        "provider": DEFAULT_LLM_PROVIDER,
+        "provider": provider,
         "model_tier": DEFAULT_LLM_MODEL,
+        "model_id": model_id,
         "base_url": config.base_url,
         "api_key": redact(config.api_key),
         "checks": {},

@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.data_agent.context import DataAgentContext
 from app.config.app_config import DEFAULT_LLM_MODEL, DEFAULT_LLM_PROVIDER
+from app.core.llm import LLMFactory
 from app.core.logging import logger
 from app.repositories.es.value_es_repository import ValueESRepository
 from app.repositories.mysql.dw_mysql_repository import DWMySQLRepository
@@ -50,6 +51,9 @@ class ChatService:
 
     def _build_context(self, *, provider: str = DEFAULT_LLM_PROVIDER, model_tier: str = DEFAULT_LLM_MODEL) -> DataAgentContext:
         """静态资源打包：把数据库、ES、Qdrant、Embedding 句柄组装成图运行上下文。"""
+        provider_instance, spec = LLMFactory.resolve_model(provider, model_tier)
+        provider = provider_instance.name.lower()
+        model_tier = spec.key
         return DataAgentContext(
             metric_qdrant_repository=self.metric_qdrant_repository,
             value_es_repository=self.value_es_repository,
@@ -65,9 +69,15 @@ class ChatService:
 
     async def stream_chat(self, query: str, *, session_id: str | None = None,
                           provider: str = DEFAULT_LLM_PROVIDER, model_tier: str = DEFAULT_LLM_MODEL):
-        logger.info("[Chat Service] selected provider={} model={}", provider, model_tier)
         # 问题改写与意图识别都已收敛到 Orchestrator 图内部。
         context = self._build_context(provider=provider, model_tier=model_tier)
+        _, spec = LLMFactory.resolve_model(context["llm_provider"], context["llm_model_tier"])
+        logger.info(
+            "[Chat Service] selected provider={} model_key={} model_id={}",
+            context["llm_provider"],
+            context["llm_model_tier"],
+            spec.model_id,
+        )
         session_id = session_id or new_session_id()
         # 前端可持久化该 ID，后续请求显式复用即可保持会话。
         yield {"type": "session", "session_id": session_id}

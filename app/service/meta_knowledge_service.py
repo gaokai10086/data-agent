@@ -157,7 +157,7 @@ class MetaKnowledgeService:
             template=SEMANTIC_ENRICH_PROMPT,
             input_variables=["table_name", "table_comment", "columns_context"]
         )
-        llm = get_llm(provider="deepseek", model_tier="deepseek-v4-flash", temperature=0.1, streaming=False)
+        llm = get_llm(temperature=0.1, streaming=False)
         # 解耦：只进行 JSON 语法解析，由 Python 管道做清洗与模型反序列化
         chain = prompt | llm | JsonOutputParser()
 

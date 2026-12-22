@@ -6,7 +6,8 @@
 import argparse
 import asyncio
 
-from app.core.llm import get_llm
+from app.config.app_config import DEFAULT_LLM_MODEL, DEFAULT_LLM_PROVIDER
+from app.core.llm import LLMFactory, get_llm
 from app.clients.mysql_client import meta_client_manager
 from app.config.app_config import app_config
 from app.core.datasource.mysql_connector import MySQLConnector
@@ -37,9 +38,9 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--model-tier",
-        choices=tuple(app_config.llm.models),
-        default=app_config.llm.models[0],
-        help="使用的 DeepSeek 模型 ID，默认使用配置列表中的第一个模型",
+        choices=tuple(LLMFactory.available_model_tiers(DEFAULT_LLM_PROVIDER)),
+        default=DEFAULT_LLM_MODEL,
+        help="使用的模型标识，默认使用 conf/llm_config.yaml 中配置的默认模型",
     )
     return parser.parse_args()
 
@@ -61,7 +62,7 @@ async def generate_column_semantic_drafts() -> None:
     try:
         if meta_client_manager.session_factory is None:
             raise RuntimeError("Meta 数据库连接池初始化失败")
-        llm = get_llm(provider="deepseek", model_tier=args.model_tier, temperature=0.2)
+        llm = get_llm(provider=DEFAULT_LLM_PROVIDER, model_tier=args.model_tier, temperature=0.2)
         async with meta_client_manager.session_factory() as session:
             service = ColumnSemanticDraftService(
                 meta_repository=MetaMySQLRepository(session),
