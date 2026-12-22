@@ -7,6 +7,7 @@ from time import monotonic
 from typing import Awaitable, Callable, Generic, TypeVar
 
 T = TypeVar("T")
+BRANCH_QUERY_RESERVATION = 2
 
 @dataclass(frozen=True)
 class ParentEvidence:
@@ -91,7 +92,7 @@ class DynamicTaskScheduler(Generic[T]):
                 active_started = False
                 reserved = False
                 try:
-                    if self.budget and not await self.budget.reserve(2):
+                    if self.budget and not await self.budget.reserve(BRANCH_QUERY_RESERVATION):
                         result = TaskExecutionResult(key, parent_id(task), "blocked", error="query_budget_exhausted")
                         async with self._commit_lock:
                             self._results[key] = result
@@ -102,7 +103,7 @@ class DynamicTaskScheduler(Generic[T]):
                     self.max_observed_concurrency = max(self.max_observed_concurrency, self._active)
                     result = await execute(task)
                     if self.budget:
-                        await self.budget.settle(2, result.query_count)
+                        await self.budget.settle(BRANCH_QUERY_RESERVATION, result.query_count)
                     if not result.elapsed_ms:
                         result = TaskExecutionResult(**{**result.__dict__, "elapsed_ms": (monotonic() - started) * 1000})
                     async with self._commit_lock:
@@ -111,11 +112,11 @@ class DynamicTaskScheduler(Generic[T]):
                             await self.add(child, task_id=task_id)
                 except asyncio.CancelledError:
                     if reserved and self.budget:
-                        await self.budget.settle(2, 0)
+                        await self.budget.settle(BRANCH_QUERY_RESERVATION, 0)
                     raise
                 except Exception as exc:
                     if reserved and self.budget:
-                        await self.budget.settle(2, 0)
+                        await self.budget.settle(BRANCH_QUERY_RESERVATION, 0)
                     async with self._commit_lock:
                         self._results[key] = TaskExecutionResult(key, parent_id(task), "failed", error=str(exc), elapsed_ms=(monotonic() - started) * 1000)
                 finally:

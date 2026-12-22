@@ -25,7 +25,13 @@ from app.agent.anomaly_agent.DimensionAttribution_Agent.tools import (
     DimensionPeriodComparisonTool,
 )
 from app.core.llm import get_context_llm
-from app.agent.anomaly_agent.DimensionAttribution_Agent.scheduler import DynamicTaskScheduler, RequestBudget, TaskExecutionResult, ParentEvidence
+from app.agent.anomaly_agent.DimensionAttribution_Agent.scheduler import (
+    BRANCH_QUERY_RESERVATION,
+    DynamicTaskScheduler,
+    ParentEvidence,
+    RequestBudget,
+    TaskExecutionResult,
+)
 
 
 _STOP_REASONS = {
@@ -307,8 +313,10 @@ async def main_reason(state: DimensionAttributionState, runtime=None) -> dict:
     return {**base, "decisions": decisions + [decision], "decision": decision}
 
 
-async def execute_attribution_tools(state: DimensionAttributionState, runtime=None) -> dict:
-    """执行已选择工具；每次双周期查询扣减两个 SQL 配额。"""
+async def execute_attribution_tools(
+    state: DimensionAttributionState, runtime=None, *, reserved_queries: int | None = None,
+) -> dict:
+    """执行已选择工具，并使用实际查询次数结算。"""
     decision = state["decision"]
     if decision.action != "execute_tool":
         return {}
@@ -323,6 +331,8 @@ async def execute_attribution_tools(state: DimensionAttributionState, runtime=No
         return {"observations": state.get("observations", []) + [observation], "stop_reason": "no_tools_available"}
     try:
         remaining = state["input"].skill_strategy.max_query_budget - state.get("query_count", 0)
+        if reserved_queries is not None:
+            remaining = min(remaining, reserved_queries)
         if remaining < 2:
             raise AttributionQueryError("不足两次 SQL 查询预算", 0)
         payload = await tool.run(
@@ -448,9 +458,13 @@ async def execute_dynamic_scheduler(state: DimensionAttributionState, runtime=No
     roots = list(state.get("pending_tasks", []))
     if not roots:
         return state
-    budget = RequestBudget(state["input"].skill_strategy.max_query_budget)
+    budget = RequestBudget(
+        limit=state["input"].skill_strategy.max_query_budget,
+        consumed=state.get("query_count", 0),
+    )
     scheduler = DynamicTaskScheduler(max_workers=min(6, state["input"].skill_strategy.max_concurrent_branches), budget=budget)
 
+    tasks_by_id = {task.task_id: task for task in roots}
     evidence_by_task: dict[str, ParentEvidence] = {}
     # The first scheduler batch contains children created by the preceding
     # `execute_attribution_tools` graph node.  Seed their evidence before they
@@ -496,7 +510,7 @@ async def execute_dynamic_scheduler(state: DimensionAttributionState, runtime=No
                 comparison_value=Decimal(str(parent_evidence.comparison_value)),
                 change_amount=Decimal(str(parent_evidence.change_amount)),
             )
-        out = await execute_attribution_tools(local, runtime)
+        out = await execute_attribution_tools(local, runtime, reserved_queries=BRANCH_QUERY_RESERVATION)
         ok = bool(out.get("observations") and out["observations"][-1].status == "ok")
         children = tuple(out.get("pending_tasks", [])) if ok else ()
         if ok:
@@ -525,6 +539,7 @@ async def execute_dynamic_scheduler(state: DimensionAttributionState, runtime=No
                 else:
                     return TaskExecutionResult(task.task_id, task.parent_task_id, "failed",
                         query_count=out.get("query_count", 0), error="child_parent_member_evidence_missing")
+        tasks_by_id.update((child.task_id, child) for child in children)
         return TaskExecutionResult(task.task_id, task.parent_task_id, "completed" if ok else "failed",
             query_count=out.get("query_count", 0), result=out, children=children)
 
@@ -534,12 +549,28 @@ async def execute_dynamic_scheduler(state: DimensionAttributionState, runtime=No
                    "paths": list(state.get("paths", [])), "abandoned_paths": list(state.get("abandoned_paths", [])),
                    "analyzed_task_ids": list(state.get("analyzed_task_ids", [])), "query_count": state.get("query_count", 0)})
     for item in results:
+        if item.error == "query_budget_exhausted":
+            merged["pending_tasks"].append(tasks_by_id[item.task_id])
+            continue
+        merged["query_count"] += item.query_count
+        if item.error:
+            task = tasks_by_id[item.task_id]
+            merged["abandoned_paths"].append({
+                "task_id": task.task_id,
+                "parent_task_id": task.parent_task_id,
+                "parent_scope": [scope.model_dump(mode="json") for scope in task.parent_scope],
+                "reason": "execution_failed",
+                "error": item.error,
+            })
         out = item.result or {}
-        if isinstance(out, dict):
-            merged["observations"].extend(out.get("observations", [])); merged["paths"].extend(out.get("paths", []))
-            merged["abandoned_paths"].extend(out.get("abandoned_paths", [])); merged["analyzed_task_ids"].extend(out.get("analyzed_task_ids", []))
-            merged["query_count"] += out.get("query_count", 0)
-    merged["stop_reason"] = "completed" if not merged["abandoned_paths"] else "execution_failed"
+        merged["observations"].extend(out.get("observations", []))
+        merged["paths"].extend(out.get("paths", []))
+        merged["abandoned_paths"].extend(out.get("abandoned_paths", []))
+        merged["analyzed_task_ids"].extend(out.get("analyzed_task_ids", []))
+    if merged["pending_tasks"]:
+        merged["stop_reason"] = "budget_exhausted"
+    else:
+        merged["stop_reason"] = "execution_failed" if merged["abandoned_paths"] else "completed"
     return merged
 
 

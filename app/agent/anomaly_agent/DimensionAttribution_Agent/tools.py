@@ -202,17 +202,19 @@ class DimensionPeriodComparisonTool:
                 query_runtime,
             )
 
-        try:
-            with sql_attempt_budget(query_budget_remaining if query_budget_remaining is not None else 1_000_000) as budget:
-                current_result, comparison_result = await asyncio.gather(
-                    one(request.target_period, "目标"),
-                    one(request.comparison_period, "对比"),
-                )
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            raise AttributionQueryError(str(exc), budget.count) from exc
+        with sql_attempt_budget(query_budget_remaining if query_budget_remaining is not None else 1_000_000) as budget:
+            current_result, comparison_result = await asyncio.gather(
+                one(request.target_period, "目标"),
+                one(request.comparison_period, "对比"),
+                return_exceptions=True,
+            )
         sql_count = budget.count
+        for result in (current_result, comparison_result):
+            if isinstance(result, asyncio.CancelledError):
+                raise result
+            if isinstance(result, Exception):
+                raise AttributionQueryError(str(result), sql_count) from result
+
         if not current_result.success:
             raise AttributionQueryError(f"目标周期分组查询失败：{current_result.error_message}", sql_count)
         if not comparison_result.success:

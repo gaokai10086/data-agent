@@ -1,6 +1,10 @@
 import asyncio
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
+from app.agent.anomaly_agent.DimensionAttribution_Agent.tests.test_skeleton import make_input
+from app.agent.anomaly_agent.DimensionAttribution_Agent.tools import AttributionQueryError, DimensionPeriodComparisonTool
 from app.core.sql_budget import sql_attempt_budget
 from app.repositories.mysql.dw_mysql_repository import DWMySQLRepository
 from app.service.sql_error_handling import run_sql_operation
@@ -61,3 +65,24 @@ class SQLBudgetTests(unittest.IsolatedAsyncioTestCase):
                 await run_sql_operation(repository, lambda: repository.execute_sql("SELECT 1 AS value"))
         self.assertEqual(budget.count, 1)
         self.assertEqual(session.calls, 1)
+
+    async def test_period_failure_counts_queries_from_both_periods(self):
+        input_data = make_input()
+        runtime = SimpleNamespace(context={}, stream_writer=lambda _event: None)
+        session = _Session()
+        repository = DWMySQLRepository(session)
+
+        async def query_period(request, _runtime):
+            if request.period == input_data.request.comparison_period:
+                await asyncio.sleep(0)
+            return await repository.execute_sql("SELECT 1 AS value")
+
+        module = "app.agent.anomaly_agent.DimensionAttribution_Agent.tools"
+        with patch(f"{module}.DataQueryTool", return_value=SimpleNamespace(run=query_period)):
+            with self.assertRaises(AttributionQueryError) as error:
+                await DimensionPeriodComparisonTool().run(
+                    input_data, runtime, dimension_column="dim_store.city", query_budget_remaining=2,
+                )
+
+        self.assertEqual(error.exception.actual_sql_count, 2)
+        self.assertEqual(session.calls, 2)

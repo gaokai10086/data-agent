@@ -9,7 +9,7 @@ from app.agent.anomaly_agent.DimensionAttribution_Agent.nodes import select_decl
 from app.agent.anomaly_agent.DimensionAttribution_Agent.graph import dimension_attribution_graph
 from app.agent.anomaly_agent.DimensionAttribution_Agent.tests.test_skeleton import make_input
 from app.agent.anomaly_agent.DimensionAttribution_Agent.schemas import DimensionMemberAttribution, ReconciliationResult
-from app.agent.anomaly_agent.DimensionAttribution_Agent.tools import ATTRIBUTION_TOOL_REGISTRY
+from app.agent.anomaly_agent.DimensionAttribution_Agent.tools import ATTRIBUTION_TOOL_REGISTRY, AttributionQueryError
 from app.agent.anomaly_agent.schemas import MetricDimension
 from app.service.anomaly_report import build_anomaly_report
 from app.service.anomaly_narrative_llm import context_from_report
@@ -136,6 +136,39 @@ class MultiBranchGraphTest(unittest.TestCase):
         self.assertEqual(result.total_query_count, 2)
         self.assertEqual(len(result.paths), 1)
         self.assertEqual(len(result.pending_tasks), 3)
+        self.assertEqual((result.completion_status, result.stop_reason), ("partial", "budget_exhausted"))
+
+    def test_parallel_branches_share_remaining_sql_budget(self):
+        self.input.skill_strategy = replace(self.input.skill_strategy, max_query_budget=5)
+        tool = ATTRIBUTION_TOOL_REGISTRY["dimension_period_comparison"]
+        with patch.object(tool, "run", wraps=self.fake_run) as run:
+            state = asyncio.run(dimension_attribution_graph.ainvoke({"input": self.input}))
+
+        result = state["result"]
+        self.assertEqual([call.kwargs["query_budget_remaining"] for call in run.await_args_list], [5, 2])
+        self.assertEqual(result.total_query_count, 4)
+        self.assertEqual(len(result.paths), 2)
+        self.assertEqual(len(result.pending_tasks), 3)
+        self.assertEqual((result.completion_status, result.stop_reason), ("partial", "budget_exhausted"))
+
+    def test_failed_branch_still_spends_its_sql_budget(self):
+        self.input.skill_strategy = replace(self.input.skill_strategy, max_query_budget=5)
+
+        async def fail_after_queries(*args, **kwargs):
+            if kwargs["parent_scope"]:
+                raise AttributionQueryError("test query failure", 2)
+            return await self.fake_run(*args, **kwargs)
+
+        tool = ATTRIBUTION_TOOL_REGISTRY["dimension_period_comparison"]
+        with patch.object(tool, "run", side_effect=fail_after_queries) as run:
+            state = asyncio.run(dimension_attribution_graph.ainvoke({"input": self.input}))
+
+        result = state["result"]
+        self.assertEqual(run.await_count, 2)
+        self.assertEqual(result.total_query_count, 4)
+        self.assertEqual(len(result.paths), 1)
+        self.assertEqual(len(result.pending_tasks), 2)
+        self.assertEqual(len(result.abandoned_paths), 1)
         self.assertEqual((result.completion_status, result.stop_reason), ("partial", "budget_exhausted"))
 
     def test_max_depth_stops_after_root(self):
