@@ -26,6 +26,18 @@ DW 表的粒度、主外键和推荐 Join 路径见：
 
 👉 [docs/Meta数据库设计.md](docs/Meta数据库设计.md)
 
+## MCP Connector（V1.0）
+
+公共 MCP 工具接入基础设施，独立于具体业务 Agent：
+
+- [架构说明](docs/MCP_Connector架构说明.md)
+- [Server 接入指南](docs/MCP_Server接入指南.md)
+- [工具权限矩阵](docs/MCP工具权限矩阵.md)
+- [开发总结](docs/MCP_Connector开发总结.md)
+
+配置：`conf/mcp_servers.yaml`、`conf/mcp_permissions.yaml`；已固定验证 `mcp==1.19.0`、
+`@modelcontextprotocol/server-filesystem@2.5.0`、`excel-mcp-server==0.1.8`。
+
 ## 快速开始
 
 1. 安装依赖。

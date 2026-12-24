@@ -1,0 +1,290 @@
+# Data-Agent MCP 工具权限矩阵（V1.0）
+# 默认拒绝：未在本文件 servers.*.tools 中配置的工具不可调用；
+# 未出现在 agents.*.allowed_tools 中的工具对对应 Agent 拒绝调用。
+# 权限等级：
+#   L1 只读操作（允许访问授权工作区）
+#   L2 受限写入（仅允许在当前任务授权范围内创建/编辑新生成文件）
+#   L3 高风险操作（覆盖已有交付文件、删除、移动），V1.0 返回 APPROVAL_REQUIRED
+version: 1
+default_policy: deny
+
+limits:
+  max_calls_per_task: 200
+  max_file_size_bytes: 52428800            # 50 MB
+  max_write_file_size_bytes: 104857600     # 100 MB
+  max_total_written_bytes_per_task: 209715200
+  max_tool_arguments_bytes: 1048576        # 1 MB
+  max_paths_per_call: 32
+
+servers:
+  filesystem:
+    tools:
+      # -------- L1 只读 --------
+      read_file:
+        level: L1
+        path_mode: read
+        path_args: [path]
+      read_text_file:
+        level: L1
+        path_mode: read
+        path_args: [path]
+      read_media_file:
+        level: L1
+        path_mode: read
+        path_args: [path]
+      read_multiple_files:
+        level: L1
+        path_mode: read
+        path_args: [paths]
+      list_directory:
+        level: L1
+        path_mode: read
+        path_args: [path]
+      list_directory_with_sizes:
+        level: L1
+        path_mode: read
+        path_args: [path]
+      directory_tree:
+        level: L1
+        path_mode: read
+        path_args: [path]
+      search_files:
+        level: L1
+        path_mode: read
+        path_args: [path]
+      get_file_info:
+        level: L1
+        path_mode: read
+        path_args: [path]
+      list_allowed_directories:
+        level: L1
+        path_mode: none
+        path_args: []
+      # -------- L2 受限写入（生产配置的 filesystem Server 以 --read-only 启动，不会暴露） --------
+      write_file:
+        level: L2
+        path_mode: create
+        path_args: [path]
+      append_file:
+        level: L2
+        path_mode: create
+        path_args: [path]
+      edit_file:
+        level: L2
+        path_mode: modify
+        path_args: [path]
+      create_directory:
+        level: L2
+        path_mode: create
+        path_args: [path]
+      copy_file:
+        level: L2
+        path_mode: create
+        path_args: [source, destination]
+      # -------- L3 高风险（删除/移动） --------
+      move_file:
+        level: L3
+        path_mode: none
+        path_args: [source, destination]
+      delete_file:
+        level: L3
+        path_mode: none
+        path_args: [path]
+      delete_directory:
+        level: L3
+        path_mode: none
+        path_args: [path]
+
+  excel:
+    tools:
+      # -------- L1 只读 --------
+      read_data_from_excel:
+        level: L1
+        path_mode: read
+        path_args: [filepath]
+      get_workbook_metadata:
+        level: L1
+        path_mode: read
+        path_args: [filepath]
+      get_merged_cells:
+        level: L1
+        path_mode: read
+        path_args: [filepath]
+      validate_excel_range:
+        level: L1
+        path_mode: read
+        path_args: [filepath]
+      validate_formula_syntax:
+        level: L1
+        path_mode: read
+        path_args: [filepath]
+      get_data_validation_info:
+        level: L1
+        path_mode: read
+        path_args: [filepath]
+      # -------- L2 受限写入：仅当前任务新建的工作簿 --------
+      create_workbook:
+        level: L2
+        path_mode: create
+        path_args: [filepath]
+      write_data_to_excel:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      create_worksheet:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      apply_formula:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      format_range:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      create_chart:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      create_pivot_table:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      create_table:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      copy_worksheet:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      rename_worksheet:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      merge_cells:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      unmerge_cells:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      copy_range:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      insert_rows:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      insert_columns:
+        level: L2
+        path_mode: modify
+        path_args: [filepath]
+      # -------- L3 高风险：删除类操作，V1.0 一律需要审批 --------
+      delete_worksheet:
+        level: L3
+        path_mode: none
+        path_args: [filepath]
+      delete_range:
+        level: L3
+        path_mode: none
+        path_args: [filepath]
+      delete_sheet_rows:
+        level: L3
+        path_mode: none
+        path_args: [filepath]
+      delete_sheet_columns:
+        level: L3
+        path_mode: none
+        path_args: [filepath]
+
+agents:
+  # 文件/报告类 Agent：可读工作区文件，可在 output/temp 创建并多次写入当前任务的工作簿
+  file_agent:
+    description: 文件读取与 Excel 报告生成 Agent
+    allowed_tools:
+      - filesystem.read_file
+      - filesystem.read_text_file
+      - filesystem.read_media_file
+      - filesystem.read_multiple_files
+      - filesystem.list_directory
+      - filesystem.list_directory_with_sizes
+      - filesystem.directory_tree
+      - filesystem.search_files
+      - filesystem.get_file_info
+      - filesystem.list_allowed_directories
+      - filesystem.write_file
+      - filesystem.append_file
+      - filesystem.edit_file
+      - filesystem.create_directory
+      - filesystem.copy_file
+      - filesystem.move_file
+      - filesystem.delete_file
+      - filesystem.delete_directory
+      - excel.read_data_from_excel
+      - excel.get_workbook_metadata
+      - excel.get_merged_cells
+      - excel.validate_excel_range
+      - excel.validate_formula_syntax
+      - excel.get_data_validation_info
+      - excel.create_workbook
+      - excel.write_data_to_excel
+      - excel.create_worksheet
+      - excel.apply_formula
+      - excel.format_range
+      - excel.create_chart
+      - excel.create_pivot_table
+      - excel.create_table
+      - excel.copy_worksheet
+      - excel.rename_worksheet
+      - excel.merge_cells
+      - excel.unmerge_cells
+      - excel.copy_range
+      - excel.insert_rows
+      - excel.insert_columns
+      - excel.delete_worksheet
+      - excel.delete_range
+      - excel.delete_sheet_rows
+      - excel.delete_sheet_columns
+
+  # 只读分析 Agent：仅允许只读工具，任何写入与删除都拒绝
+  readonly_agent:
+    description: 只读查询 Agent
+    allowed_tools:
+      - filesystem.read_file
+      - filesystem.read_text_file
+      - filesystem.read_media_file
+      - filesystem.read_multiple_files
+      - filesystem.list_directory
+      - filesystem.list_directory_with_sizes
+      - filesystem.directory_tree
+      - filesystem.search_files
+      - filesystem.get_file_info
+      - filesystem.list_allowed_directories
+      - excel.read_data_from_excel
+      - excel.get_workbook_metadata
+      - excel.get_merged_cells
+      - excel.validate_excel_range
+      - excel.validate_formula_syntax
+      - excel.get_data_validation_info
+
+  # 代码类 Agent：仅授权 filesystem 工具，未授权 Excel 工具
+  coding_agent:
+    description: 代码辅助 Agent（后续 Coding Agent 接入示例）
+    allowed_tools:
+      - filesystem.read_file
+      - filesystem.read_text_file
+      - filesystem.read_multiple_files
+      - filesystem.list_directory
+      - filesystem.directory_tree
+      - filesystem.search_files
+      - filesystem.get_file_info
+      - filesystem.list_allowed_directories
+      - filesystem.write_file
+      - filesystem.edit_file
+      - filesystem.create_directory
+      - filesystem.move_file
+      - filesystem.delete_file

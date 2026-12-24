@@ -1,0 +1,63 @@
+# MCP Server 配置示例（仅作模板，Connector 不会加载本文件）
+# 实际生效配置：conf/mcp_servers.yaml
+# 说明：
+#   - command/args/env 属于可信服务端配置，禁止由模型或普通用户修改
+#   - 仅支持 {project_root} / {workspace_root} 占位符
+#   - V1.0 仅实现 transport: stdio；streamable_http 为预留扩展（当前会被拒绝）
+version: 1
+
+workspace:
+  root: workspace
+  input_dir: input
+  output_dir: output
+  temp_dir: temp
+
+servers:
+  filesystem:
+    enabled: true
+    transport: stdio
+    command: npx
+    args:
+      - "-y"
+      - "@modelcontextprotocol/server-filesystem@2.5.0"
+      - "--read-only"
+      - "{workspace_root}"
+    env: {}
+    cwd: "{workspace_root}"
+    connect_timeout_seconds: 60
+    call_timeout_seconds: 30
+    max_concurrency: 4
+    workspace_scope: [input, output, temp]
+    access_mode: read_only
+    max_connect_failures: 2
+    retry_read_only_max: 1
+
+  excel:
+    enabled: true
+    transport: stdio
+    command: uvx
+    args:
+      - "excel-mcp-server==0.1.8"
+      - "stdio"
+    env: {}
+    cwd: "{workspace_root}"
+    connect_timeout_seconds: 120
+    call_timeout_seconds: 60
+    max_concurrency: 2
+    workspace_scope: [input, output, temp]
+    access_mode: read_write
+    max_connect_failures: 2
+    retry_read_only_max: 1
+
+  # 预留：Streamable HTTP 配置示例（V1.0 不支持连接）
+  # remote_example:
+  #   enabled: false
+  #   transport: streamable_http
+  #   url: "http://localhost:8000/mcp"
+  #   connect_timeout_seconds: 30
+  #   call_timeout_seconds: 30
+  #   max_concurrency: 4
+  #   workspace_scope: [input, output, temp]
+  #   access_mode: read_only
+  #   max_connect_failures: 2
+  #   retry_read_only_max: 1

@@ -1,0 +1,145 @@
+{
+  "run_id": "baseline_v2_20261223_01",
+  "created_at": "2026-12-23T14:01:35",
+  "environment": {
+    "collected_at": "2026-12-23T14:01:31",
+    "git_commit": "4652ef1f24b6a6b46edeebacca8870bcaacead96",
+    "model": {
+      "provider": "deepseek",
+      "model_key": "flash",
+      "model_id": "deepseek-flash",
+      "display_name": "DeepSeek-V4.1-Flash-1214",
+      "temperature_policy": "生产节点各自配置：rewrite=0.0、intent=0.1、generate_sql=0.1(max_retries=0)、correct_sql=0.1、chart/insight/followup=0.0-0.2",
+      "reasoning_mode": "非流式 chat completions（generate_sql/correct_sql 等）；未配置 reasoning_effort",
+      "max_retries": "生产节点参数：默认 3；generate_sql 为 0"
+    },
+    "dw": {
+      "ok": true,
+      "version": "8.0.46",
+      "row_counts": {
+        "fact_order": 426758,
+        "fact_order_detail": 695373,
+        "dim_user": 3000,
+        "dim_product": 240,
+        "dim_store": 120,
+        "dim_promotion": 8
+      },
+      "pay_time_min": "2025-01-01 09:02:09",
+      "pay_time_max": "2026-12-31 21:58:30",
+      "month_count": 24
+    },
+    "meta": {
+      "ok": true,
+      "metrics": [
+        {
+          "metric_key": "order_count",
+          "name": "订单数量",
+          "version": 1,
+          "status": "published",
+          "updated_at": "2026-09-16 06:15:38"
+        },
+        {
+          "metric_key": "sales_amount",
+          "name": "销售额",
+          "version": 4,
+          "status": "published",
+          "updated_at": "2026-10-16 08:59:15"
+        }
+      ],
+      "golden_sql_count": 0
+    },
+    "qdrant": {
+      "ok": true,
+      "collections": [
+        "data_agent_column",
+        "data_agent_metric",
+        "data_agent_sql_examples",
+        "seaecho_podcast_dev"
+      ],
+      "target_counts": {
+        "data_agent_metric": 2,
+        "data_agent_column": 48,
+        "data_agent_sql_examples": 0
+      }
+    },
+    "es": {
+      "ok": true,
+      "index_name": "data_agent",
+      "index_exists": true,
+      "document_count": null
+    },
+    "connectivity": {
+      "llm": {
+        "ok": true
+      },
+      "embedding": {
+        "ok": true
+      }
+    },
+    "pollution_check": {
+      "golden_sql_count": 0,
+      "qdrant_sql_examples_points": 0,
+      "clean": true
+    }
+  },
+  "configured_concurrency": 5,
+  "turn_timeout_seconds": 300.0,
+  "max_infra_retries": 2,
+  "phase_log": [
+    {
+      "at": "2026-12-23T14:01:35",
+      "phases": [
+        {
+          "case_ids": [
+            "v2_001",
+            "v2_010",
+            "v2_015"
+          ],
+          "concurrency": 3
+        }
+      ]
+    },
+    {
+      "at": "2026-12-23T14:08:20",
+      "phases": [
+        {
+          "case_ids": [
+            "v2_002",
+            "v2_003",
+            "v2_004",
+            "v2_005",
+            "v2_006",
+            "v2_007",
+            "v2_008",
+            "v2_009",
+            "v2_011",
+            "v2_012",
+            "v2_013",
+            "v2_014",
+            "v2_016",
+            "v2_017",
+            "v2_018",
+            "v2_019",
+            "v2_020"
+          ],
+          "concurrency": 5
+        }
+      ]
+    }
+  ],
+  "runtime_stats": {
+    "max_active": 5,
+    "rate_limit_429_count": 0,
+    "infra_retry_count": 2,
+    "degradations": []
+  },
+  "total_wall_seconds": 487.78,
+  "updated_at": "2026-12-23T14:14:01",
+  "resume_history": [
+    {
+      "resumed_at": "2026-12-23T14:08:20",
+      "concurrency": 5,
+      "environment_checked": true
+    }
+  ]
+}

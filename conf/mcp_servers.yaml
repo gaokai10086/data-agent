@@ -1,0 +1,60 @@
+# Data-Agent MCP Connector V1.0 Server 配置
+# 本文件属于可信服务端配置，启动命令与环境变量不得由模型或普通用户修改。
+# 占位符仅支持 {project_root} 与 {workspace_root}。
+version: 1
+
+workspace:
+  root: workspace
+  input_dir: input
+  output_dir: output
+  temp_dir: temp
+
+servers:
+  # 官方参考实现：@modelcontextprotocol/server-filesystem
+  # 版本固定为已在集成测试中实际验证通过的 2.5.0。
+  # 使用 --read-only 在 Server 进程侧再做一层只读保护（纵深防御）。
+  filesystem:
+    enabled: true
+    transport: stdio
+    command: npx
+    args:
+      - "-y"
+      - "@modelcontextprotocol/server-filesystem@2.5.0"
+      - "--read-only"
+      - "{workspace_root}"
+    env: {}
+    cwd: "{workspace_root}"
+    connect_timeout_seconds: 60
+    call_timeout_seconds: 30
+    max_concurrency: 4
+    workspace_scope:
+      - input
+      - output
+      - temp
+    access_mode: read_only
+    max_connect_failures: 2
+    retry_read_only_max: 1
+
+  # 第三方实现：haris-musa/excel-mcp-server (MIT License)
+  # 版本固定为已在集成测试中实际验证通过的 0.1.8。
+  # 注意：该 Server 的 stdio 模式没有内置目录沙箱，访问范围由 Tool Gateway
+  # 强制校验；生产部署还应结合独立系统用户或容器挂载做进程级隔离。
+  excel:
+    enabled: true
+    transport: stdio
+    command: uvx
+    args:
+      - "excel-mcp-server==0.1.8"
+      - "stdio"
+    env: {}
+    cwd: "{workspace_root}"
+    connect_timeout_seconds: 120
+    call_timeout_seconds: 60
+    max_concurrency: 2
+    workspace_scope:
+      - input
+      - output
+      - temp
+    access_mode: read_write
+    max_connect_failures: 2
+    retry_read_only_max: 1

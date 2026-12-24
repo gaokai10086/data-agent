@@ -8,6 +8,14 @@ conf/app_config.yaml
 archives/
 logs/
 
+# MCP file workspace runtime files (keep directory layout via .gitkeep)
+workspace/input/*
+workspace/output/*
+workspace/temp/*
+!workspace/input/.gitkeep
+!workspace/output/.gitkeep
+!workspace/temp/.gitkeep
+
 # Rebuilt dataset artifacts (large data files, keep local only)
 data_rebuild/artifacts/**/*.csv
 data_rebuild/artifacts/**/*.parquet

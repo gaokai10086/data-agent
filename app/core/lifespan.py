@@ -9,6 +9,7 @@ from app.clients.es_client import es_client_manager #  Elasticsearch客户端
 from app.clients.mysql_client import dw_client_manager, meta_client_manager #   MySQL客户端
 from app.clients.qdrant_client import qdrant_client_manager
 from app.service.mysql_conversation_repository import conversation_repository #  Qdrant向量库客户端
+from app.mcp.connector import MCPConnector  # MCP 公共基础设施连接器
 
 """
 生命周期管理是什么？
@@ -35,10 +36,16 @@ async def lifespan(app: FastAPI):
     embedding_client_manager.init()  # 初始化嵌入模型
     conversation_repository.initialize()  # 初始化独立应用会话库
 
+    # MCP Connector：仅加载可信配置与准备工作区，子进程按需建立连接
+    mcp_connector = MCPConnector()
+    await mcp_connector.initialize()
+    app.state.mcp_connector = mcp_connector
+
     # 第19行：yield 分隔符 ⭐
     yield  # 应用运行中，等待关闭信号
 
     # 第20-24行：关闭阶段 ⭐
+    await mcp_connector.close()  # 释放 MCP 会话与子进程
     await dw_client_manager.close()  # 关闭数据仓库连接
     await meta_client_manager.close()  # 关闭元数据库连接
     await es_client_manager.close()  # 关闭ES连接

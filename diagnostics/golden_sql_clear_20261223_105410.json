@@ -1,0 +1,42 @@
+{
+  "executed_at": "2026-12-23T10:54:10",
+  "mode": "execute",
+  "meta_database": "meta",
+  "before": {
+    "meta": {
+      "total": 65,
+      "by_status": {
+        "active": 65
+      }
+    },
+    "qdrant": {
+      "exists": true,
+      "points_count": 65
+    }
+  },
+  "backup_file": "/Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/diagnostics/golden_sql_backup_20261223_105410.json",
+  "deleted_meta_rows": 65,
+  "qdrant_reset": {
+    "collection": "data_agent_sql_examples",
+    "before_exists": true,
+    "before_points_count": 65,
+    "recreated": true,
+    "after_points_count": 0
+  },
+  "after": {
+    "meta": {
+      "total": 0,
+      "by_status": {}
+    },
+    "qdrant": {
+      "exists": true,
+      "points_count": 0
+    },
+    "api": {
+      "checked": true,
+      "status": 200,
+      "items_count": 0
+    }
+  },
+  "verification_passed": true
+}

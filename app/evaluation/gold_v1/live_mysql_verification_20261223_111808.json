@@ -1,0 +1,137 @@
+{
+  "executed_at": "2026-12-23T11:18:08",
+  "dw_database": "dw",
+  "dw_counts": {
+    "dim_user": 3000,
+    "dim_product": 240,
+    "dim_store": 120,
+    "dim_promotion": 8,
+    "fact_order": 426758,
+    "fact_order_detail": 695373
+  },
+  "dw_range": {
+    "min_pay_time": "2025-01-01 09:02:09",
+    "max_pay_time": "2026-12-31 21:58:30",
+    "month_count": 24
+  },
+  "metric_versions": [
+    {
+      "metric_key": "order_count",
+      "name": "订单数量",
+      "version": "1",
+      "status": "published",
+      "updated_at": "2026-09-16 06:15:38"
+    },
+    {
+      "metric_key": "sales_amount",
+      "name": "销售额",
+      "version": "4",
+      "status": "published",
+      "updated_at": "2026-10-16 08:59:15"
+    }
+  ],
+  "results": [
+    {
+      "case_id": "gold_v1_001",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：无序结果一致；与快照标准结果：无序结果一致"
+    },
+    {
+      "case_id": "gold_v1_002",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：无序结果一致；与快照标准结果：无序结果一致"
+    },
+    {
+      "case_id": "gold_v1_003",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：无序结果一致；与快照标准结果：无序结果一致"
+    },
+    {
+      "case_id": "gold_v1_004",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_005",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_006",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_007",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_008",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_009",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_010",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_011",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：无序结果一致；与快照标准结果：无序结果一致"
+    },
+    {
+      "case_id": "gold_v1_012",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：无序结果一致；与快照标准结果：无序结果一致"
+    },
+    {
+      "case_id": "gold_v1_013",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：无序结果一致；与快照标准结果：无序结果一致"
+    },
+    {
+      "case_id": "gold_v1_014",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：无序结果一致；与快照标准结果：无序结果一致"
+    },
+    {
+      "case_id": "gold_v1_015",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_016",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_017",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：空结果一致（0 行）；与快照标准结果：空结果一致（0 行）"
+    },
+    {
+      "case_id": "gold_v1_018",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：逐行一致；与快照标准结果：逐行一致"
+    },
+    {
+      "case_id": "gold_v1_019",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：按键一致；与快照标准结果：按键一致"
+    },
+    {
+      "case_id": "gold_v1_020",
+      "status": "VALIDATED",
+      "detail": "线上 MySQL 路径 A 与路径 B：无序结果一致；与快照标准结果：无序结果一致"
+    }
+  ],
+  "passed": 20,
+  "failed": 0
+}
