@@ -1,5 +1,7 @@
 # 业务诊断并入 Main RootCause Agent
 
+> **状态说明（2026-12-24）**：迁移已落地；文中“验证状态与风险”记录的是迁移当时环境情况（当时未能执行 pytest）。当前代码已包含 `Main_RootCause_Agent/tests/test_diagnosis_migration.py` 与 `diagnosis_support/tests/`，验证进展与未决事项见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
+
 ## 设计与边界
 
 原流程：主 Supervisor → `business_diagnosis` Action → 独立 BusinessDiagnosis StateGraph（证据准备 → 独立 LLM 决策 → scoped 工具 → 汇总）→ 主 Observation。

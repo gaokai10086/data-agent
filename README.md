@@ -2,11 +2,25 @@
 
 面向企业数据仓库的 Text-to-SQL / Data Agent 项目，使用 LangGraph 编排意图识别、Schema 检索、指标检索、值检索、Few-shot SQL、SQL 校验、自愈和结构化结果展示。
 
+## 项目上下文（AI 协作入口）
+
+跨 AI 工具（Claude Code / Codex / ChatGPT）的持久化上下文体系：
+
+- [AGENTS.md](AGENTS.md)：统一协作规则、上下文加载顺序与红线（L1）
+- [CLAUDE.md](CLAUDE.md)：Claude Code 适配入口（L1）
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：当前架构总览（L2）
+- [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md)：业务口径与约束（L2）
+- [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)：模块状态、评测进度与已知问题（L3）
+- [docs/adr/](docs/adr/README.md)：架构决策记录（L2）
+- [docs/templates/TASK_HANDOFF.md](docs/templates/TASK_HANDOFF.md)：任务交接模板（L4）
+
 ## 项目结构
 
 完整的目录和文件职责说明见：
 
-👉 [docs/项目结构说明.md](docs/项目结构说明.md)
+👉 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（当前架构）
+
+> 早期结构文档 [docs/项目结构说明.md](docs/项目结构说明.md) 保留作历史参考，部分路径已过时。
 
 ## 数仓 ER 图
 
@@ -41,7 +55,7 @@ DW 表的粒度、主外键和推荐 Join 路径见：
 ## 快速开始
 
 1. 安装依赖。
-2. 复制 `.env.example` 为 `.env`，填写本地配置。
+2. 在项目根目录配置 `.env`（填写本地 MySQL / Qdrant / ES / LLM / Embedding 等连接与凭证；该文件不提交，当前仓库未提供 `.env.example`）。
 3. 确保 MySQL、Qdrant 和 Elasticsearch 服务可用。
 4. 运行：
 
@@ -91,9 +105,11 @@ pytest app/tests/test_llm_config_factory.py app/tests/test_llm_model_usage.py ap
 
 ## 当前阶段
 
-项目目前属于架构较完整的 MVP / Demo。后续升级重点应按以下顺序推进：
+项目目前属于架构较完整的 MVP / Demo 向工程化过渡阶段。已实现 Orchestrator 分流、智能问数、异动归因、Meta 治理与 MCP Connector V1.0 基础设施；金标 V1.0 待人工审核，V2.0 阶段一与 Baseline 已完成、正式金标待建。
+
+当前真实状态、已知问题与后续优先级见 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。总体推进顺序仍为：
 
 1. SQL 安全与数据权限。
-2. Text-to-SQL 自动化评测。
+2. Text-to-SQL 自动化评测（V2 正式金标与人工审核）。
 3. 可靠性、延迟和成本观测。
 4. 测试、部署和文档完善。

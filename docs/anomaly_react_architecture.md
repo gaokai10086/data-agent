@@ -1,5 +1,7 @@
 # 异动分析第一版：LangGraph + Skill + Tools + 受约束的 ReAct
 
+> **状态说明（2026-12-24）**：本文档为异动分析第一版的历史设计记录，其中部分路径已变更：`preparation_agent/`、`Main_RootCause/`、`app/agent/anomaly_agent/graph.py`、`sales_amount_mom_decline.py` 等已不存在；当前实现为 `Main_RootCause_Agent/`（含 `diagnosis_support/`、`SalesAmountAnomalySkill/`）与 `DimensionAttribution_Agent/`、`MetricDecomposition_Agent/`、`common/`。当前架构见 [ARCHITECTURE.md](ARCHITECTURE.md)，业务诊断迁移见 [business_diagnosis_migration.md](business_diagnosis_migration.md)。
+
 ## 业务范围与设计
 
 只支持已发布销售额指标的相邻完整月份环比下降；允许总体分析以及合法的地区、渠道等筛选。

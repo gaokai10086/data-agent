@@ -51,6 +51,8 @@ meta：智能问数控制平面
 | `metric_info` | 指标定义、公式、状态和第一版配置 | 业务人员创建，数据人员校验后发布 |
 | `column_metric` | 指标公式依赖的核心字段血缘 | 根据已发布指标写入 |
 | `metric_example` | 指标的正确 / 错误示例 | 人工维护，用于解释、测试与 Few-shot |
+| `golden_sql` | 金标 SQL 权威资产（问题、SQL、计算范式、底表、字段依赖、状态、版本、内容 Hash） | 业务/数据人员维护，Qdrant 仅保存可重建检索索引 |
+| `schema_snapshot` | DW 物理 Schema 快照与内容 Hash，用于启动时差异检测 | 从 DW Schema 同步生成 |
 
 ## 4. 表关系
 
