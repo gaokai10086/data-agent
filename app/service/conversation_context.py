@@ -1,14 +1,26 @@
 """Data-Agent 的轻量会话上下文与追问改写。
 
-只保存最近一次成功的查询摘要，进程内按 session_id 隔离；不保存 SQL 结果、连接或完整消息历史。
+进程内按 session_id 隔离，不保存 SQL 结果集、连接或完整消息历史：
+- ``ConversationHistory`` 保存最近 N 轮（默认 3 轮）结构化会话：原始问题、改写问题、
+  意图、执行状态与确定性查询结果摘要；
+- ``ConversationStore`` 保留最近一次成功查询/异动的轻量 ``QueryContext``，用于兼容
+  既有异动追问与多轮测试。
 """
 from __future__ import annotations
 
+import json
 import re
 import threading
 from collections import deque
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
 from uuid import uuid4
+
+from app.config.conversation_memory_config import (
+    ConversationMemoryConfig,
+    get_conversation_memory_config,
+)
 
 
 @dataclass(frozen=True)
@@ -21,11 +33,97 @@ class QueryContext:
     analysis_request: dict | None = None
 
 
+@dataclass(frozen=True)
+class QueryResultSummary:
+    """确定性生成的查询结果摘要（不保存完整结果集）。"""
+
+    metric_contracts: tuple[dict[str, Any], ...] = ()
+    dimensions: tuple[str, ...] = ()
+    filters: tuple[dict[str, Any], ...] = ()
+    time_ranges: tuple[dict[str, Any], ...] = ()
+    result_entities: tuple[dict[str, Any], ...] = ()
+    row_count: int = 0
+    is_truncated: bool = False
+    completeness_status: str = "unknown"
+    # 无法可靠提取的时间/过滤/字段映射等，显式标记未知，不强行推断。
+    unknown_items: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "metric_contracts": [dict(item) for item in self.metric_contracts],
+            "dimensions": list(self.dimensions),
+            "filters": [dict(item) for item in self.filters],
+            "time_ranges": [dict(item) for item in self.time_ranges],
+            "result_entities": [dict(item) for item in self.result_entities],
+            "row_count": self.row_count,
+            "is_truncated": self.is_truncated,
+            "completeness_status": self.completeness_status,
+            "unknown_items": list(self.unknown_items),
+        }
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, separators=(",", ":"))
+
+    @property
+    def char_size(self) -> int:
+        return len(self.to_json())
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> "QueryResultSummary | None":
+        if not isinstance(data, dict):
+            return None
+        return cls(
+            metric_contracts=tuple(dict(item) for item in (data.get("metric_contracts") or []) if isinstance(item, dict)),
+            dimensions=tuple(str(item) for item in (data.get("dimensions") or [])),
+            filters=tuple(dict(item) for item in (data.get("filters") or []) if isinstance(item, dict)),
+            time_ranges=tuple(dict(item) for item in (data.get("time_ranges") or []) if isinstance(item, dict)),
+            result_entities=tuple(dict(item) for item in (data.get("result_entities") or []) if isinstance(item, dict)),
+            row_count=int(data.get("row_count") or 0),
+            is_truncated=bool(data.get("is_truncated")),
+            completeness_status=str(data.get("completeness_status") or "unknown"),
+            unknown_items=tuple(str(item) for item in (data.get("unknown_items") or [])),
+        )
+
+
+@dataclass(frozen=True)
+class ConversationTurn:
+    """一次已完成请求的结构化会话记录。"""
+
+    turn_id: str
+    original_query: str
+    rewritten_query: str
+    intent: str
+    status: str
+    result_summary: QueryResultSummary | None
+    created_at: datetime
+    rewrite_status: str = "passthrough"
+    referenced_turn_id: str | None = None
+    referenced_entities: tuple[dict[str, Any], ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "turn_id": self.turn_id,
+            "original_query": self.original_query,
+            "rewritten_query": self.rewritten_query,
+            "intent": self.intent,
+            "status": self.status,
+            "rewrite_status": self.rewrite_status,
+            "referenced_turn_id": self.referenced_turn_id,
+            "referenced_entities": [dict(item) for item in self.referenced_entities],
+            "result_summary": self.result_summary.to_dict() if self.result_summary else None,
+            "created_at": self.created_at.isoformat(),
+        }
+
+
+def new_turn_id() -> str:
+    return f"turn_{uuid4().hex[:12]}"
+
+
 class ConversationStore:
-    def __init__(self, max_sessions: int = 10_000):
+    def __init__(self, max_sessions: int | None = None):
         self._items: dict[str, QueryContext] = {}
         self._lock = threading.RLock()
-        self._max_sessions = max_sessions
+        self._max_sessions = max_sessions or get_conversation_memory_config().max_sessions
 
     def get(self, session_id: str) -> QueryContext | None:
         with self._lock:
@@ -50,32 +148,126 @@ conversation_store = ConversationStore()
 
 
 class ConversationHistory:
-    """按 session 保存最近 N 轮已改写问题的轻量内存历史。"""
+    """按 session 保存最近 N 轮结构化会话历史的轻量内存队列。
 
-    def __init__(self, max_turns: int = 6):
-        self._items: dict[str, deque[str]] = {}
+    - 滑动窗口默认保留最近 3 轮（由 ``ConversationMemoryConfig`` 配置）；
+    - FIFO 淘汰最旧记录，轮次与结果摘要绑定保存；
+    - 进程内线程安全，全局会话数量有上限。
+    """
+
+    def __init__(
+        self,
+        max_turns: int | None = None,
+        *,
+        max_sessions: int | None = None,
+        config: ConversationMemoryConfig | None = None,
+    ):
+        resolved = config or get_conversation_memory_config()
+        self._max_turns = max_turns or resolved.max_history_turns
+        self._max_sessions = max_sessions or resolved.max_sessions
+        self._items: dict[str, deque[ConversationTurn]] = {}
         self._lock = threading.RLock()
-        self._max_turns = max_turns
+
+    @property
+    def max_turns(self) -> int:
+        return self._max_turns
 
     def append(self, session_id: str | None, content: str) -> None:
-        """追加一轮已改写问题；空内容或空 session 直接忽略。"""
+        """（兼容旧接口）追加一轮已改写问题；空内容或空 session 直接忽略。"""
         if not session_id or not content:
             return
-        with self._lock:
-            turns = self._items.setdefault(session_id, deque(maxlen=self._max_turns))
-            turns.append(content)
+        self.append_turn(session_id, ConversationTurn(
+            turn_id=new_turn_id(),
+            original_query=content,
+            rewritten_query=content,
+            intent="unknown",
+            status="completed",
+            result_summary=None,
+            created_at=datetime.now(timezone.utc),
+        ))
 
-    def recent(self, session_id: str | None, limit: int = 6) -> list[str]:
-        """返回最近若干轮问题，按时间从旧到新。"""
+    def append_turn(self, session_id: str | None, turn: ConversationTurn) -> ConversationTurn | None:
+        if not session_id:
+            return None
+        with self._lock:
+            if len(self._items) >= self._max_sessions and session_id not in self._items:
+                self._items.pop(next(iter(self._items)))
+            turns = self._items.setdefault(session_id, deque(maxlen=self._max_turns))
+            turns.append(turn)
+            return turn
+
+    def record_turn(
+        self,
+        session_id: str | None,
+        *,
+        original_query: str,
+        rewritten_query: str,
+        intent: str,
+        status: str,
+        result_summary: QueryResultSummary | None = None,
+        rewrite_status: str = "passthrough",
+        referenced_turn_id: str | None = None,
+        referenced_entities: list[dict[str, Any]] | tuple[dict[str, Any], ...] = (),
+    ) -> ConversationTurn | None:
+        """写入一次已完成请求；空 session 或空问题直接忽略。"""
+        if not session_id or not (original_query or rewritten_query):
+            return None
+        turn = ConversationTurn(
+            turn_id=new_turn_id(),
+            original_query=original_query or rewritten_query,
+            rewritten_query=rewritten_query or original_query,
+            intent=intent or "unknown",
+            status=status or "unknown",
+            result_summary=result_summary,
+            created_at=datetime.now(timezone.utc),
+            rewrite_status=rewrite_status or "passthrough",
+            referenced_turn_id=referenced_turn_id,
+            referenced_entities=tuple(dict(item) for item in (referenced_entities or ()) if isinstance(item, dict)),
+        )
+        return self.append_turn(session_id, turn)
+
+    def recent_turns(self, session_id: str | None, limit: int | None = None) -> list[ConversationTurn]:
+        """返回最近若干轮结构化记录，按时间从旧到新。"""
         if not session_id:
             return []
         with self._lock:
             turns = self._items.get(session_id)
-            return list(turns)[-limit:] if turns else []
+            if not turns:
+                return []
+            effective = limit or self._max_turns
+            return list(turns)[-effective:]
 
-    def clear(self, session_id: str) -> None:
+    def recent(self, session_id: str | None, limit: int | None = None) -> list[str]:
+        """（兼容旧接口）返回最近若干轮已改写问题，按时间从旧到新。"""
+        return [
+            turn.rewritten_query
+            for turn in self.recent_turns(session_id, limit=limit)
+            if turn.rewritten_query
+        ]
+
+    def snapshot(self, session_id: str | None) -> list[ConversationTurn]:
+        return self.recent_turns(session_id)
+
+    def turn_count(self, session_id: str | None) -> int:
+        if not session_id:
+            return 0
+        with self._lock:
+            return len(self._items.get(session_id) or ())
+
+    @property
+    def session_count(self) -> int:
+        with self._lock:
+            return len(self._items)
+
+    def clear(self, session_id: str | None) -> None:
+        if not session_id:
+            return
         with self._lock:
             self._items.pop(session_id, None)
+
+    def clear_all(self) -> None:
+        with self._lock:
+            self._items.clear()
 
 
 conversation_history = ConversationHistory()

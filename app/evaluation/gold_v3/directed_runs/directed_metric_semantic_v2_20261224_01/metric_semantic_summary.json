@@ -1,0 +1,3879 @@
+{
+  "run_id": "directed_metric_semantic_v2_20261224_01",
+  "case_count": 10,
+  "executed_count": 10,
+  "selection_correct_count": 10,
+  "semantic_passed_count": 8,
+  "semantic_failed_count": 0,
+  "semantic_not_verified_count": 0,
+  "semantic_not_applicable_count": 2,
+  "total_llm_calls": 23,
+  "total_input_tokens": 53646,
+  "total_output_tokens": 11493,
+  "total_cached_tokens": 7034,
+  "total_tokens": 65139,
+  "total_sql_corrections": 0,
+  "avg_latency_ms": 16725.15,
+  "p95_latency_ms": 39017.65,
+  "min_latency_ms": 6826.0,
+  "max_latency_ms": 51620.88,
+  "all_required_retention_rate_100": true,
+  "all_join_paths_complete": true,
+  "forbidden_presentation_nodes_called_any": false,
+  "actual_graphs": [
+    "data_query_graph"
+  ],
+  "per_case": [
+    {
+      "case_id": "v3_005",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "no_metric",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {},
+      "expected_implementations": null,
+      "sql_semantic_status": "not_applicable",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "not_applicable",
+          0
+        ]
+      ],
+      "row_count": 1,
+      "llm_call_count": 2,
+      "input_tokens": 3812,
+      "output_tokens": 469,
+      "cached_tokens": 128,
+      "total_tokens": 4281,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 9453.97,
+      "queue_latency_ms": 0.02,
+      "schema_before_columns": 24,
+      "schema_after_columns": 24,
+      "compression_ratio": 1.0,
+      "compression_mode": "unchanged_small_schema",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 6,
+      "required_fields_retained_count": 6,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "column_recall",
+        "example_recall",
+        "metric_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "scalar",
+        "actual_value": 75485741.27,
+        "reference_value": 75485741.27,
+        "abs_diff": 0.0,
+        "match": true,
+        "case_id": "v3_005",
+        "reference_sql": "SELECT COALESCE(SUM(discount_amount), 0) AS total_discount_amount FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "reference_description": "2025年已完成订单优惠金额合计，订单粒度 SUM(discount_amount)"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5534,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        },
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.5522,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "final_sql": "SELECT COALESCE(SUM(discount_amount), 0) AS total_discount_amount\nFROM fact_order\nWHERE order_status = '已完成'\n  AND pay_time >= '2025-01-01 00:00:00'\n  AND pay_time < '2026-01-01 00:00:00'",
+      "initial_sql": "SELECT COALESCE(SUM(discount_amount), 0) AS total_discount_amount\nFROM fact_order\nWHERE order_status = '已完成'\n  AND pay_time >= '2025-01-01 00:00:00'\n  AND pay_time < '2026-01-01 00:00:00'",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    },
+    {
+      "case_id": "v3_007",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "no_metric",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {},
+      "expected_implementations": null,
+      "sql_semantic_status": "not_applicable",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "not_applicable",
+          0
+        ]
+      ],
+      "row_count": 1,
+      "llm_call_count": 2,
+      "input_tokens": 3460,
+      "output_tokens": 332,
+      "cached_tokens": 128,
+      "total_tokens": 3792,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 6826.0,
+      "queue_latency_ms": 0.01,
+      "schema_before_columns": 25,
+      "schema_after_columns": 20,
+      "compression_ratio": 0.8,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 6,
+      "required_fields_retained_count": 6,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "example_recall",
+        "metric_recall",
+        "column_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "scalar",
+        "actual_value": 436614.0,
+        "reference_value": 436614.0,
+        "abs_diff": 0.0,
+        "match": true,
+        "case_id": "v3_007",
+        "reference_sql": "SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "reference_description": "2025年已完成订单商品总件数，订单粒度 SUM(total_item_quantity)"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5585,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        },
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.5319,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "final_sql": "SELECT SUM(total_item_quantity) AS total_item_quantity\nFROM fact_order\nWHERE order_status = '已完成'\n  AND pay_time >= '2025-01-01 00:00:00'\n  AND pay_time < '2026-01-01 00:00:00'",
+      "initial_sql": "SELECT SUM(total_item_quantity) AS total_item_quantity\nFROM fact_order\nWHERE order_status = '已完成'\n  AND pay_time >= '2025-01-01 00:00:00'\n  AND pay_time < '2026-01-01 00:00:00'",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    },
+    {
+      "case_id": "v3_011",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "sql_semantic_status": "passed",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "passed",
+          0
+        ]
+      ],
+      "row_count": 4,
+      "llm_call_count": 2,
+      "input_tokens": 4824,
+      "output_tokens": 568,
+      "cached_tokens": 128,
+      "total_tokens": 5392,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 10061.25,
+      "queue_latency_ms": 0.0,
+      "schema_before_columns": 34,
+      "schema_after_columns": 28,
+      "compression_ratio": 0.8235,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 9,
+      "required_fields_retained_count": 9,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "column_recall",
+        "metric_recall",
+        "example_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "multi",
+        "row_count_actual": 4,
+        "row_count_reference": 4,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 0,
+        "max_abs_diff": 0.0,
+        "diff_examples": [],
+        "match": true,
+        "case_id": "v3_011",
+        "reference_sql": "SELECT dp.promo_type AS promo_type, SUM(fo.pay_amount) AS sales_amount FROM fact_order fo JOIN dim_promotion dp ON fo.promo_id = dp.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' GROUP BY dp.promo_type ORDER BY sales_amount DESC, dp.promo_type ASC",
+        "reference_description": "2026年各促销类型已完成订单销售额，按 promo_type 分组"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.6061,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5629,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        }
+      ],
+      "final_sql": "SELECT\n  dim_promotion.promo_type AS promo_type,\n  SUM(fact_order.pay_amount) AS sales_amount\nFROM fact_order\nLEFT JOIN dim_promotion\n  ON fact_order.promo_id = dim_promotion.promo_id\nWHERE fact_order.order_status = '已完成'\n  AND fact_order.pay_time >= '2026-01-01 00:00:00'\n  AND fact_order.pay_time < '2027-01-01 00:00:00'\nGROUP BY dim_promotion.promo_type\nORDER BY sales_amount DESC",
+      "initial_sql": "SELECT\n  dim_promotion.promo_type AS promo_type,\n  SUM(fact_order.pay_amount) AS sales_amount\nFROM fact_order\nLEFT JOIN dim_promotion\n  ON fact_order.promo_id = dim_promotion.promo_id\nWHERE fact_order.order_status = '已完成'\n  AND fact_order.pay_time >= '2026-01-01 00:00:00'\n  AND fact_order.pay_time < '2027-01-01 00:00:00'\nGROUP BY dim_promotion.promo_type\nORDER BY sales_amount DESC",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    },
+    {
+      "case_id": "v3_012",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "sql_semantic_status": "passed",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "passed",
+          0
+        ]
+      ],
+      "row_count": 5,
+      "llm_call_count": 2,
+      "input_tokens": 4601,
+      "output_tokens": 571,
+      "cached_tokens": 896,
+      "total_tokens": 5172,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 12395.04,
+      "queue_latency_ms": 0.01,
+      "schema_before_columns": 27,
+      "schema_after_columns": 22,
+      "compression_ratio": 0.8148,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 12,
+      "required_fields_retained_count": 12,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "example_recall",
+        "metric_recall",
+        "column_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "multi",
+        "row_count_actual": 5,
+        "row_count_reference": 5,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 0,
+        "max_abs_diff": 0.0,
+        "diff_examples": [],
+        "match": true,
+        "normalization": "实际列 一级类目/销售额 ↔ 参考列 category_level1/sales_amount；仅列别名映射。",
+        "reference_rule": "类目销售额使用 SUM(fact_order_detail.total_sales_amount)",
+        "case_id": "v3_012",
+        "reference_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+        "reference_description": "2025年各一级类目商品销售额，商品/类目口径使用 fact_order_detail.total_sales_amount"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.6061,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5318,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        }
+      ],
+      "final_sql": "SELECT\n  dim_product.category_level1 AS 一级类目,\n  SUM(fact_order_detail.total_sales_amount) AS 销售额\nFROM fact_order_detail\nINNER JOIN fact_order\n  ON fact_order_detail.order_sn = fact_order.order_sn\nINNER JOIN dim_product\n  ON fact_order_detail.product_id = dim_product.product_id\nWHERE fact_order.order_status = '已完成'\n  AND fact_order.pay_time >= '2025-01-01 00:00:00'\n  AND fact_order.pay_time < '2026-01-01 00:00:00'\nGROUP BY dim_product.category_level1\nORDER BY 销售额 DESC, dim_product.category_level1 ASC",
+      "initial_sql": "SELECT\n  dim_product.category_level1 AS 一级类目,\n  SUM(fact_order_detail.total_sales_amount) AS 销售额\nFROM fact_order_detail\nINNER JOIN fact_order\n  ON fact_order_detail.order_sn = fact_order.order_sn\nINNER JOIN dim_product\n  ON fact_order_detail.product_id = dim_product.product_id\nWHERE fact_order.order_status = '已完成'\n  AND fact_order.pay_time >= '2025-01-01 00:00:00'\n  AND fact_order.pay_time < '2026-01-01 00:00:00'\nGROUP BY dim_product.category_level1\nORDER BY 销售额 DESC, dim_product.category_level1 ASC",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    },
+    {
+      "case_id": "v3_019",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "sql_semantic_status": "passed",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "passed",
+          0
+        ]
+      ],
+      "row_count": 20,
+      "llm_call_count": 2,
+      "input_tokens": 4577,
+      "output_tokens": 622,
+      "cached_tokens": 512,
+      "total_tokens": 5199,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 14423.26,
+      "queue_latency_ms": 0.0,
+      "schema_before_columns": 31,
+      "schema_after_columns": 25,
+      "compression_ratio": 0.8065,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 11,
+      "required_fields_retained_count": 11,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "column_recall",
+        "example_recall",
+        "metric_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "multi",
+        "row_count_actual": 20,
+        "row_count_reference": 20,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 0,
+        "max_abs_diff": 0.0,
+        "diff_examples": [],
+        "match": true,
+        "case_id": "v3_019",
+        "reference_sql": "SELECT ds.region AS 大区, du.user_level AS 会员等级, SUM(fo.pay_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_user du ON fo.user_id = du.user_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY ds.region, du.user_level ORDER BY ds.region ASC, du.user_level ASC",
+        "reference_description": "2025年各大区不同会员等级销售额，订单粒度 pay_amount"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.6061,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5318,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        }
+      ],
+      "final_sql": "SELECT\n  dim_store.region AS 大区,\n  dim_user.user_level AS 会员等级,\n  SUM(fact_order.pay_amount) AS 销售额\nFROM fact_order\nLEFT JOIN dim_store\n  ON fact_order.store_id = dim_store.store_id\nLEFT JOIN dim_user\n  ON fact_order.user_id = dim_user.user_id\nWHERE fact_order.order_status = '已完成'\n  AND fact_order.pay_time >= '2025-01-01 00:00:00'\n  AND fact_order.pay_time < '2026-01-01 00:00:00'\nGROUP BY\n  dim_store.region,\n  dim_user.user_level\nORDER BY\n  dim_store.region ASC,\n  dim_user.user_level ASC",
+      "initial_sql": "SELECT\n  dim_store.region AS 大区,\n  dim_user.user_level AS 会员等级,\n  SUM(fact_order.pay_amount) AS 销售额\nFROM fact_order\nLEFT JOIN dim_store\n  ON fact_order.store_id = dim_store.store_id\nLEFT JOIN dim_user\n  ON fact_order.user_id = dim_user.user_id\nWHERE fact_order.order_status = '已完成'\n  AND fact_order.pay_time >= '2025-01-01 00:00:00'\n  AND fact_order.pay_time < '2026-01-01 00:00:00'\nGROUP BY\n  dim_store.region,\n  dim_user.user_level\nORDER BY\n  dim_store.region ASC,\n  dim_user.user_level ASC",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    },
+    {
+      "case_id": "v3_020",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {
+        "sales_amount": "order_level",
+        "order_count": "legacy_default"
+      },
+      "expected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "sql_semantic_status": "passed",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "passed",
+          0
+        ]
+      ],
+      "row_count": 16,
+      "llm_call_count": 2,
+      "input_tokens": 5717,
+      "output_tokens": 1082,
+      "cached_tokens": 256,
+      "total_tokens": 6799,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 15344.79,
+      "queue_latency_ms": 0.0,
+      "schema_before_columns": 38,
+      "schema_after_columns": 31,
+      "compression_ratio": 0.8158,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 11,
+      "required_fields_retained_count": 11,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "metric_recall",
+        "column_recall",
+        "example_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "multi",
+        "row_count_actual": 16,
+        "row_count_reference": 16,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 0,
+        "max_abs_diff": 0.0,
+        "diff_examples": [],
+        "match": true,
+        "case_id": "v3_020",
+        "reference_sql": "SELECT ds.channel_type AS 渠道类型, dp.promo_type AS 促销类型, SUM(fo.pay_amount) AS 销售额, COUNT(DISTINCT fo.order_sn) AS 订单数量 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_promotion dp ON fo.promo_id = dp.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' GROUP BY ds.channel_type, dp.promo_type ORDER BY ds.channel_type ASC, dp.promo_type ASC",
+        "reference_description": "2026年各渠道类型、各促销类型销售额和订单数量，订单粒度 pay_amount 与 COUNT DISTINCT order_sn"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.6061,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5573,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        }
+      ],
+      "final_sql": "SELECT\n  dim_store.channel_type AS 渠道类型,\n  dim_promotion.promo_type AS 促销类型,\n  SUM(fact_order.pay_amount) AS 销售额,\n  COUNT(DISTINCT fact_order.order_sn) AS 订单数量\nFROM fact_order\nLEFT JOIN dim_store\n  ON fact_order.store_id = dim_store.store_id\nLEFT JOIN dim_promotion\n  ON fact_order.promo_id = dim_promotion.promo_id\nWHERE fact_order.order_status = '已完成'\n  AND fact_order.pay_time >= '2026-01-01 00:00:00'\n  AND fact_order.pay_time < '2027-01-01 00:00:00'\nGROUP BY dim_store.channel_type, dim_promotion.promo_type\nORDER BY dim_store.channel_type ASC, dim_promotion.promo_type ASC",
+      "initial_sql": "SELECT\n  dim_store.channel_type AS 渠道类型,\n  dim_promotion.promo_type AS 促销类型,\n  SUM(fact_order.pay_amount) AS 销售额,\n  COUNT(DISTINCT fact_order.order_sn) AS 订单数量\nFROM fact_order\nLEFT JOIN dim_store\n  ON fact_order.store_id = dim_store.store_id\nLEFT JOIN dim_promotion\n  ON fact_order.promo_id = dim_promotion.promo_id\nWHERE fact_order.order_status = '已完成'\n  AND fact_order.pay_time >= '2026-01-01 00:00:00'\n  AND fact_order.pay_time < '2027-01-01 00:00:00'\nGROUP BY dim_store.channel_type, dim_promotion.promo_type\nORDER BY dim_store.channel_type ASC, dim_promotion.promo_type ASC",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    },
+    {
+      "case_id": "v3_026",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "sql_semantic_status": "passed",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "passed",
+          0
+        ]
+      ],
+      "row_count": 5,
+      "llm_call_count": 2,
+      "input_tokens": 4955,
+      "output_tokens": 636,
+      "cached_tokens": 896,
+      "total_tokens": 5591,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 11728.72,
+      "queue_latency_ms": 6826.49,
+      "schema_before_columns": 31,
+      "schema_after_columns": 25,
+      "compression_ratio": 0.8065,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 14,
+      "required_fields_retained_count": 14,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "metric_recall",
+        "example_recall",
+        "column_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "multi",
+        "row_count_actual": 5,
+        "row_count_reference": 5,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 0,
+        "max_abs_diff": 0.0,
+        "diff_examples": [],
+        "match": true,
+        "normalization": "实际列 一级类目 ↔ 参考列 一级商品类目；仅列别名映射。",
+        "case_id": "v3_026",
+        "reference_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "reference_description": "2025年华北地区各一级商品类目销售额，跨订单时间/大区与商品类目，使用 total_sales_amount"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.6061,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5318,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        }
+      ],
+      "final_sql": "SELECT\n    dp.category_level1 AS 一级类目,\n    SUM(fod.total_sales_amount) AS 销售额\nFROM fact_order_detail fod\nJOIN fact_order fo\n    ON fod.order_sn = fo.order_sn\nJOIN dim_product dp\n    ON fod.product_id = dp.product_id\nJOIN dim_store ds\n    ON fo.store_id = ds.store_id\nWHERE fo.order_status = '已完成'\n  AND fo.pay_time >= '2025-01-01 00:00:00'\n  AND fo.pay_time < '2026-01-01 00:00:00'\n  AND ds.region = '华北'\nGROUP BY dp.category_level1\nORDER BY 销售额 DESC, dp.category_level1 ASC",
+      "initial_sql": "SELECT\n    dp.category_level1 AS 一级类目,\n    SUM(fod.total_sales_amount) AS 销售额\nFROM fact_order_detail fod\nJOIN fact_order fo\n    ON fod.order_sn = fo.order_sn\nJOIN dim_product dp\n    ON fod.product_id = dp.product_id\nJOIN dim_store ds\n    ON fo.store_id = ds.store_id\nWHERE fo.order_status = '已完成'\n  AND fo.pay_time >= '2025-01-01 00:00:00'\n  AND fo.pay_time < '2026-01-01 00:00:00'\n  AND ds.region = '华北'\nGROUP BY dp.category_level1\nORDER BY 销售额 DESC, dp.category_level1 ASC",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    },
+    {
+      "case_id": "v3_028",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "sql_semantic_status": "passed",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "passed",
+          0
+        ]
+      ],
+      "row_count": 180,
+      "llm_call_count": 2,
+      "input_tokens": 5380,
+      "output_tokens": 2028,
+      "cached_tokens": 1020,
+      "total_tokens": 7408,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 23613.71,
+      "queue_latency_ms": 10065.39,
+      "schema_before_columns": 36,
+      "schema_after_columns": 29,
+      "compression_ratio": 0.8056,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 14,
+      "required_fields_retained_count": 14,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "column_recall",
+        "example_recall",
+        "metric_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "multi",
+        "row_count_actual": 180,
+        "row_count_reference": 180,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 0,
+        "max_abs_diff": 0.0,
+        "diff_examples": [],
+        "match": true,
+        "normalization": "实际 销售额占比 返回小数比例（如 0.48），参考为百分比（48.0），按 ×100 统一后对账；实际列名与参考列名不同。",
+        "note": "TOP3 并列排名：数据检查显示 2026 年大区×月 Top3 边界无并列（0 组），ROW_NUMBER 与 DENSE_RANK 当前结果一致；但并列排名规则仍未发布业务确认；比例单位（小数比例 vs 百分比）为展示口径复核项。",
+        "case_id": "v3_028",
+        "reference_sql": "WITH category_sales AS (SELECT ds.region AS region, DATE_FORMAT(fo.pay_time, '%Y-%m') AS month, dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS category_sales_amount FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND ds.region IS NOT NULL AND dp.category_level1 IS NOT NULL GROUP BY ds.region, DATE_FORMAT(fo.pay_time, '%Y-%m'), dp.category_level1), ranked AS (SELECT region, month, category_level1, category_sales_amount, SUM(category_sales_amount) OVER (PARTITION BY region, month) AS total_region_month_sales, ROW_NUMBER() OVER (PARTITION BY region, month ORDER BY category_sales_amount DESC, category_level1 ASC) AS rn FROM category_sales) SELECT region AS 大区, month AS 自然月, category_level1 AS 一级类目, ROUND(category_sales_amount, 2) AS 销售额, ROUND(category_sales_amount * 100 / NULLIF(total_region_month_sales, 0), 2) AS 销售额占比百分比, rn AS 排名 FROM ranked WHERE rn <= 3 ORDER BY region, month, rn",
+        "reference_description": "2026年各大区每自然月商品销售额Top3一级类目及占比，使用 total_sales_amount；并列规则采用 ROW_NUMBER + 类目名升序（存在业务口径歧义）"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.6061,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5318,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        }
+      ],
+      "final_sql": "WITH category_month_sales AS (\n    SELECT\n        ds.region AS region,\n        DATE_FORMAT(fo.pay_time, '%Y-%m') AS sales_month,\n        dp.category_level1 AS category_level1,\n        SUM(fod.total_sales_amount) AS category_sales\n    FROM fact_order_detail fod\n    INNER JOIN fact_order fo\n        ON fod.order_sn = fo.order_sn\n    INNER JOIN dim_product dp\n        ON fod.product_id = dp.product_id\n    INNER JOIN dim_store ds\n        ON fo.store_id = ds.store_id\n    WHERE fo.order_status = '已完成'\n      AND fo.pay_time >= '2026-01-01 00:00:00'\n      AND fo.pay_time < '2027-01-01 00:00:00'\n    GROUP BY\n        ds.region,\n        DATE_FORMAT(fo.pay_time, '%Y-%m'),\n        dp.category_level1\n),\nranked_category AS (\n    SELECT\n        region,\n        sales_month,\n        category_level1,\n        category_sales,\n        ROW_NUMBER() OVER (\n            PARTITION BY region, sales_month\n            ORDER BY category_sales DESC, category_level1 ASC\n        ) AS rn,\n        SUM(category_sales) OVER (\n            PARTITION BY region, sales_month\n        ) AS region_month_total_sales\n    FROM category_month_sales\n)\nSELECT\n    region AS 大区,\n    sales_month AS 自然月,\n    category_level1 AS 一级类目,\n    category_sales AS 销售额,\n    rn AS 排名,\n    ROUND(category_sales / NULLIF(region_month_total_sales, 0), 4) AS 销售额占比\nFROM ranked_category\nWHERE rn <= 3\nORDER BY region, sales_month, rn",
+      "initial_sql": "WITH category_month_sales AS (\n    SELECT\n        ds.region AS region,\n        DATE_FORMAT(fo.pay_time, '%Y-%m') AS sales_month,\n        dp.category_level1 AS category_level1,\n        SUM(fod.total_sales_amount) AS category_sales\n    FROM fact_order_detail fod\n    INNER JOIN fact_order fo\n        ON fod.order_sn = fo.order_sn\n    INNER JOIN dim_product dp\n        ON fod.product_id = dp.product_id\n    INNER JOIN dim_store ds\n        ON fo.store_id = ds.store_id\n    WHERE fo.order_status = '已完成'\n      AND fo.pay_time >= '2026-01-01 00:00:00'\n      AND fo.pay_time < '2027-01-01 00:00:00'\n    GROUP BY\n        ds.region,\n        DATE_FORMAT(fo.pay_time, '%Y-%m'),\n        dp.category_level1\n),\nranked_category AS (\n    SELECT\n        region,\n        sales_month,\n        category_level1,\n        category_sales,\n        ROW_NUMBER() OVER (\n            PARTITION BY region, sales_month\n            ORDER BY category_sales DESC, category_level1 ASC\n        ) AS rn,\n        SUM(category_sales) OVER (\n            PARTITION BY region, sales_month\n        ) AS region_month_total_sales\n    FROM category_month_sales\n)\nSELECT\n    region AS 大区,\n    sales_month AS 自然月,\n    category_level1 AS 一级类目,\n    category_sales AS 销售额,\n    rn AS 排名,\n    ROUND(category_sales / NULLIF(region_month_total_sales, 0), 4) AS 销售额占比\nFROM ranked_category\nWHERE rn <= 3\nORDER BY region, sales_month, rn",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    },
+    {
+      "case_id": "v3_029",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "sql_semantic_status": "passed",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "passed",
+          0
+        ],
+        [
+          "passed",
+          0
+        ]
+      ],
+      "row_count": 15,
+      "llm_call_count": 5,
+      "input_tokens": 10341,
+      "output_tokens": 4371,
+      "cached_tokens": 2048,
+      "total_tokens": 14712,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 51620.88,
+      "queue_latency_ms": 15347.99,
+      "schema_before_columns": 32,
+      "schema_after_columns": 26,
+      "compression_ratio": 0.8125,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 14,
+      "required_fields_retained_count": 14,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "metric_recall",
+        "column_recall",
+        "example_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "growth",
+        "full_year_reference": {
+          "row_count_actual": 15,
+          "row_count_reference": 15,
+          "keys_equal": true,
+          "missing_keys": [],
+          "extra_keys": [],
+          "measure_diff_count": 0,
+          "max_abs_diff": 0.0045,
+          "diff_examples": [],
+          "match": true
+        },
+        "ytd_reference": {
+          "row_count_actual": 15,
+          "row_count_reference": 15,
+          "keys_equal": true,
+          "missing_keys": [],
+          "extra_keys": [],
+          "measure_diff_count": 17,
+          "max_abs_diff": 137096.91,
+          "diff_examples": [
+            {
+              "key": [
+                "华东",
+                "家用电器"
+              ],
+              "measure": "增长率",
+              "actual": -10.5684,
+              "reference": -10.81,
+              "abs_diff": 0.2416
+            },
+            {
+              "key": [
+                "华东",
+                "手机数码"
+              ],
+              "measure": "增长率",
+              "actual": -10.3466,
+              "reference": -10.64,
+              "abs_diff": 0.2934
+            },
+            {
+              "key": [
+                "华东",
+                "运动户外"
+              ],
+              "measure": "增长率",
+              "actual": -10.5877,
+              "reference": -10.83,
+              "abs_diff": 0.2423
+            },
+            {
+              "key": [
+                "华中",
+                "家用电器"
+              ],
+              "measure": "增长额",
+              "actual": -303771.75,
+              "reference": -375618.63,
+              "abs_diff": 71846.88
+            },
+            {
+              "key": [
+                "华中",
+                "家用电器"
+              ],
+              "measure": "增长率",
+              "actual": -1.4542,
+              "reference": -1.84,
+              "abs_diff": 0.3858
+            }
+          ],
+          "match": false
+        },
+        "match_full_year": true,
+        "match_ytd": false,
+        "normalization": "实际列 同比增长额/同比增长率(小数) ↔ 参考列 增长额/增长率(%)(百分比)，按 ×100 统一；实际额外输出两期销售额；仅口径/单位归一化。",
+        "note": "实际 SQL 使用完整自然年 2026 与 2025 全年窗口，与 full_year 参考一致；与系统日期 2026-12-24 的 YTD 参考在增长额/增长率上不同。两轮均继承商品明细口径与 Top3 集合；业务期间口径（全年 vs YTD）与并列排名规则待业务确认。",
+        "case_id": "v3_029",
+        "reference_sql": "WITH yearly_sales AS (SELECT ds.region AS region, dp.category_level1 AS category_level1, SUM(CASE WHEN fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2026-12-25 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2026, SUM(CASE WHEN fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2025-12-25 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2025 FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND ((fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2026-12-25 00:00:00') OR (fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2025-12-25 00:00:00')) AND ds.region IS NOT NULL AND dp.category_level1 IS NOT NULL GROUP BY ds.region, dp.category_level1), ranked AS (SELECT region, category_level1, sales_2026, sales_2025, ROW_NUMBER() OVER (PARTITION BY region ORDER BY sales_2026 DESC, category_level1 ASC) AS rn FROM yearly_sales WHERE sales_2026 > 0) SELECT region AS 大区, category_level1 AS 商品类目, sales_2026 - sales_2025 AS 增长额, ROUND((sales_2026 - sales_2025) / NULLIF(sales_2025, 0) * 100, 2) AS `增长率(%)` FROM ranked WHERE rn <= 3 ORDER BY region, rn",
+        "reference_description": "多轮追问：2026年各大区商品销售额Top3类目相比2025年同期增长额与增长率，使用 total_sales_amount；按系统当前日期(2026-12-24) YTD 同期窗口（排除 12-25 之后）",
+        "alternative_full_year_sql": "WITH yearly_sales AS (SELECT ds.region AS region, dp.category_level1 AS category_level1, SUM(CASE WHEN fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2026, SUM(CASE WHEN fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2025 FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND ((fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00') OR (fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00')) AND ds.region IS NOT NULL AND dp.category_level1 IS NOT NULL GROUP BY ds.region, dp.category_level1), ranked AS (SELECT region, category_level1, sales_2026, sales_2025, ROW_NUMBER() OVER (PARTITION BY region ORDER BY sales_2026 DESC, category_level1 ASC) AS rn FROM yearly_sales WHERE sales_2026 > 0) SELECT region AS 大区, category_level1 AS 商品类目, sales_2026 - sales_2025 AS 增长额, ROUND((sales_2026 - sales_2025) / NULLIF(sales_2025, 0) * 100, 2) AS `增长率(%)` FROM ranked WHERE rn <= 3 ORDER BY region, rn"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.6061,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5318,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        }
+      ],
+      "final_sql": "WITH annual_sales AS (\n    SELECT\n        ds.region,\n        dp.category_level1,\n        YEAR(fo.pay_time) AS sales_year,\n        SUM(fod.total_sales_amount) AS sales_amount\n    FROM fact_order_detail fod\n    INNER JOIN fact_order fo\n        ON fod.order_sn = fo.order_sn\n    INNER JOIN dim_product dp\n        ON fod.product_id = dp.product_id\n    INNER JOIN dim_store ds\n        ON fo.store_id = ds.store_id\n    WHERE fo.order_status = '已完成'\n      AND fo.pay_time >= '2025-01-01 00:00:00'\n      AND fo.pay_time < '2027-01-01 00:00:00'\n    GROUP BY\n        ds.region,\n        dp.category_level1,\n        YEAR(fo.pay_time)\n),\nranked_2026 AS (\n    SELECT\n        region,\n        category_level1,\n        sales_amount AS sales_2026,\n        ROW_NUMBER() OVER (\n            PARTITION BY region\n            ORDER BY sales_amount DESC, category_level1 ASC\n        ) AS rn\n    FROM annual_sales\n    WHERE sales_year = 2026\n),\nsales_compare AS (\n    SELECT\n        r.region,\n        r.category_level1,\n        r.sales_2026,\n        COALESCE(s25.sales_amount, 0) AS sales_2025\n    FROM ranked_2026 r\n    LEFT JOIN annual_sales s25\n        ON r.region = s25.region\n       AND r.category_level1 = s25.category_level1\n       AND s25.sales_year = 2025\n    WHERE r.rn <= 3\n)\nSELECT\n    region AS `大区`,\n    category_level1 AS `商品类目`,\n    sales_2026 AS `2026年销售额`,\n    sales_2025 AS `2025年同期销售额`,\n    sales_2026 - sales_2025 AS `同比增长额`,\n    (sales_2026 - sales_2025) / NULLIF(sales_2025, 0) AS `同比增长率`\nFROM sales_compare\nORDER BY\n    region ASC,\n    sales_2026 DESC,\n    category_level1 ASC",
+      "initial_sql": "WITH annual_sales AS (\n    SELECT\n        ds.region,\n        dp.category_level1,\n        YEAR(fo.pay_time) AS sales_year,\n        SUM(fod.total_sales_amount) AS sales_amount\n    FROM fact_order_detail fod\n    INNER JOIN fact_order fo\n        ON fod.order_sn = fo.order_sn\n    INNER JOIN dim_product dp\n        ON fod.product_id = dp.product_id\n    INNER JOIN dim_store ds\n        ON fo.store_id = ds.store_id\n    WHERE fo.order_status = '已完成'\n      AND fo.pay_time >= '2025-01-01 00:00:00'\n      AND fo.pay_time < '2027-01-01 00:00:00'\n    GROUP BY\n        ds.region,\n        dp.category_level1,\n        YEAR(fo.pay_time)\n),\nranked_2026 AS (\n    SELECT\n        region,\n        category_level1,\n        sales_amount AS sales_2026,\n        ROW_NUMBER() OVER (\n            PARTITION BY region\n            ORDER BY sales_amount DESC, category_level1 ASC\n        ) AS rn\n    FROM annual_sales\n    WHERE sales_year = 2026\n),\nsales_compare AS (\n    SELECT\n        r.region,\n        r.category_level1,\n        r.sales_2026,\n        COALESCE(s25.sales_amount, 0) AS sales_2025\n    FROM ranked_2026 r\n    LEFT JOIN annual_sales s25\n        ON r.region = s25.region\n       AND r.category_level1 = s25.category_level1\n       AND s25.sales_year = 2025\n    WHERE r.rn <= 3\n)\nSELECT\n    region AS `大区`,\n    category_level1 AS `商品类目`,\n    sales_2026 AS `2026年销售额`,\n    sales_2025 AS `2025年同期销售额`,\n    sales_2026 - sales_2025 AS `同比增长额`,\n    (sales_2026 - sales_2025) / NULLIF(sales_2025, 0) AS `同比增长率`\nFROM sales_compare\nORDER BY\n    region ASC,\n    sales_2026 DESC,\n    category_level1 ASC",
+      "first_turn_actual_sql": "WITH category_sales AS (\n  SELECT\n    ds.region AS region,\n    dp.category_level1 AS category_level1,\n    SUM(fod.total_sales_amount) AS sales_amount\n  FROM fact_order_detail fod\n  INNER JOIN fact_order fo\n    ON fod.order_sn = fo.order_sn\n  LEFT JOIN dim_product dp\n    ON fod.product_id = dp.product_id\n  LEFT JOIN dim_store ds\n    ON fo.store_id = ds.store_id\n  WHERE fo.order_status = '已完成'\n    AND fo.pay_time >= '2026-01-01'\n    AND fo.pay_time < '2027-01-01'\n  GROUP BY\n    ds.region,\n    dp.category_level1\n),\nranked_sales AS (\n  SELECT\n    region,\n    category_level1,\n    sales_amount,\n    ROW_NUMBER() OVER (\n      PARTITION BY region\n      ORDER BY sales_amount DESC, category_level1 ASC\n    ) AS rn\n  FROM category_sales\n)\nSELECT\n  region AS 大区,\n  category_level1 AS 商品类目,\n  sales_amount AS 销售额,\n  rn AS 排名\nFROM ranked_sales\nWHERE rn <= 3\nORDER BY region ASC, rn ASC",
+      "followup_actual_sql": "WITH annual_sales AS (\n    SELECT\n        ds.region,\n        dp.category_level1,\n        YEAR(fo.pay_time) AS sales_year,\n        SUM(fod.total_sales_amount) AS sales_amount\n    FROM fact_order_detail fod\n    INNER JOIN fact_order fo\n        ON fod.order_sn = fo.order_sn\n    INNER JOIN dim_product dp\n        ON fod.product_id = dp.product_id\n    INNER JOIN dim_store ds\n        ON fo.store_id = ds.store_id\n    WHERE fo.order_status = '已完成'\n      AND fo.pay_time >= '2025-01-01 00:00:00'\n      AND fo.pay_time < '2027-01-01 00:00:00'\n    GROUP BY\n        ds.region,\n        dp.category_level1,\n        YEAR(fo.pay_time)\n),\nranked_2026 AS (\n    SELECT\n        region,\n        category_level1,\n        sales_amount AS sales_2026,\n        ROW_NUMBER() OVER (\n            PARTITION BY region\n            ORDER BY sales_amount DESC, category_level1 ASC\n        ) AS rn\n    FROM annual_sales\n    WHERE sales_year = 2026\n),\nsales_compare AS (\n    SELECT\n        r.region,\n        r.category_level1,\n        r.sales_2026,\n        COALESCE(s25.sales_amount, 0) AS sales_2025\n    FROM ranked_2026 r\n    LEFT JOIN annual_sales s25\n        ON r.region = s25.region\n       AND r.category_level1 = s25.category_level1\n       AND s25.sales_year = 2025\n    WHERE r.rn <= 3\n)\nSELECT\n    region AS `大区`,\n    category_level1 AS `商品类目`,\n    sales_2026 AS `2026年销售额`,\n    sales_2025 AS `2025年同期销售额`,\n    sales_2026 - sales_2025 AS `同比增长额`,\n    (sales_2026 - sales_2025) / NULLIF(sales_2025, 0) AS `同比增长率`\nFROM sales_compare\nORDER BY\n    region ASC,\n    sales_2026 DESC,\n    category_level1 ASC"
+    },
+    {
+      "case_id": "v3_030",
+      "execution_status": "EXECUTED",
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "selection_correct": true,
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "sql_semantic_status": "passed",
+      "sql_semantic_errors": [],
+      "turn_semantic_statuses": [
+        [
+          "passed",
+          0
+        ]
+      ],
+      "row_count": 100,
+      "llm_call_count": 2,
+      "input_tokens": 5979,
+      "output_tokens": 814,
+      "cached_tokens": 1022,
+      "total_tokens": 6793,
+      "sql_correction_count": 0,
+      "sql_correction_history": [],
+      "latency_ms": 11783.88,
+      "queue_latency_ms": 18558.5,
+      "schema_before_columns": 41,
+      "schema_after_columns": 33,
+      "compression_ratio": 0.8049,
+      "compression_mode": "dynamic_trim",
+      "required_field_retention_rate": 1.0,
+      "required_field_count": 18,
+      "required_fields_retained_count": 18,
+      "join_path_complete": true,
+      "schema_completeness_status": "PASSED",
+      "schema_recovery_status": "not_needed",
+      "actual_graph": "data_query_graph",
+      "executed_node_trace": [
+        "extract_keywords",
+        "value_recall",
+        "example_recall",
+        "metric_recall",
+        "column_recall",
+        "merge_retrieved_info",
+        "build_schema_context",
+        "add_context",
+        "generate_sql",
+        "validate_sql",
+        "execute_sql"
+      ],
+      "presentation_nodes_executed": [],
+      "forbidden_presentation_nodes_called": false,
+      "reference_check": {
+        "type": "multi",
+        "row_count_actual": 100,
+        "row_count_reference": 100,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 0,
+        "max_abs_diff": 0.0,
+        "diff_examples": [],
+        "match": true,
+        "case_id": "v3_030",
+        "reference_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+        "reference_description": "2026年各大区钻石会员各促销类型各一级商品销售额，使用 total_sales_amount 且六表关联"
+      },
+      "recalled_metric_details": [
+        {
+          "name": "销售额",
+          "metric_key": "sales_amount",
+          "score": 0.6061,
+          "version": 5,
+          "default_implementation": "order_level",
+          "implementations": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_column": "pay_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order.pay_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order.pay_amount",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": []
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_column": "total_sales_amount",
+              "aggregation": "SUM",
+              "formula": "SUM(fact_order_detail.total_sales_amount)",
+              "supported_dimensions": [
+                {
+                  "column": "fact_order.pay_time",
+                  "name": "支付时间",
+                  "aliases": [
+                    "支付时间",
+                    "付款时间"
+                  ]
+                },
+                {
+                  "column": "dim_store.store_name",
+                  "name": "门店",
+                  "aliases": [
+                    "门店名称",
+                    "渠道名称",
+                    "店铺名称"
+                  ]
+                },
+                {
+                  "column": "dim_store.city",
+                  "name": "城市",
+                  "aliases": [
+                    "城市",
+                    "门店城市",
+                    "所在城市"
+                  ],
+                  "determines": [
+                    "dim_store.region"
+                  ]
+                },
+                {
+                  "column": "dim_store.region",
+                  "name": "大区",
+                  "aliases": [
+                    "大区",
+                    "区域",
+                    "销售大区"
+                  ]
+                },
+                {
+                  "column": "dim_store.channel_type",
+                  "name": "渠道",
+                  "aliases": [
+                    "渠道",
+                    "渠道类型",
+                    "销售渠道",
+                    "渠道形态"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_id",
+                  "name": "用户",
+                  "aliases": [
+                    "用户",
+                    "客户"
+                  ]
+                },
+                {
+                  "column": "dim_user.user_level",
+                  "name": "会员等级",
+                  "aliases": [
+                    "会员等级",
+                    "会员级别",
+                    "用户等级",
+                    "用户级别"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_name",
+                  "name": "促销活动",
+                  "aliases": [
+                    "促销活动",
+                    "活动名称"
+                  ]
+                },
+                {
+                  "column": "dim_promotion.promo_type",
+                  "name": "促销类型",
+                  "aliases": [
+                    "促销类型",
+                    "活动形式",
+                    "营销类型",
+                    "优惠类型"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_id",
+                  "name": "商品编码",
+                  "aliases": [
+                    "商品编码",
+                    "商品ID",
+                    "产品编号"
+                  ]
+                },
+                {
+                  "column": "dim_product.product_name",
+                  "name": "商品名称",
+                  "aliases": [
+                    "商品名称",
+                    "产品名称",
+                    "货品名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.brand",
+                  "name": "品牌",
+                  "aliases": [
+                    "品牌",
+                    "商品品牌",
+                    "产品品牌",
+                    "品牌名称"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level1",
+                  "name": "一级类目",
+                  "aliases": [
+                    "一级类目",
+                    "一级商品类目",
+                    "一级商品",
+                    "商品类目",
+                    "商品大类",
+                    "一级分类"
+                  ]
+                },
+                {
+                  "column": "dim_product.category_level2",
+                  "name": "二级类目",
+                  "aliases": [
+                    "二级类目",
+                    "二级品类",
+                    "子类目",
+                    "二级分类"
+                  ]
+                }
+              ],
+              "time_column": "fact_order.pay_time",
+              "filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "required_columns": [
+                "fact_order_detail.total_sales_amount",
+                "fact_order_detail.order_sn",
+                "fact_order_detail.product_id",
+                "fact_order.order_sn",
+                "fact_order.order_status",
+                "fact_order.pay_time"
+              ],
+              "required_relations": [
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "order_sn",
+                  "target_table": "fact_order",
+                  "target_column": "order_sn"
+                },
+                {
+                  "source_table": "fact_order_detail",
+                  "source_column": "product_id",
+                  "target_table": "dim_product",
+                  "target_column": "product_id"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "订单数量",
+          "metric_key": "order_count",
+          "score": 0.5318,
+          "version": null,
+          "default_implementation": null,
+          "implementations": null
+        }
+      ],
+      "final_sql": "SELECT\n    s.region AS 大区,\n    p.promo_type AS 促销类型,\n    pr.category_level1 AS 一级类目,\n    SUM(d.total_sales_amount) AS 销售额\nFROM fact_order_detail d\nJOIN fact_order o ON d.order_sn = o.order_sn\nJOIN dim_product pr ON d.product_id = pr.product_id\nJOIN dim_promotion p ON o.promo_id = p.promo_id\nJOIN dim_store s ON o.store_id = s.store_id\nJOIN dim_user u ON o.user_id = u.user_id\nWHERE o.order_status = '已完成'\n  AND u.user_level = '钻石会员'\n  AND o.pay_time >= '2026-01-01 00:00:00'\n  AND o.pay_time < '2027-01-01 00:00:00'\nGROUP BY s.region, p.promo_type, pr.category_level1\nORDER BY s.region ASC, p.promo_type ASC, 销售额 DESC, pr.category_level1 ASC",
+      "initial_sql": "SELECT\n    s.region AS 大区,\n    p.promo_type AS 促销类型,\n    pr.category_level1 AS 一级类目,\n    SUM(d.total_sales_amount) AS 销售额\nFROM fact_order_detail d\nJOIN fact_order o ON d.order_sn = o.order_sn\nJOIN dim_product pr ON d.product_id = pr.product_id\nJOIN dim_promotion p ON o.promo_id = p.promo_id\nJOIN dim_store s ON o.store_id = s.store_id\nJOIN dim_user u ON o.user_id = u.user_id\nWHERE o.order_status = '已完成'\n  AND u.user_level = '钻石会员'\n  AND o.pay_time >= '2026-01-01 00:00:00'\n  AND o.pay_time < '2027-01-01 00:00:00'\nGROUP BY s.region, p.promo_type, pr.category_level1\nORDER BY s.region ASC, p.promo_type ASC, 销售额 DESC, pr.category_level1 ASC",
+      "first_turn_actual_sql": null,
+      "followup_actual_sql": null
+    }
+  ]
+}

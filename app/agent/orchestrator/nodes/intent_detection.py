@@ -35,6 +35,16 @@ async def intent_detection(
 
     """使用 LLM 识别应用意图，输出稳定的三分类标签。"""
     runtime.stream_writer({"stage": "意图识别"})
+    # 历史引用对象无法确定时，改写节点已给出澄清问题；直接走直接回答分支，不猜 SQL。
+    if state.get("rewrite_status") == "clarification_required":
+        runtime.stream_writer({
+            "type": "intent_result",
+            "intent": "direct_answer",
+            "reason": "历史引用对象无法可靠确定，需要用户澄清",
+            "keywords": [],
+        })
+        runtime.stream_writer({"stage": "识别为 direct_answer（需要澄清）"})
+        return {"intent": "direct_answer"}
     # 优先使用改写后的完整问题，改写未发生时回退到原始问题。
     query = state.get("rewritten_query") or state.get("query", "")
     llm = get_context_llm(runtime, temperature=0.1, streaming=False)

@@ -2,6 +2,11 @@
 
 from app.mcp.connector import MCPConnector
 from app.mcp.errors import ErrorCategory, MCPConfigError, MCPConnectorError
+from app.mcp.tool_adapter import (
+    FILE_AGENT_V1_TOOL_IDS,
+    MCPToolAdapter,
+    ToolBinding,
+)
 from app.mcp.schemas import (
     ApprovalDecision,
     ApprovalRequest,
@@ -21,15 +26,18 @@ __all__ = [
     "ApprovalRequest",
     "DiscoveryResult",
     "ErrorCategory",
+    "FILE_AGENT_V1_TOOL_IDS",
     "MCPConfigError",
     "MCPConnector",
     "MCPConnectorError",
+    "MCPToolAdapter",
     "PermissionLevel",
     "ServerConfig",
     "ServerState",
     "ServerStatus",
     "ToolCallContext",
     "ToolCallError",
+    "ToolBinding",
     "ToolCallResult",
     "ToolDefinition",
 ]

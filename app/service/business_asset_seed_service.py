@@ -2,6 +2,10 @@
 from dataclasses import dataclass
 from typing import Any
 
+from app.core.meta.metric_semantic_config import (
+    SALES_AMOUNT_DEFAULT_IMPLEMENTATION,
+    sales_amount_implementations,
+)
 from app.models.mysql.column_metric_mysql import ColumnMetricMySQL
 from app.models.mysql.metric_example_mysql import MetricExampleMySQL
 from app.models.mysql.metric_info_mysql import MetricInfoMySQL
@@ -52,6 +56,8 @@ class BusinessAssetSeedService:
             ],
             # 只记录公式的直接依赖；过滤条件和维度不属于公式血缘。
             "lineage_columns": [("fact_order", "pay_amount")],
+            "implementations": sales_amount_implementations(),
+            "default_implementation": SALES_AMOUNT_DEFAULT_IMPLEMENTATION,
             "examples": [
                 {
                     "example_type": "correct",
@@ -101,6 +107,8 @@ class BusinessAssetSeedService:
                 {"column": "dim_promotion.promo_name", "name": "促销活动"},
             ],
             "lineage_columns": [("fact_order", "order_sn")],
+            "implementations": [],
+            "default_implementation": None,
             "examples": [
                 {
                     "example_type": "correct",
@@ -167,6 +175,35 @@ class BusinessAssetSeedService:
                 raise RuntimeError(
                     f"发布指标 [{definition['name']}] 失败：Meta 中缺少字段 [{table_name}.{column_name}]。请先执行 DW Schema 同步。"
                 )
+        for implementation in definition.get("implementations") or []:
+            await validate_dependency_data(implementation.get("supported_dimensions") or [], self.dw_repository)
+            references = [
+                (implementation["fact_table"], implementation["measure_column"]),
+            ]
+            for reference in list(implementation.get("required_columns") or []) + [
+                item.get("column") for item in implementation.get("filters") or [] if item.get("column")
+            ] + ([implementation["time_column"]] if implementation.get("time_column") else []) + [
+                item.get("column")
+                for item in implementation.get("supported_dimensions") or []
+                if item.get("column")
+            ]:
+                if "." in str(reference):
+                    table_name, column_name = str(reference).split(".", 1)
+                    references.append((table_name, column_name))
+                elif implementation.get("time_column") == reference:
+                    references.append((implementation["fact_table"], str(reference)))
+            for relation in implementation.get("required_relations") or []:
+                references.extend([
+                    (relation["source_table"], relation["source_column"]),
+                    (relation["target_table"], relation["target_column"]),
+                ])
+            for table_name, column_name in references:
+                table = await self.meta_repository.get_table_by_name(table_name)
+                if table is None or await self.meta_repository.get_column(table.id, column_name) is None:
+                    raise RuntimeError(
+                        f"发布指标 [{definition['name']}] 口径 [{implementation['implementation_key']}] "
+                        f"缺少 Meta 字段 [{table_name}.{column_name}]"
+                    )
 
     async def _upsert_metric(self, definition: dict[str, Any]) -> tuple[MetricInfoMySQL, bool, bool]:
         metric = await self.meta_repository.get_metric_by_key(definition["metric_key"])
@@ -179,9 +216,13 @@ class BusinessAssetSeedService:
         for field_name in (
             "name", "description", "formula", "fact_table", "measure_column", "aggregation",
             "time_column", "filters", "alias", "dimensions",
+            "implementations", "default_implementation",
         ):
-            if getattr(metric, field_name) != definition[field_name]:
-                setattr(metric, field_name, definition[field_name])
+            desired = definition.get(field_name)
+            if field_name in {"implementations", "dimensions", "filters"} and desired == []:
+                desired = []
+            if getattr(metric, field_name) != desired:
+                setattr(metric, field_name, desired)
                 updated = True
         relevant_columns = [f"{table}.{column}" for table, column in definition["lineage_columns"]]
         if metric.relevant_columns != relevant_columns:

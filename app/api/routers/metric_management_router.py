@@ -26,6 +26,8 @@ async def submit_metric(request: MetricSubmitRequest, session=Depends(get_meta_s
         "fact_table": metric.fact_table,
         "measure_column": metric.measure_column,
         "decomposition": metric.decomposition,
+        "implementations": metric.implementations or [],
+        "default_implementation": metric.default_implementation,
     }
 
 
@@ -58,6 +60,8 @@ async def list_metrics(
                 "alias": metric.alias,
                 "dimensions": metric.dimensions,
                 "decomposition": metric.decomposition,
+                "implementations": metric.implementations or [],
+                "default_implementation": metric.default_implementation,
             }
             for metric in metrics
         ]

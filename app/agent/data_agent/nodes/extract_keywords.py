@@ -113,19 +113,18 @@ async def extract_keywords(state: DataAgentState, runtime: Runtime[DataAgentCont
     keywords = ["统计", "销售额", "统计昨天的销售额"]
     → 召回时会匹配整个问题，不会遗漏
     """
-    keywords = jieba.analyse.extract_tags(query, withWeight=False, allowPOS=allow_pos) + [query]
+    # 使用权重排序 + 词项兜底，确保相同输入下的关键词顺序完全稳定。
+    weighted_tags = jieba.analyse.extract_tags(query, withWeight=True, allowPOS=allow_pos)
+    ordered_tags = [
+        str(word).strip()
+        for word, _weight in sorted(weighted_tags, key=lambda item: (-float(item[1]), str(item[0])))
+    ]
+    candidates = ordered_tags + [str(query).strip()]
 
-    #  主要针对keywords的数据进行 过滤(只需要字符)，去重，转成列表
-    """
-    为什么过滤数值？
-    例如：keywords = ["统计", "2025", "1", "品类", "销售额"]
-    原因：
-    1.数字一般不是关键字
-    2.这种数字对后续召回没有意义
-    3.减少噪音，提高准确率
-    使用 set去重，但后续代码需要列表格式
-    """
-    keywords = list(set([w for w in keywords if not is_numeric(w)]))
+    # 过滤空值、纯数值，并按首次出现顺序稳定去重（不再使用无序 set）。
+    keywords = list(dict.fromkeys(
+        word for word in candidates if word and not is_numeric(word)
+    ))
 
     #  输出到日志文件，2026-06-30 11:00:00 INFO [extract_keywords] 关键词提取: ['统计', '品类', '销售额']
     logger.info(f"关键词提取: {keywords}")

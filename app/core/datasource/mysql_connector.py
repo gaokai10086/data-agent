@@ -94,6 +94,7 @@ class MySQLConnector(BaseDatasourceConnector):
                     data_type=c_type.upper(),
                     is_nullable=(c_null == "YES"),
                     is_primary_key=(c_key == "PRI"),
+                    is_unique=(c_key in {"PRI", "UNI"}),
                     comment=c_comment if c_comment else c_name,
                     sample_values=[]
                 ))

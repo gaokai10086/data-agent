@@ -1,0 +1,399 @@
+﻿用例编号,问题,改写后问题,候选指标与口径,最终选定口径及原因,指标解析状态,口径选择是否正确,技术执行状态,语义校验状态与明细,SQL纠错次数,纠错记录,初始SQL,最终SQL,实际结果摘要,独立参考结果摘要,对账结果,必需字段保留率,必需JOIN路径完整,LLM调用次数,输入Token,输出Token,总Token,延迟(ms),实际执行节点,实际Graph,完整Graph展示节点执行数,缺陷状态,原始缺陷,修复与验收说明,新增/回归问题
+v3_005,2025年已完成订单的优惠金额合计是多少？,2025年已完成订单的优惠金额合计是多少？,"召回指标：order_count(score=0.5534), sales_amount(score=0.5522)；无匹配已发布指标口径",未选定（no_metric）,metric_resolution_status=no_metric,是,EXECUTED（行数=1）,not_applicable（未触发已解析指标，不适用）,0,无（0 次纠错）,"SELECT COALESCE(SUM(discount_amount), 0) AS total_discount_amount
+FROM fact_order
+WHERE order_status = '已完成'
+  AND pay_time >= '2025-01-01 00:00:00'
+  AND pay_time < '2026-01-01 00:00:00'","SELECT COALESCE(SUM(discount_amount), 0) AS total_discount_amount
+FROM fact_order
+WHERE order_status = '已完成'
+  AND pay_time >= '2025-01-01 00:00:00'
+  AND pay_time < '2026-01-01 00:00:00'","[{""total_discount_amount"": 75485741.27}]","[{""total_discount_amount"": 75485741.27}]",一致：实际 75485741.27 vs 参考 75485741.27 (abs_diff=0.0),1.0,True,2,3812,469,4281,9453.97,extract_keywords→value_recall→column_recall→example_recall→metric_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,已完全修复,V3 基线优惠金额字段丢失/返回 NULL 占位；上一轮 Schema Linking 已修复,本轮回归通过：discount_amount 经 SUM 聚合，过滤与时间正确；无指标口径触发（no_metric）。,无新增/回归；结果与 directed_schema_v2 完全一致。
+v3_007,2025年已完成订单的商品总件数是多少？,2025年已完成订单的商品总件数是多少？,"召回指标：order_count(score=0.5585), sales_amount(score=0.5319)；无匹配已发布指标口径",未选定（no_metric）,metric_resolution_status=no_metric,是,EXECUTED（行数=1）,not_applicable（未触发已解析指标，不适用）,0,无（0 次纠错）,"SELECT SUM(total_item_quantity) AS total_item_quantity
+FROM fact_order
+WHERE order_status = '已完成'
+  AND pay_time >= '2025-01-01 00:00:00'
+  AND pay_time < '2026-01-01 00:00:00'","SELECT SUM(total_item_quantity) AS total_item_quantity
+FROM fact_order
+WHERE order_status = '已完成'
+  AND pay_time >= '2025-01-01 00:00:00'
+  AND pay_time < '2026-01-01 00:00:00'","[{""total_item_quantity"": 436614.0}]","[{""total_item_quantity"": 436614.0}]",一致：实际 436614.0 vs 参考 436614.0 (abs_diff=0.0),1.0,True,2,3460,332,3792,6826.0,extract_keywords→value_recall→example_recall→metric_recall→column_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,已完全修复,V3 基线商品件数误用明细行数；上一轮 Schema Linking 已修复,本轮回归通过：订单粒度 SUM(total_item_quantity)，未误用明细行数；无指标口径触发（no_metric）。,无新增/回归；结果与 directed_schema_v2 完全一致。
+v3_011,2026年各促销类型的已完成订单销售额分别是多少？请按销售额从高到低排序。,2026年各促销类型的已完成订单销售额分别是多少？请按销售额从高到低排序。,sales_amount: order_level[fact_order.fact_order.pay_amount;选中]；product_level[fact_order_detail.fact_order_detail.total_sales_amount;排除:explicit_order_level_intent],"sales_amount→order_level (SUM(fact_order.pay_amount), 粒度=order, 维度=['dim_promotion.promo_type']; 规则=single_compatible_implementation; 原因=用户显式订单粒度意图；分析维度=dim_promotion.promo_type)",metric_resolution_status=resolved,是,EXECUTED（行数=4）,"status=passed；verified=[{""metric_key"": ""sales_amount"", ""implementation_key"": ""order_level"", ""expected_measure"": ""fact_order.pay_amount"", ""matched_measures"": [""fact_order.pay_amount""]}]",0,无（0 次纠错）,"SELECT
+  dim_promotion.promo_type AS promo_type,
+  SUM(fact_order.pay_amount) AS sales_amount
+FROM fact_order
+LEFT JOIN dim_promotion
+  ON fact_order.promo_id = dim_promotion.promo_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2026-01-01 00:00:00'
+  AND fact_order.pay_time < '2027-01-01 00:00:00'
+GROUP BY dim_promotion.promo_type
+ORDER BY sales_amount DESC","SELECT
+  dim_promotion.promo_type AS promo_type,
+  SUM(fact_order.pay_amount) AS sales_amount
+FROM fact_order
+LEFT JOIN dim_promotion
+  ON fact_order.promo_id = dim_promotion.promo_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2026-01-01 00:00:00'
+  AND fact_order.pay_time < '2027-01-01 00:00:00'
+GROUP BY dim_promotion.promo_type
+ORDER BY sales_amount DESC","[{""promo_type"": ""满减券"", ""sales_amount"": 130072635.64}, {""promo_type"": ""直降打折"", ""sales_amount"": 123667563.73}, {""promo_type"": ""无优惠"", ""sales_amount"": 49808671.94}]","[{""promo_type"": ""满减券"", ""sales_amount"": 130072635.64}, {""promo_type"": ""直降打折"", ""sales_amount"": 123667563.73}, {""promo_type"": ""无优惠"", ""sales_amount"": 49808671.94}]",match=True；行数 4/4；键一致=True；measure_diff_count=0；max_abs_diff=0.0,1.0,True,2,4824,568,5392,10061.25,extract_keywords→value_recall→column_recall→metric_recall→example_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,已完全修复,V3 基线促销类型误用促销名称；上一轮 Schema Linking 已修复,本轮回归通过：sales_amount 选定 order_level，按 promo_type 分组，结果与参考一致。,无新增/回归；结果与 directed_schema_v2 完全一致。
+v3_012,2025年各一级类目商品的销售额分别是多少？请按销售额从高到低排序。,2025年各一级类目商品的销售额分别是多少？请按销售额从高到低排序。,sales_amount: order_level[fact_order.fact_order.pay_amount;排除:unsupported_dimension:dim_product.category_level1;explicit_product_level_intent]；product_level[fact_order_detail.fact_order_detail.total_sales_amount;选中],"sales_amount→product_level (SUM(fact_order_detail.total_sales_amount), 粒度=order_detail, 维度=['dim_product.category_level1']; 规则=single_compatible_implementation; 原因=用户显式商品/类目粒度意图；分析维度=dim_product.category_level1)",metric_resolution_status=resolved,是,EXECUTED（行数=5）,"status=passed；verified=[{""metric_key"": ""sales_amount"", ""implementation_key"": ""product_level"", ""expected_measure"": ""fact_order_detail.total_sales_amount"", ""matched_measures"": [""fact_order_detail.total_sales_amount""]}]",0,无（0 次纠错）,"SELECT
+  dim_product.category_level1 AS 一级类目,
+  SUM(fact_order_detail.total_sales_amount) AS 销售额
+FROM fact_order_detail
+INNER JOIN fact_order
+  ON fact_order_detail.order_sn = fact_order.order_sn
+INNER JOIN dim_product
+  ON fact_order_detail.product_id = dim_product.product_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2025-01-01 00:00:00'
+  AND fact_order.pay_time < '2026-01-01 00:00:00'
+GROUP BY dim_product.category_level1
+ORDER BY 销售额 DESC, dim_product.category_level1 ASC","SELECT
+  dim_product.category_level1 AS 一级类目,
+  SUM(fact_order_detail.total_sales_amount) AS 销售额
+FROM fact_order_detail
+INNER JOIN fact_order
+  ON fact_order_detail.order_sn = fact_order.order_sn
+INNER JOIN dim_product
+  ON fact_order_detail.product_id = dim_product.product_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2025-01-01 00:00:00'
+  AND fact_order.pay_time < '2026-01-01 00:00:00'
+GROUP BY dim_product.category_level1
+ORDER BY 销售额 DESC, dim_product.category_level1 ASC","[{""一级类目"": ""手机数码"", ""销售额"": 164378803.36}, {""一级类目"": ""家用电器"", ""销售额"": 119663165.0}, {""一级类目"": ""运动户外"", ""销售额"": 36505173.74}]","[{""category_level1"": ""手机数码"", ""sales_amount"": 164378803.36}, {""category_level1"": ""家用电器"", ""sales_amount"": 119663165.0}, {""category_level1"": ""运动户外"", ""sales_amount"": 36505173.74}]",match=True；行数 5/5；键一致=True；measure_diff_count=0；max_abs_diff=0.0,1.0,True,2,4601,571,5172,12395.04,extract_keywords→value_recall→example_recall→metric_recall→column_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,已完全修复,一级类目字段缺失 + JOIN 明细后 SUM(pay_amount) 重复累计/未按商品明细口径（上一轮部分修复）,Metric Resolver 选定 sales_amount.product_level，补齐 fact_order_detail.total_sales_amount 与必要表；SQL 按明细口径聚合，5 个类目金额与参考一致。,原口径/重复累计缺陷已修复；无新增/回归。
+v3_019,2025年各大区不同会员等级的销售额分别是多少？请按大区和会员等级升序排列。,2025年各大区不同会员等级的销售额分别是多少？请按大区和会员等级升序排列。,sales_amount: order_level[fact_order.fact_order.pay_amount;选中]；product_level[fact_order_detail.fact_order_detail.total_sales_amount;排除:不兼容],"sales_amount→order_level (SUM(fact_order.pay_amount), 粒度=order, 维度=['dim_store.region', 'dim_user.user_level']; 规则=default_implementation; 原因=多个口径兼容，按已发布默认口径 order_level 选择)",metric_resolution_status=resolved,是,EXECUTED（行数=20）,"status=passed；verified=[{""metric_key"": ""sales_amount"", ""implementation_key"": ""order_level"", ""expected_measure"": ""fact_order.pay_amount"", ""matched_measures"": [""fact_order.pay_amount""]}]",0,无（0 次纠错）,"SELECT
+  dim_store.region AS 大区,
+  dim_user.user_level AS 会员等级,
+  SUM(fact_order.pay_amount) AS 销售额
+FROM fact_order
+LEFT JOIN dim_store
+  ON fact_order.store_id = dim_store.store_id
+LEFT JOIN dim_user
+  ON fact_order.user_id = dim_user.user_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2025-01-01 00:00:00'
+  AND fact_order.pay_time < '2026-01-01 00:00:00'
+GROUP BY
+  dim_store.region,
+  dim_user.user_level
+ORDER BY
+  dim_store.region ASC,
+  dim_user.user_level ASC","SELECT
+  dim_store.region AS 大区,
+  dim_user.user_level AS 会员等级,
+  SUM(fact_order.pay_amount) AS 销售额
+FROM fact_order
+LEFT JOIN dim_store
+  ON fact_order.store_id = dim_store.store_id
+LEFT JOIN dim_user
+  ON fact_order.user_id = dim_user.user_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2025-01-01 00:00:00'
+  AND fact_order.pay_time < '2026-01-01 00:00:00'
+GROUP BY
+  dim_store.region,
+  dim_user.user_level
+ORDER BY
+  dim_store.region ASC,
+  dim_user.user_level ASC","[{""大区"": ""华东"", ""会员等级"": ""普通会员"", ""销售额"": 40973178.02}, {""大区"": ""华东"", ""会员等级"": ""白金会员"", ""销售额"": 9907178.82}, {""大区"": ""华东"", ""会员等级"": ""钻石会员"", ""销售额"": 2200066.46}]","[{""大区"": ""华东"", ""会员等级"": ""普通会员"", ""销售额"": 40973178.02}, {""大区"": ""华东"", ""会员等级"": ""白金会员"", ""销售额"": 9907178.82}, {""大区"": ""华东"", ""会员等级"": ""钻石会员"", ""销售额"": 2200066.46}]",match=True；行数 20/20；键一致=True；measure_diff_count=0；max_abs_diff=0.0,1.0,True,2,4577,622,5199,14423.26,extract_keywords→value_recall→column_recall→example_recall→metric_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,已完全修复,V3 基线会员等级维度遗漏；上一轮 Schema Linking 已修复,本轮回归通过：sales_amount 兼容口径按默认 order_level 选择，region×user_level 20 行与参考一致。,无新增/回归；结果与 directed_schema_v2 完全一致。
+v3_020,2026年各渠道类型、各促销类型的销售额和订单数量分别是多少？请按渠道类型、促销类型升序排列。,2026年各渠道类型、各促销类型的销售额和订单数量分别是多少？请按渠道类型、促销类型升序排列。,sales_amount: order_level[fact_order.fact_order.pay_amount;选中]；product_level[fact_order_detail.fact_order_detail.total_sales_amount;排除:不兼容]；order_count: legacy_default[fact_order.fact_order.order_sn;选中],"sales_amount→order_level (SUM(fact_order.pay_amount), 粒度=order, 维度=['dim_promotion.promo_type', 'dim_store.channel_type']; 规则=default_implementation; 原因=多个口径兼容，按已发布默认口径 order_level 选择)；order_count→legacy_default (COUNT_DISTINCT(fact_order.order_sn), 粒度=legacy, 维度=['dim_store.channel_type']; 规则=legacy_single_implementation; 原因=旧指标无 implementations，按原有单口径执行)",metric_resolution_status=resolved,是,EXECUTED（行数=16）,"status=passed；verified=[{""metric_key"": ""sales_amount"", ""implementation_key"": ""order_level"", ""expected_measure"": ""fact_order.pay_amount"", ""matched_measures"": [""fact_order.pay_amount""]}, {""metric_key"": ""order_count"", ""implementation_key"": ""legacy_default"", ""expected_measure"": ""fact_order.order_sn"", ""matched_measures"": [""fact_order.order_sn""]}]",0,无（0 次纠错）,"SELECT
+  dim_store.channel_type AS 渠道类型,
+  dim_promotion.promo_type AS 促销类型,
+  SUM(fact_order.pay_amount) AS 销售额,
+  COUNT(DISTINCT fact_order.order_sn) AS 订单数量
+FROM fact_order
+LEFT JOIN dim_store
+  ON fact_order.store_id = dim_store.store_id
+LEFT JOIN dim_promotion
+  ON fact_order.promo_id = dim_promotion.promo_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2026-01-01 00:00:00'
+  AND fact_order.pay_time < '2027-01-01 00:00:00'
+GROUP BY dim_store.channel_type, dim_promotion.promo_type
+ORDER BY dim_store.channel_type ASC, dim_promotion.promo_type ASC","SELECT
+  dim_store.channel_type AS 渠道类型,
+  dim_promotion.promo_type AS 促销类型,
+  SUM(fact_order.pay_amount) AS 销售额,
+  COUNT(DISTINCT fact_order.order_sn) AS 订单数量
+FROM fact_order
+LEFT JOIN dim_store
+  ON fact_order.store_id = dim_store.store_id
+LEFT JOIN dim_promotion
+  ON fact_order.promo_id = dim_promotion.promo_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2026-01-01 00:00:00'
+  AND fact_order.pay_time < '2027-01-01 00:00:00'
+GROUP BY dim_store.channel_type, dim_promotion.promo_type
+ORDER BY dim_store.channel_type ASC, dim_promotion.promo_type ASC","[{""渠道类型"": ""线上商城"", ""促销类型"": ""无优惠"", ""销售额"": 14647510.86, ""订单数量"": 7093}, {""渠道类型"": ""线上商城"", ""促销类型"": ""满减券"", ""销售额"": 38224167.67, ""订单数量"": 21288}, {""渠道类型"": ""线上商城"", ""促销类型"": ""直降打折"", ""销售额"": 35758719.99, ""订单数量"": 21089}]","[{""渠道类型"": ""线上商城"", ""促销类型"": ""无优惠"", ""销售额"": 14647510.86, ""订单数量"": 7093.0}, {""渠道类型"": ""线上商城"", ""促销类型"": ""满减券"", ""销售额"": 38224167.67, ""订单数量"": 21288.0}, {""渠道类型"": ""线上商城"", ""促销类型"": ""直降打折"", ""销售额"": 35758719.99, ""订单数量"": 21089.0}]",match=True；行数 16/16；键一致=True；measure_diff_count=0；max_abs_diff=0.0,1.0,True,2,5717,1082,6799,15344.79,extract_keywords→value_recall→metric_recall→column_recall→example_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,已完全修复,V3 基线促销类型/促销名称混淆；上一轮 Schema Linking 已修复,本轮回归通过：sales_amount=order_level，order_count 走 legacy 单口径，渠道×促销 16 行销售额/订单数均一致。,无新增/回归；结果与 directed_schema_v2 完全一致。
+v3_026,2025年华北地区各一级商品类目的销售额是多少？请按销售额从高到低排序。,2025年华北地区各一级商品类目的销售额是多少？请按销售额从高到低排序。,sales_amount: order_level[fact_order.fact_order.pay_amount;排除:unsupported_dimension:dim_product.category_level1;explicit_product_level_intent]；product_level[fact_order_detail.fact_order_detail.total_sales_amount;选中],"sales_amount→product_level (SUM(fact_order_detail.total_sales_amount), 粒度=order_detail, 维度=['dim_product.category_level1']; 规则=single_compatible_implementation; 原因=用户显式商品/类目粒度意图；分析维度=dim_product.category_level1)",metric_resolution_status=resolved,是,EXECUTED（行数=5）,"status=passed；verified=[{""metric_key"": ""sales_amount"", ""implementation_key"": ""product_level"", ""expected_measure"": ""fact_order_detail.total_sales_amount"", ""matched_measures"": [""fact_order_detail.total_sales_amount""]}]",0,无（0 次纠错）,"SELECT
+    dp.category_level1 AS 一级类目,
+    SUM(fod.total_sales_amount) AS 销售额
+FROM fact_order_detail fod
+JOIN fact_order fo
+    ON fod.order_sn = fo.order_sn
+JOIN dim_product dp
+    ON fod.product_id = dp.product_id
+JOIN dim_store ds
+    ON fo.store_id = ds.store_id
+WHERE fo.order_status = '已完成'
+  AND fo.pay_time >= '2025-01-01 00:00:00'
+  AND fo.pay_time < '2026-01-01 00:00:00'
+  AND ds.region = '华北'
+GROUP BY dp.category_level1
+ORDER BY 销售额 DESC, dp.category_level1 ASC","SELECT
+    dp.category_level1 AS 一级类目,
+    SUM(fod.total_sales_amount) AS 销售额
+FROM fact_order_detail fod
+JOIN fact_order fo
+    ON fod.order_sn = fo.order_sn
+JOIN dim_product dp
+    ON fod.product_id = dp.product_id
+JOIN dim_store ds
+    ON fo.store_id = ds.store_id
+WHERE fo.order_status = '已完成'
+  AND fo.pay_time >= '2025-01-01 00:00:00'
+  AND fo.pay_time < '2026-01-01 00:00:00'
+  AND ds.region = '华北'
+GROUP BY dp.category_level1
+ORDER BY 销售额 DESC, dp.category_level1 ASC","[{""一级类目"": ""手机数码"", ""销售额"": 34013816.06}, {""一级类目"": ""家用电器"", ""销售额"": 25117488.49}, {""一级类目"": ""运动户外"", ""销售额"": 7563375.44}]","[{""一级商品类目"": ""手机数码"", ""销售额"": 34013816.06}, {""一级商品类目"": ""家用电器"", ""销售额"": 25117488.49}, {""一级商品类目"": ""运动户外"", ""销售额"": 7563375.44}]",match=True；行数 5/5；键一致=True；measure_diff_count=0；max_abs_diff=0.0,1.0,True,2,4955,636,5591,11728.72,extract_keywords→value_recall→metric_recall→example_recall→column_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,已完全修复,类目分析返回错误提示文本 + 订单金额按明细占比分摊（上一轮部分修复）,Metric Resolver 选定 product_level；SQL 直接 SUM(fact_order_detail.total_sales_amount)，华北 5 个类目与参考一致，不再是分摊写法。,原业务口径/分摊缺陷已修复；无新增/回归。
+v3_028,计算2026年各大区每个自然月商品销售额排名前三的一级类目，以及这些类目占该大区当月全部商品销售额的比例。,计算2026年各大区每个自然月商品销售额排名前三的一级类目，以及这些类目占该大区当月全部商品销售额的比例。,sales_amount: order_level[fact_order.fact_order.pay_amount;排除:unsupported_dimension:dim_product.category_level1;explicit_product_level_intent]；product_level[fact_order_detail.fact_order_detail.total_sales_amount;选中],"sales_amount→product_level (SUM(fact_order_detail.total_sales_amount), 粒度=order_detail, 维度=['dim_product.category_level1', 'dim_store.region']; 规则=single_compatible_implementation; 原因=用户显式商品/类目粒度意图；分析维度=dim_product.category_level1,dim_store.region)",metric_resolution_status=resolved,是,EXECUTED（行数=180）,"status=passed；boundary_notes=['cte_or_subquery_parsed_by_ast']；verified=[{""metric_key"": ""sales_amount"", ""implementation_key"": ""product_level"", ""expected_measure"": ""fact_order_detail.total_sales_amount"", ""matched_measures"": [""fact_order_detail.total_sales_amount""]}]",0,无（0 次纠错）,"WITH category_month_sales AS (
+    SELECT
+        ds.region AS region,
+        DATE_FORMAT(fo.pay_time, '%Y-%m') AS sales_month,
+        dp.category_level1 AS category_level1,
+        SUM(fod.total_sales_amount) AS category_sales
+    FROM fact_order_detail fod
+    INNER JOIN fact_order fo
+        ON fod.order_sn = fo.order_sn
+    INNER JOIN dim_product dp
+        ON fod.product_id = dp.product_id
+    INNER JOIN dim_store ds
+        ON fo.store_id = ds.store_id
+    WHERE fo.order_status = '已完成'
+      AND fo.pay_time >= '2026-01-01 00:00:00'
+      AND fo.pay_time < '2027-01-01 00:00:00'
+    GROUP BY
+        ds.region,
+        DATE_FORMAT(fo.pay_time, '%Y-%m'),
+        dp.category_level1
+),
+ranked_category AS (
+    SELECT
+        region,
+        sales_month,
+        category_level1,
+        category_sales,
+        ROW_NUMBER() OVER (
+            PARTITION BY region, sales_month
+            ORDER BY category_sales DESC, category_level1 ASC
+        ) AS rn,
+        SUM(category_sales) OVER (
+            PARTITION BY region, sales_month
+        ) AS region_month_total_sales
+    FROM category_month_sales
+)
+SELECT
+    region AS 大区,
+    sales_month AS 自然月,
+    category_level1 AS 一级类目,
+    category_sales AS 销售额,
+    rn AS 排名,
+    ROUND(category_sales / NULLIF(region_month_total_sales, 0), 4) AS 销售额占比
+FROM ranked_category
+WHERE rn <= 3
+ORDER BY region, sales_month, rn","WITH category_month_sales AS (
+    SELECT
+        ds.region AS region,
+        DATE_FORMAT(fo.pay_time, '%Y-%m') AS sales_month,
+        dp.category_level1 AS category_level1,
+        SUM(fod.total_sales_amount) AS category_sales
+    FROM fact_order_detail fod
+    INNER JOIN fact_order fo
+        ON fod.order_sn = fo.order_sn
+    INNER JOIN dim_product dp
+        ON fod.product_id = dp.product_id
+    INNER JOIN dim_store ds
+        ON fo.store_id = ds.store_id
+    WHERE fo.order_status = '已完成'
+      AND fo.pay_time >= '2026-01-01 00:00:00'
+      AND fo.pay_time < '2027-01-01 00:00:00'
+    GROUP BY
+        ds.region,
+        DATE_FORMAT(fo.pay_time, '%Y-%m'),
+        dp.category_level1
+),
+ranked_category AS (
+    SELECT
+        region,
+        sales_month,
+        category_level1,
+        category_sales,
+        ROW_NUMBER() OVER (
+            PARTITION BY region, sales_month
+            ORDER BY category_sales DESC, category_level1 ASC
+        ) AS rn,
+        SUM(category_sales) OVER (
+            PARTITION BY region, sales_month
+        ) AS region_month_total_sales
+    FROM category_month_sales
+)
+SELECT
+    region AS 大区,
+    sales_month AS 自然月,
+    category_level1 AS 一级类目,
+    category_sales AS 销售额,
+    rn AS 排名,
+    ROUND(category_sales / NULLIF(region_month_total_sales, 0), 4) AS 销售额占比
+FROM ranked_category
+WHERE rn <= 3
+ORDER BY region, sales_month, rn","[{""大区"": ""华东"", ""自然月"": ""2026-01"", ""一级类目"": ""手机数码"", ""销售额"": 1940602.71, ""排名"": 1, ""销售额占比"": 0.48}, {""大区"": ""华东"", ""自然月"": ""2026-01"", ""一级类目"": ""家用电器"", ""销售额"": 1291491.69, ""排名"": 2, ""销售额占比"": 0.3194}, {""大区"": ""华东"", ""自然月"": ""2026-01"", ""一级类目"": ""运动户外"", ""销售额"": 410128.18, ""排名"": 3, ""销售额占比"": 0.1014}]","[{""大区"": ""华东"", ""自然月"": ""2026-01"", ""一级类目"": ""手机数码"", ""销售额"": 1940602.71, ""销售额占比百分比"": 48.0, ""排名"": 1.0}, {""大区"": ""华东"", ""自然月"": ""2026-01"", ""一级类目"": ""家用电器"", ""销售额"": 1291491.69, ""销售额占比百分比"": 31.94, ""排名"": 2.0}, {""大区"": ""华东"", ""自然月"": ""2026-01"", ""一级类目"": ""运动户外"", ""销售额"": 410128.18, ""销售额占比百分比"": 10.14, ""排名"": 3.0}]",match=True；行数 180/180；键一致=True；measure_diff_count=0；max_abs_diff=0.0,1.0,True,2,5380,2028,7408,23613.71,extract_keywords→value_recall→column_recall→example_recall→metric_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,业务待复核,返回无效空结果 + 订单金额按明细占比分摊 + Top3 并列排名规则未发布（上一轮业务待复核）,技术缺陷已修复：product_level 直接 SUM(total_sales_amount)，180 行金额/占比/排名经单位归一化后与参考一致，SQL 语义校验 passed。,业务待复核：1) 销售额占比返回小数比例（0.48）而非参考百分比（48.0），列名/展示口径与上一轮不同；2) Top3 并列使用 ROW_NUMBER 仍未发布业务确认（本次数据 Top3 边界并列 0 组，结果不受影响）。无技术回归。
+v3_029,那这些类目相比2025年同期增长了多少？,2026年各大区销售额排名前三的商品类目，相比2025年同期增长了多少？,sales_amount: order_level[fact_order.fact_order.pay_amount;排除:unsupported_dimension:dim_product.category_level1;explicit_product_level_intent]；product_level[fact_order_detail.fact_order_detail.total_sales_amount;选中],"sales_amount→product_level (SUM(fact_order_detail.total_sales_amount), 粒度=order_detail, 维度=['dim_product.category_level1', 'dim_store.region']; 规则=single_compatible_implementation; 原因=用户显式商品/类目粒度意图；分析维度=dim_product.category_level1,dim_store.region)",metric_resolution_status=resolved,是,EXECUTED（行数=15）,"status=passed；boundary_notes=['cte_or_subquery_parsed_by_ast']；verified=[{""metric_key"": ""sales_amount"", ""implementation_key"": ""product_level"", ""expected_measure"": ""fact_order_detail.total_sales_amount"", ""matched_measures"": [""fact_order_detail.total_sales_amount""]}]",0,无（0 次纠错）,"WITH annual_sales AS (
+    SELECT
+        ds.region,
+        dp.category_level1,
+        YEAR(fo.pay_time) AS sales_year,
+        SUM(fod.total_sales_amount) AS sales_amount
+    FROM fact_order_detail fod
+    INNER JOIN fact_order fo
+        ON fod.order_sn = fo.order_sn
+    INNER JOIN dim_product dp
+        ON fod.product_id = dp.product_id
+    INNER JOIN dim_store ds
+        ON fo.store_id = ds.store_id
+    WHERE fo.order_status = '已完成'
+      AND fo.pay_time >= '2025-01-01 00:00:00'
+      AND fo.pay_time < '2027-01-01 00:00:00'
+    GROUP BY
+        ds.region,
+        dp.category_level1,
+        YEAR(fo.pay_time)
+),
+ranked_2026 AS (
+    SELECT
+        region,
+        category_level1,
+        sales_amount AS sales_2026,
+        ROW_NUMBER() OVER (
+            PARTITION BY region
+            ORDER BY sales_amount DESC, category_level1 ASC
+        ) AS rn
+    FROM annual_sales
+    WHERE sales_year = 2026
+),
+sales_compare AS (
+    SELECT
+        r.region,
+        r.category_level1,
+        r.sales_2026,
+        COALESCE(s25.sales_amount, 0) AS sales_2025
+    FROM ranked_2026 r
+    LEFT JOIN annual_sales s25
+        ON r.region = s25.region
+       AND r.category_level1 = s25.category_level1
+       AND s25.sales_year = 2025
+    WHERE r.rn <= 3
+)
+SELECT
+    region AS `大区`,
+    category_level1 AS `商品类目`,
+    sales_2026 AS `2026年销售额`,
+    sales_2025 AS `2025年同期销售额`,
+    sales_2026 - sales_2025 AS `同比增长额`,
+    (sales_2026 - sales_2025) / NULLIF(sales_2025, 0) AS `同比增长率`
+FROM sales_compare
+ORDER BY
+    region ASC,
+    sales_2026 DESC,
+    category_level1 ASC","WITH annual_sales AS (
+    SELECT
+        ds.region,
+        dp.category_level1,
+        YEAR(fo.pay_time) AS sales_year,
+        SUM(fod.total_sales_amount) AS sales_amount
+    FROM fact_order_detail fod
+    INNER JOIN fact_order fo
+        ON fod.order_sn = fo.order_sn
+    INNER JOIN dim_product dp
+        ON fod.product_id = dp.product_id
+    INNER JOIN dim_store ds
+        ON fo.store_id = ds.store_id
+    WHERE fo.order_status = '已完成'
+      AND fo.pay_time >= '2025-01-01 00:00:00'
+      AND fo.pay_time < '2027-01-01 00:00:00'
+    GROUP BY
+        ds.region,
+        dp.category_level1,
+        YEAR(fo.pay_time)
+),
+ranked_2026 AS (
+    SELECT
+        region,
+        category_level1,
+        sales_amount AS sales_2026,
+        ROW_NUMBER() OVER (
+            PARTITION BY region
+            ORDER BY sales_amount DESC, category_level1 ASC
+        ) AS rn
+    FROM annual_sales
+    WHERE sales_year = 2026
+),
+sales_compare AS (
+    SELECT
+        r.region,
+        r.category_level1,
+        r.sales_2026,
+        COALESCE(s25.sales_amount, 0) AS sales_2025
+    FROM ranked_2026 r
+    LEFT JOIN annual_sales s25
+        ON r.region = s25.region
+       AND r.category_level1 = s25.category_level1
+       AND s25.sales_year = 2025
+    WHERE r.rn <= 3
+)
+SELECT
+    region AS `大区`,
+    category_level1 AS `商品类目`,
+    sales_2026 AS `2026年销售额`,
+    sales_2025 AS `2025年同期销售额`,
+    sales_2026 - sales_2025 AS `同比增长额`,
+    (sales_2026 - sales_2025) / NULLIF(sales_2025, 0) AS `同比增长率`
+FROM sales_compare
+ORDER BY
+    region ASC,
+    sales_2026 DESC,
+    category_level1 ASC","[{""大区"": ""华东"", ""商品类目"": ""手机数码"", ""2026年销售额"": 30746874.04, ""2025年同期销售额"": 34295264.71, ""同比增长额"": -3548390.67, ""同比增长率"": -0.103466}, {""大区"": ""华东"", ""商品类目"": ""家用电器"", ""2026年销售额"": 22013827.1, ""2025年同期销售额"": 24615256.97, ""同比增长额"": -2601429.87, ""同比增长率"": -0.105684}, {""大区"": ""华东"", ""商品类目"": ""运动户外"", ""2026年销售额"": 6678636.66, ""2025年同期销售额"": 7469480.13, ""同比增长额"": -790843.47, ""同比增长率"": -0.105877}]","[{""大区"": ""华东"", ""商品类目"": ""手机数码"", ""增长额"": -3548390.67, ""增长率(%)"": -10.64}, {""大区"": ""华东"", ""商品类目"": ""家用电器"", ""增长额"": -2601429.87, ""增长率(%)"": -10.81}, {""大区"": ""华东"", ""商品类目"": ""运动户外"", ""增长额"": -790843.47, ""增长率(%)"": -10.83}]","完整自然年参考 match=True；系统日期 YTD 参考 match=False。full_year: keys_equal=True, diff_count=0, max_abs_diff=0.0045；ytd: keys_equal=True, diff_count=17, max_abs_diff=137096.91",1.0,True,5,10341,4371,14712,51620.88,extract_keywords→value_recall→metric_recall→column_recall→example_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,业务待复核,多轮类目继承与金额粒度错误 + 时间窗口/Top3 规则待业务确认（上一轮业务待复核）,两轮均解析为 product_level 并直接 SUM(total_sales_amount)，轮次改写保留 Top3 集合与大区-类目绑定；15 行增长额/增长率与完整自然年参考一致。,业务待复核：本轮最终 SQL 采用完整自然年 2026/2025（匹配 full_year 参考），上一轮采用系统日期 2026-12-24 的 YTD 窗口；与 YTD 参考增长率/增长额不同。时间窗口规则需业务确认；无技术回归。
+v3_030,2026年各大区钻石会员参与不同促销类型购买各一级商品的销售额分别是多少？请按大区、促销类型、销售额从高到低排列。,2026年各大区钻石会员参与不同促销类型购买各一级商品的销售额分别是多少？请按大区、促销类型、销售额从高到低排列。,sales_amount: order_level[fact_order.fact_order.pay_amount;排除:unsupported_dimension:dim_product.category_level1;explicit_product_level_intent]；product_level[fact_order_detail.fact_order_detail.total_sales_amount;选中],"sales_amount→product_level (SUM(fact_order_detail.total_sales_amount), 粒度=order_detail, 维度=['dim_product.category_level1', 'dim_promotion.promo_type', 'dim_store.region']; 规则=single_compatible_implementation; 原因=用户显式商品/类目粒度意图；分析维度=dim_product.category_level1,dim_promotion.promo_type,dim_store.region)",metric_resolution_status=resolved,是,EXECUTED（行数=100）,"status=passed；verified=[{""metric_key"": ""sales_amount"", ""implementation_key"": ""product_level"", ""expected_measure"": ""fact_order_detail.total_sales_amount"", ""matched_measures"": [""fact_order_detail.total_sales_amount""]}]",0,无（0 次纠错）,"SELECT
+    s.region AS 大区,
+    p.promo_type AS 促销类型,
+    pr.category_level1 AS 一级类目,
+    SUM(d.total_sales_amount) AS 销售额
+FROM fact_order_detail d
+JOIN fact_order o ON d.order_sn = o.order_sn
+JOIN dim_product pr ON d.product_id = pr.product_id
+JOIN dim_promotion p ON o.promo_id = p.promo_id
+JOIN dim_store s ON o.store_id = s.store_id
+JOIN dim_user u ON o.user_id = u.user_id
+WHERE o.order_status = '已完成'
+  AND u.user_level = '钻石会员'
+  AND o.pay_time >= '2026-01-01 00:00:00'
+  AND o.pay_time < '2027-01-01 00:00:00'
+GROUP BY s.region, p.promo_type, pr.category_level1
+ORDER BY s.region ASC, p.promo_type ASC, 销售额 DESC, pr.category_level1 ASC","SELECT
+    s.region AS 大区,
+    p.promo_type AS 促销类型,
+    pr.category_level1 AS 一级类目,
+    SUM(d.total_sales_amount) AS 销售额
+FROM fact_order_detail d
+JOIN fact_order o ON d.order_sn = o.order_sn
+JOIN dim_product pr ON d.product_id = pr.product_id
+JOIN dim_promotion p ON o.promo_id = p.promo_id
+JOIN dim_store s ON o.store_id = s.store_id
+JOIN dim_user u ON o.user_id = u.user_id
+WHERE o.order_status = '已完成'
+  AND u.user_level = '钻石会员'
+  AND o.pay_time >= '2026-01-01 00:00:00'
+  AND o.pay_time < '2027-01-01 00:00:00'
+GROUP BY s.region, p.promo_type, pr.category_level1
+ORDER BY s.region ASC, p.promo_type ASC, 销售额 DESC, pr.category_level1 ASC","[{""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""手机数码"", ""销售额"": 168663.12}, {""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""家用电器"", ""销售额"": 99073.83}, {""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""运动户外"", ""销售额"": 34417.64}]","[{""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""手机数码"", ""销售额"": 168663.12}, {""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""家用电器"", ""销售额"": 99073.83}, {""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""运动户外"", ""销售额"": 34417.64}]",match=True；行数 100/100；键一致=True；measure_diff_count=0；max_abs_diff=0.0,1.0,True,2,5979,814,6793,11783.88,extract_keywords→value_recall→example_recall→metric_recall→column_recall→merge_retrieved_info→build_schema_context→add_context→generate_sql→validate_sql→execute_sql,data_query_graph,0,已完全修复,六表维度/指标粒度错误 + 订单金额按明细占比分摊（上一轮部分修复）,product_level 直接 SUM(fact_order_detail.total_sales_amount)，六表 JOIN、钻石会员过滤与三维分组 100 行与参考一致。,原业务口径/分摊缺陷已修复；无新增/回归（当前数据分摊与明细金额结果相等，但 SQL 已改为规范公式）。

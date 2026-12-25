@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from app.core.datasource.base import BaseDatasourceConnector, ForeignKeyProfile
 from app.core.datasource.schema_snapshot import SchemaDiff, SchemaSnapshot
+from app.core.meta.table_relation_cardinality import infer_cardinality_from_uniqueness
 from app.models.mysql.column_info_mysql import ColumnInfoMySQL
 from app.models.mysql.table_info_mysql import TableInfoMySQL
 from app.models.mysql.table_relation_mysql import TableRelationMySQL
@@ -68,9 +69,16 @@ class SchemaSyncService:
         foreign_key_columns = {(fk.source_table, fk.source_column) for fk in foreign_key_profiles}
         tables: dict[str, TableInfoMySQL] = {}
         columns: dict[tuple[str, str], ColumnInfoMySQL] = {}
+        unique_columns: set[tuple[str, str]] = set()
+        table_profiles = {}
+        for table_name in table_names:
+            table_profiles[table_name] = await self.connector.get_table_profile(table_name)
 
         for table_name in table_names:
-            profile = await self.connector.get_table_profile(table_name)
+            profile = table_profiles[table_name]
+            for column_profile in profile.columns:
+                if column_profile.is_primary_key or getattr(column_profile, "is_unique", False):
+                    unique_columns.add((table_name, column_profile.name))
             table_record = await self.meta_repository.get_table_by_name(table_name)
             if table_record is None:
                 table_record = TableInfoMySQL(
@@ -140,6 +148,10 @@ class SchemaSyncService:
             relation = await self.meta_repository.get_table_relation(
                 source_table.id, source_column.id, target_table.id, target_column.id
             )
+            cardinality = infer_cardinality_from_uniqueness(
+                source_unique=(fk.source_table, fk.source_column) in unique_columns,
+                target_unique=(fk.target_table, fk.target_column) in unique_columns,
+            )
             if relation is None:
                 await self.meta_repository.save_table_relation(TableRelationMySQL(
                     source_table_id=source_table.id,
@@ -148,9 +160,13 @@ class SchemaSyncService:
                     target_column_id=target_column.id,
                     relation_type="foreign_key",
                     join_operator="=",
+                    cardinality=cardinality,
                 ))
                 report.relations_created += 1
             else:
+                if (getattr(relation, "cardinality", None) or "UNKNOWN") != cardinality:
+                    relation.cardinality = cardinality
+                    await self.meta_repository.save_table_relation(relation)
                 report.relations_existing += 1
 
         return report
@@ -352,6 +368,26 @@ class SchemaSyncService:
                 target_column = await self.meta_repository.get_column(target_table.id, target_column_name)
                 if source_column is None or target_column is None:
                     continue
+                source_table_snapshot = new_tables.get(fk.source_table)
+                target_table_snapshot = new_tables.get(fk.target_table)
+                source_profile = next(
+                    (c for c in (source_table_snapshot.columns if source_table_snapshot else []) if c.name == source_column_name),
+                    None,
+                )
+                target_profile = next(
+                    (c for c in (target_table_snapshot.columns if target_table_snapshot else []) if c.name == target_column_name),
+                    None,
+                )
+                cardinality = infer_cardinality_from_uniqueness(
+                    source_unique=(
+                        (source_profile.is_primary_key or source_profile.is_unique)
+                        if source_profile is not None else None
+                    ),
+                    target_unique=(
+                        (target_profile.is_primary_key or target_profile.is_unique)
+                        if target_profile is not None else None
+                    ),
+                )
                 relation = await self.meta_repository.get_table_relation(
                     source_table.id, source_column.id, target_table.id, target_column.id
                 )
@@ -363,12 +399,18 @@ class SchemaSyncService:
                         target_column_id=target_column.id,
                         relation_type="foreign_key",
                         join_operator="=",
+                        cardinality=cardinality,
                         status="active",
                     ))
                     report.relations_created += 1
                 elif relation.status == "dropped":
                     relation.status = "active"
+                    relation.cardinality = cardinality
+                    await self.meta_repository.save_table_relation(relation)
                     report.relations_created += 1
+                elif (getattr(relation, "cardinality", None) or "UNKNOWN") != cardinality:
+                    relation.cardinality = cardinality
+                    await self.meta_repository.save_table_relation(relation)
 
         for name in added_fks | modified_fks:
             await create_relation(new_fks[name])

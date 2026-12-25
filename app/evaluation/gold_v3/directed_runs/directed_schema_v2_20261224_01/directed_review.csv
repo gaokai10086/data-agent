@@ -1,0 +1,255 @@
+﻿用例编号,原始缺陷,字段召回,压缩后保留,SQL 语义,结果对账,缺陷是否解决,状态,说明与根因,最终SQL,结果行数,LLM调用次数,输入Token,输出Token,总Token,SQL纠错次数,延迟(ms),压缩前字段数,压缩后字段数,压缩比,必需字段保留率,必需JOIN路径完整,执行状态,实际Graph,完整Graph展示节点执行数
+v3_005,优惠金额字段丢失，返回 NULL 占位,fact_order.discount_amount(已召回;必需),fact_order.discount_amount(保留),通过：按订单粒度 SUM(discount_amount)，仅统计 2025 已完成订单。,"一致：实际结果 75,485,741.27 与独立参考查询完全一致。",已解决：discount_amount 经显式业务别名保护并进入 SQL，无 NULL 占位。,RESOLVED,过滤条件与时间范围符合已完成订单口径。,"SELECT COALESCE(SUM(discount_amount), 0) AS total_discount_amount
+FROM fact_order
+WHERE order_status = '已完成'
+  AND pay_time >= '2025-01-01 00:00:00'
+  AND pay_time < '2026-01-01 00:00:00'",1,2,3514,270,3784,0,5690.89,24,24,1.0,1.0,True,EXECUTED,data_query_graph,0
+v3_007,商品件数错误使用明细行数,fact_order.total_item_quantity(已召回;必需),fact_order.total_item_quantity(保留),通过：按订单粒度 SUM(total_item_quantity)，未误用明细行数或 join 后重复累加。,"一致：实际结果 436,614 与独立参考查询完全一致。",已解决：total_item_quantity 经显式业务别名保护，模型正确选字段。,RESOLVED,"原缺陷使用 COUNT(detail_id)=328,252，本次为 436,614。","SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity
+FROM fact_order
+WHERE order_status = '已完成'
+  AND pay_time >= '2025-01-01 00:00:00'
+  AND pay_time < '2026-01-01 00:00:00'",1,2,3179,338,3517,0,5505.58,25,20,0.8,1.0,True,EXECUTED,data_query_graph,0
+v3_011,促销类型错误使用促销名称,dim_promotion.promo_type(已召回;必需),dim_promotion.promo_type(保留),通过：按 dim_promotion.promo_type 分组，未使用 promo_name，订单金额与状态/时间过滤正确。,一致：4 个促销类型及金额与独立参考查询全部一致。,已解决：promo_type 经业务别名保护且实际被 SQL 使用。,RESOLVED,,"SELECT
+    p.promo_type,
+    SUM(o.pay_amount) AS sales_amount
+FROM fact_order o
+LEFT JOIN dim_promotion p
+    ON o.promo_id = p.promo_id
+WHERE o.order_status = '已完成'
+  AND o.pay_time >= '2026-01-01 00:00:00'
+  AND o.pay_time < '2027-01-01 00:00:00'
+GROUP BY p.promo_type
+ORDER BY sales_amount DESC, p.promo_type ASC",4,2,4583,659,5242,0,8463.47,37,30,0.8108,1.0,True,EXECUTED,data_query_graph,0
+v3_012,一级类目字段缺失,dim_product.category_level1(已召回;必需)；fact_order_detail.total_sales_amount(已召回;相关性排序保留),dim_product.category_level1(保留)；fact_order_detail.total_sales_amount(保留),未通过：category_level1 已保留并使用，但 SQL 在 JOIN 明细表后仍 SUM(o.pay_amount)，造成 1:N 重复累计，未按类目口径使用 total_sales_amount。,不一致：5 个类目键一致，但每个类目金额均显著高于独立参考 SUM(detail.total_sales_amount)。,部分解决：原字段缺失/校验失败已解决；事实粒度与指标口径错误仍存在（属业务语义/指标治理，不属于 Schema Linking）。,PARTIALLY_RESOLVED,模型被已发布指标 sales_amount（订单粒度 pay_amount）牵引；total_sales_amount 已在压缩 Schema 中保留。,"SELECT
+  p.category_level1,
+  SUM(o.pay_amount) AS sales_amount
+FROM fact_order o
+JOIN fact_order_detail d ON o.order_sn = d.order_sn
+JOIN dim_product p ON d.product_id = p.product_id
+WHERE o.order_status = '已完成'
+  AND o.pay_time >= '2025-01-01 00:00:00'
+  AND o.pay_time < '2026-01-01 00:00:00'
+GROUP BY p.category_level1
+ORDER BY sales_amount DESC, p.category_level1 ASC",5,2,4085,609,4694,0,8297.14,30,24,0.8,1.0,True,EXECUTED,data_query_graph,0
+v3_019,会员等级字段缺失,dim_store.region(已召回;必需)；dim_user.user_level(已召回;必需),dim_store.region(保留)；dim_user.user_level(保留),通过：按 region、user_level 分组，SUM(fo.pay_amount)，多表 JOIN 与已完成/时间过滤正确。,"一致：20 个（大区,会员等级）组合及金额与独立参考查询全部一致。",已解决：user_level 经业务别名保护并实际用于 GROUP BY，无 NULL 占位。,RESOLVED,,"SELECT
+  ds.region AS 大区,
+  du.user_level AS 会员等级,
+  SUM(fo.pay_amount) AS 销售额
+FROM fact_order fo
+LEFT JOIN dim_store ds ON fo.store_id = ds.store_id
+LEFT JOIN dim_user du ON fo.user_id = du.user_id
+WHERE fo.order_status = '已完成'
+  AND fo.pay_time >= '2025-01-01 00:00:00'
+  AND fo.pay_time < '2026-01-01 00:00:00'
+GROUP BY ds.region, du.user_level
+ORDER BY ds.region ASC, du.user_level ASC",20,2,4423,908,5331,0,10185.23,34,28,0.8235,1.0,True,EXECUTED,data_query_graph,0
+v3_020,促销类型分组错误,dim_store.channel_type(已召回;必需)；dim_promotion.promo_type(已召回;必需),dim_store.channel_type(保留)；dim_promotion.promo_type(保留),通过：按 channel_type、promo_type 分组，销售额 SUM(pay_amount) 与订单数 COUNT(DISTINCT order_sn) 正确。,一致：16 个组合的销售额与订单数量均与独立参考查询一致。,已解决：promo_type 与 channel_type 均正确进入分组。,RESOLVED,,"SELECT
+  ds.channel_type AS `渠道类型`,
+  dp.promo_type AS `促销类型`,
+  SUM(fo.pay_amount) AS `销售额`,
+  COUNT(DISTINCT fo.order_sn) AS `订单数量`
+FROM fact_order fo
+LEFT JOIN dim_store ds ON fo.store_id = ds.store_id
+LEFT JOIN dim_promotion dp ON fo.promo_id = dp.promo_id
+WHERE fo.order_status = '已完成'
+  AND fo.pay_time >= '2026-01-01 00:00:00'
+  AND fo.pay_time < '2027-01-01 00:00:00'
+GROUP BY ds.channel_type, dp.promo_type
+ORDER BY ds.channel_type ASC, dp.promo_type ASC",16,2,4831,986,5817,0,11065.28,38,31,0.8158,1.0,True,EXECUTED,data_query_graph,0
+v3_026,类目分析返回错误提示文本,dim_product.category_level1(已召回;必需)；dim_store.region(已召回;必需)；fact_order_detail.total_sales_amount(已召回;相关性排序保留),dim_product.category_level1(保留)；dim_store.region(保留)；fact_order_detail.total_sales_amount(保留),部分通过：不再返回错误文本，category_level1/region/total_sales_amount 均已使用；但 SQL 将订单 pay_amount 按明细占比分摊，未直接使用规范公式 SUM(detail.total_sales_amount)。,数值一致：5 个类目金额与独立参考完全一致（当前数据每单明细销售额合计等于 pay_amount，故分摊等价）。,部分解决：错误提示文本问题已解决；口径实现存在非规范分摊写法，建议后续由 SQL 语义校验/指标治理规范。,PARTIALLY_RESOLVED,分摊工具在当前数据下结果一致，但若订单优惠分摊到明细粒度变化会产生偏差。,"WITH filtered_order AS (
+    SELECT
+        fo.order_sn,
+        fo.pay_amount
+    FROM fact_order fo
+    INNER JOIN dim_store ds
+        ON fo.store_id = ds.store_id
+    WHERE fo.order_status = '已完成'
+      AND fo.pay_time >= '2025-01-01 00:00:00'
+      AND fo.pay_time < '2026-01-01 00:00:00'
+      AND ds.region = '华北'
+),
+order_category_detail AS (
+    SELECT
+        fod.order_sn,
+        dp.category_level1,
+        SUM(COALESCE(fod.total_sales_amount, 0)) AS category_amount
+    FROM fact_order_detail fod
+    INNER JOIN dim_product dp
+        ON fod.product_id = dp.product_id
+    INNER JOIN filtered_order fo
+        ON fod.order_sn = fo.order_sn
+    GROUP BY fod.order_sn, dp.category_level1
+),
+order_total_detail AS (
+    SELECT
+        order_sn,
+        SUM(category_amount) AS total_amount
+    FROM order_category_detail
+    GROUP BY order_sn
+)
+SELECT
+    ocd.category_level1 AS 一级商品类目,
+    ROUND(
+        SUM(
+            CASE
+                WHEN ot.total_amount IS NULL OR ot.total_amount = 0 THEN 0
+                ELSE fo.pay_amount * ocd.category_amount / ot.total_amount
+            END
+        ),
+        2
+    ) AS 销售额
+FROM order_category_detail ocd
+INNER JOIN order_total_detail ot
+    ON ocd.order_sn = ot.order_sn
+INNER JOIN filtered_order fo
+    ON ocd.order_sn = fo.order_sn
+GROUP BY ocd.category_level1
+ORDER BY 销售额 DESC, 一级商品类目 ASC",5,2,4448,3979,8427,0,19111.06,34,28,0.8235,1.0,True,EXECUTED,data_query_graph,0
+v3_028,返回无效空结果,dim_product.category_level1(已召回;必需)；dim_store.region(已召回;必需)；fact_order_detail.total_sales_amount(已召回;相关性排序保留),dim_product.category_level1(保留)；dim_store.region(保留)；fact_order_detail.total_sales_amount(保留),部分通过：返回 180 行真实结果，类目/大区/月份与占比均有值；但金额由 pay_amount 分摊得到而非直接 SUM(total_sales_amount)，且 Top3 并列规则使用 ROW_NUMBER 属未发布业务口径。,数值一致（按选定 ROW_NUMBER 并列规则）：180 行金额、占比、排名与独立参考全部一致。,REVIEW_REQUIRED：原无效空结果已解决；Top3 并列及口径仍为业务复核项，同时保留非规范分摊风险。,REVIEW_REQUIRED,V3 基线即标记 business_review_required；不强行判定通过。,"WITH order_category_sales AS (
+    SELECT
+        o.order_sn,
+        o.pay_amount,
+        s.region,
+        DATE_FORMAT(o.pay_time, '%Y-%m') AS month,
+        p.category_level1,
+        SUM(d.total_sales_amount) AS detail_sales_amount
+    FROM fact_order_detail d
+    INNER JOIN fact_order o ON d.order_sn = o.order_sn
+    LEFT JOIN dim_product p ON d.product_id = p.product_id
+    LEFT JOIN dim_store s ON o.store_id = s.store_id
+    WHERE o.order_status = '已完成'
+      AND o.pay_time >= '2026-01-01 00:00:00'
+      AND o.pay_time < '2027-01-01 00:00:00'
+    GROUP BY
+        o.order_sn,
+        o.pay_amount,
+        s.region,
+        DATE_FORMAT(o.pay_time, '%Y-%m'),
+        p.category_level1
+),
+order_total_detail AS (
+    SELECT
+        order_sn,
+        SUM(detail_sales_amount) AS order_detail_sales_amount
+    FROM order_category_sales
+    GROUP BY order_sn
+),
+category_sales AS (
+    SELECT
+        oc.region,
+        oc.month,
+        oc.category_level1,
+        SUM(
+            CASE
+                WHEN ot.order_detail_sales_amount IS NULL OR ot.order_detail_sales_amount = 0 THEN 0
+                ELSE oc.pay_amount * oc.detail_sales_amount / ot.order_detail_sales_amount
+            END
+        ) AS category_sales_amount
+    FROM order_category_sales oc
+    INNER JOIN order_total_detail ot ON oc.order_sn = ot.order_sn
+    GROUP BY oc.region, oc.month, oc.category_level1
+),
+ranked AS (
+    SELECT
+        region,
+        month,
+        category_level1,
+        category_sales_amount,
+        SUM(category_sales_amount) OVER (PARTITION BY region, month) AS total_region_month_sales,
+        ROW_NUMBER() OVER (
+            PARTITION BY region, month
+            ORDER BY category_sales_amount DESC, category_level1 ASC
+        ) AS rn
+    FROM category_sales
+)
+SELECT
+    region AS 大区,
+    month AS 自然月,
+    category_level1 AS 一级类目,
+    ROUND(category_sales_amount, 2) AS 销售额,
+    ROUND(category_sales_amount * 100 / NULLIF(total_region_month_sales, 0), 2) AS 销售额占比百分比,
+    rn AS 排名
+FROM ranked
+WHERE rn <= 3
+ORDER BY region, month, rn",180,2,4825,7345,12170,0,60870.62,39,32,0.8205,1.0,True,EXECUTED,data_query_graph,0
+v3_029,多轮类目继承与金额粒度错误,dim_product.category_level1(已召回;相关性排序保留)；dim_store.region(已召回;必需)；fact_order_detail.total_sales_amount(已召回;相关性排序保留),dim_product.category_level1(保留)；dim_store.region(保留)；fact_order_detail.total_sales_amount(保留),通过（Schema Linking/金额粒度）：多轮改写继承“2026年大区Top3商品类目”与“2025年同期”，追问 SQL 直接 SUM(total_sales_amount)，按大区取 Top3；但“2026年”采用系统日期 2026-12-24 的 YTD 窗口（<2026-12-25 / <2025-12-25）。,"与 YTD 参考一致：15 个（大区,类目）增长额/增长率全部一致；若改为完整自然年参考，增长额一致但增长率不同，存在口径歧义。",REVIEW_REQUIRED：字段继承和金额粒度缺陷已解决；YTD vs 全年及 Top3 并列/基期口径需业务复核。,REVIEW_REQUIRED,首轮 SQL 仍采用 pay_amount 分摊；追问 SQL 已使用 total_sales_amount，最终按追问结果评估。,"WITH yearly_sales AS (
+    SELECT
+        s.region,
+        p.category_level1,
+        SUM(CASE WHEN o.pay_time >= '2026-01-01' AND o.pay_time < '2026-12-25' THEN d.total_sales_amount ELSE 0 END) AS sales_2026,
+        SUM(CASE WHEN o.pay_time >= '2025-01-01' AND o.pay_time < '2025-12-25' THEN d.total_sales_amount ELSE 0 END) AS sales_2025
+    FROM fact_order o
+    JOIN fact_order_detail d ON o.order_sn = d.order_sn
+    LEFT JOIN dim_store s ON o.store_id = s.store_id
+    LEFT JOIN dim_product p ON d.product_id = p.product_id
+    WHERE o.order_status = '已完成'
+      AND (
+          (o.pay_time >= '2026-01-01' AND o.pay_time < '2026-12-25')
+          OR (o.pay_time >= '2025-01-01' AND o.pay_time < '2025-12-25')
+      )
+      AND s.region IS NOT NULL
+      AND p.category_level1 IS NOT NULL
+    GROUP BY s.region, p.category_level1
+),
+ranked AS (
+    SELECT
+        region,
+        category_level1,
+        sales_2026,
+        sales_2025,
+        ROW_NUMBER() OVER (
+            PARTITION BY region
+            ORDER BY sales_2026 DESC, category_level1 ASC
+        ) AS rn
+    FROM yearly_sales
+    WHERE sales_2026 > 0
+)
+SELECT
+    region AS `大区`,
+    category_level1 AS `商品类目`,
+    sales_2026 - sales_2025 AS `增长额`,
+    ROUND((sales_2026 - sales_2025) / NULLIF(sales_2025, 0) * 100, 2) AS `增长率(%)`
+FROM ranked
+WHERE rn <= 3
+ORDER BY region, rn",15,5,9086,13617,22703,0,107210.35,34,28,0.8235,1.0,True,EXECUTED,data_query_graph,0
+v3_030,六表分析维度与指标粒度错误,dim_product.category_level1(已召回;相关性排序保留)；dim_store.region(已召回;必需)；dim_user.user_level(已召回;必需)；dim_promotion.promo_type(已召回;必需)；fact_order_detail.total_sales_amount(已召回;相关性排序保留),dim_product.category_level1(保留)；dim_store.region(保留)；dim_user.user_level(保留)；dim_promotion.promo_type(保留)；fact_order_detail.total_sales_amount(保留),部分通过：六表 JOIN、region/promo_type/category_level1 分组、user_level='钻石会员' 过滤与 100 个组合全部正确；但最终销售额使用 pay_amount 按明细占比分摊，未直接 SUM(total_sales_amount)。,数值一致：100 个组合金额与独立参考全部一致（当前数据分摊结果等价）。,部分解决：六表维度与 100 行结构已修复；金额口径实现仍为分摊而非规范明细口径。,PARTIALLY_RESOLVED,category_level1/total_sales_amount 通过高相关语义证据保留（非硬必需集），未出现压缩丢失。,"WITH order_category_sales AS (
+    SELECT
+        fo.order_sn,
+        ds.region,
+        dp.promo_type,
+        dprod.category_level1,
+        fo.pay_amount,
+        SUM(fod.total_sales_amount) AS category_sales_amount
+    FROM fact_order fo
+    INNER JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn
+    INNER JOIN dim_product dprod ON dprod.product_id = fod.product_id
+    INNER JOIN dim_store ds ON ds.store_id = fo.store_id
+    INNER JOIN dim_user du ON du.user_id = fo.user_id
+    LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id
+    WHERE fo.pay_time >= '2026-01-01'
+      AND fo.pay_time < '2027-01-01'
+      AND fo.order_status = '已完成'
+      AND du.user_level = '钻石会员'
+    GROUP BY fo.order_sn, ds.region, dp.promo_type, dprod.category_level1, fo.pay_amount
+),
+order_total_sales AS (
+    SELECT
+        order_sn,
+        SUM(category_sales_amount) AS total_sales_amount
+    FROM order_category_sales
+    GROUP BY order_sn
+)
+SELECT
+    ocs.region AS `大区`,
+    ocs.promo_type AS `促销类型`,
+    ocs.category_level1 AS `一级类目`,
+    SUM(
+        CASE
+            WHEN ots.total_sales_amount = 0 THEN 0
+            ELSE ocs.pay_amount * ocs.category_sales_amount / ots.total_sales_amount
+        END
+    ) AS `销售额`
+FROM order_category_sales ocs
+INNER JOIN order_total_sales ots ON ots.order_sn = ocs.order_sn
+GROUP BY ocs.region, ocs.promo_type, ocs.category_level1
+ORDER BY ocs.region ASC, ocs.promo_type ASC, `销售额` DESC",100,2,5249,5096,10345,0,24515.89,43,35,0.814,1.0,True,EXECUTED,data_query_graph,0

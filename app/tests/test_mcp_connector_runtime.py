@@ -380,3 +380,63 @@ def test_cross_event_loop_session_use_rejected(tmp_path: Path):
     assert result.error is not None
     assert result.error.category == ErrorCategory.SERVER_UNAVAILABLE
     assert "事件循环" in result.error.message
+
+
+def test_connection_reused_within_task_and_isolated_across_tasks(tmp_path: Path):
+    async def scenario():
+        connector = _build(tmp_path)
+        await connector.initialize()
+        async with connector.task_scope("task-1"):
+            first = await connector.call_tool("fake", "ping", {}, _ctx("task-1"))
+            second = await connector.call_tool("fake", "echo", {"text": "again"}, _ctx("task-1"))
+            assert first.success is True and second.success is True
+            assert connector.get_server_status("fake").active_connections == 1
+
+            other = await connector.call_tool("fake", "ping", {}, _ctx("task-2"))
+            assert other.success is True
+            assert connector.get_server_status("fake").active_connections == 2
+
+            await connector.release_task("task-1")
+            assert connector.get_server_status("fake").active_connections == 1
+            await connector.release_task("task-2")
+            assert connector.get_server_status("fake").active_connections == 0
+        await connector.close()
+
+    asyncio.run(scenario())
+
+
+def test_server_concurrency_limit_serializes_calls(tmp_path: Path):
+    async def scenario():
+        server = make_server_config(
+            "fake", max_concurrency=1, call_timeout=3.0, retry_read_only_max=0
+        )
+        connector = _build(tmp_path, server=server)
+        await connector.initialize()
+        start = time.perf_counter()
+        results = await asyncio.gather(
+            connector.call_tool("fake", "slow_read", {"duration": 0.5}, _ctx("task-c")),
+            connector.call_tool("fake", "slow_read", {"duration": 0.5}, _ctx("task-c")),
+        )
+        elapsed = time.perf_counter() - start
+        assert all(result.success for result in results)
+        # max_concurrency=1 时两次 0.5s 调用只能串行执行
+        assert elapsed >= 0.9
+        await connector.close()
+
+    asyncio.run(scenario())
+
+
+def test_task_scope_releases_connection_on_exception(tmp_path: Path):
+    async def scenario():
+        connector = _build(tmp_path)
+        await connector.initialize()
+        with pytest.raises(RuntimeError, match="task failed"):
+            async with connector.task_scope("task-err"):
+                ok = await connector.call_tool("fake", "ping", {}, _ctx("task-err"))
+                assert ok.success is True
+                assert connector.get_server_status("fake").active_connections == 1
+                raise RuntimeError("task failed")
+        assert connector.get_server_status("fake").active_connections == 0
+        await connector.close()
+
+    asyncio.run(scenario())

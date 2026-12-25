@@ -40,12 +40,12 @@ async def column_recall(state: Dict[str, Any], runtime: Any = None) -> Dict[str,
     keywords: List[str] = state.get("keywords", [])
     query = state.get("query", "")
 
-    # 优先使用短关键词检索，提升命中精度
-    valid_keywords = [kw for kw in keywords if len(kw) < 15]
+    # 优先使用短关键词检索，提升命中精度；保持稳定检索词顺序。
+    valid_keywords = [kw for kw in keywords if kw and len(kw) < 15]
     search_terms = list(dict.fromkeys(valid_keywords + [query])) if valid_keywords else [query]
 
-    recalled_columns: List[Dict[str, Any]] = []
-    seen_signatures = set()
+    # 以 table_name.column_name 作为唯一字段标识，多检索词命中聚合为一条证据记录。
+    aggregated: Dict[str, Dict[str, Any]] = {}
 
     for term in search_terms:
         if not term or not term.strip():
@@ -55,45 +55,85 @@ async def column_recall(state: Dict[str, Any], runtime: Any = None) -> Dict[str,
                 query_vector = (await embedding_client.aembed_documents([term]))[0]
             else:
                 query_vector = await asyncio.to_thread(embedding_client.embed_query, term)
-            # 调用仓储检索
+            # 调用仓储检索；沿用既有每检索词一次 Embedding 与一次 Qdrant 查询，不新增调用。
             matched_items = await repo.search(query_vector, limit=10)
 
-            for item in matched_items:
-                # 兼容处理：获取 payload 字典与分数
+            for rank, item in enumerate(matched_items, start=1):
                 payload = item if isinstance(item, dict) else getattr(item, "payload", {})
                 score = payload.get("score", 0.0) if isinstance(item, dict) else getattr(item, "score", 0.0)
+                try:
+                    score = float(score or 0.0)
+                except (TypeError, ValueError):
+                    score = 0.0
 
-                # 精确提取你 Qdrant 里的真实键名
                 table_name = payload.get("table_name")
-                column_name = payload.get("column_name")
-                comment = payload.get("comment", "")
-                col_id = payload.get("column_id", "")
-                table_id = payload.get("table_id", "")
-                data_type = payload.get("data_type", "VARCHAR")
-                alias = payload.get("alias", [])
-                role = payload.get("role", "dimension")  # 安全获取 role 字段，若无则默认为 dimension
+                column_name = payload.get("column_name") or payload.get("name")
+                if not (table_name and column_name):
+                    continue
 
-                if table_name and column_name:
-                    sig = f"{table_name}.{column_name}"
-                    if sig not in seen_signatures:
-                        seen_signatures.add(sig)
-                        # 严格按照下游 merge_retrieved_info 需要的契约组装
-                        recalled_columns.append({
-                            "id": col_id,
-                            "table_id": table_id,
-                            "table_name": table_name,
-                            "name": column_name,
-                            "column_name": column_name,
-                            "type": data_type,
-                            "role": role,                # <--- 新增此行，彻底解决 KeyError: 'role'
-                            "description": comment,
-                            "comment": comment,
-                            "alias": alias,
-                            "examples": list(payload.get("examples") or []),
-                            "score": score
-                        })
+                unique_id = f"{table_name}.{column_name}"
+                hit = {
+                    "source": "column_semantic",
+                    "search_term": term,
+                    "score": round(score, 4),
+                    "rank": rank,
+                }
+                aggregate = aggregated.get(unique_id)
+                if aggregate is None:
+                    comment = payload.get("comment", "")
+                    aggregate = {
+                        "id": unique_id,
+                        "unique_id": unique_id,
+                        "column_id": payload.get("column_id", ""),
+                        "table_id": payload.get("table_id", ""),
+                        "table_name": table_name,
+                        "name": column_name,
+                        "column_name": column_name,
+                        "type": payload.get("data_type", "VARCHAR"),
+                        "role": payload.get("role", "dimension"),
+                        "description": comment,
+                        "comment": comment,
+                        "alias": list(payload.get("alias") or []),
+                        "examples": list(payload.get("examples") or []),
+                        "source": "column_semantic",
+                        "evidence": [],
+                        "search_terms": [],
+                        "max_score": 0.0,
+                        "score": 0.0,
+                        "hit_count": 0,
+                        "rank": rank,
+                        "search_term": term,
+                    }
+                    aggregated[unique_id] = aggregate
+
+                aggregate["evidence"].append(hit)
+                if term not in aggregate["search_terms"]:
+                    aggregate["search_terms"].append(term)
+                aggregate["hit_count"] += 1
+                if score > aggregate["max_score"]:
+                    aggregate["max_score"] = round(score, 4)
+                    aggregate["score"] = round(score, 4)
+                    aggregate["search_term"] = term
+                    aggregate["rank"] = rank
+                # 补齐首条 payload 可能缺失、后续命中存在的元信息。
+                if not aggregate.get("column_id") and payload.get("column_id"):
+                    aggregate["column_id"] = payload.get("column_id")
+                if not aggregate.get("examples") and payload.get("examples"):
+                    aggregate["examples"] = list(payload.get("examples") or [])
+                if not aggregate.get("alias") and payload.get("alias"):
+                    aggregate["alias"] = list(payload.get("alias") or [])
         except Exception as e:
             logger.warning(f"⚠️ [ColumnRecall] 词项 [{term}] 检索波动: {e}")
+
+    recalled_columns: List[Dict[str, Any]] = []
+    for aggregate in aggregated.values():
+        aggregate["recall_score"] = aggregate["max_score"]
+        aggregate["sources"] = ["column_semantic"]
+        aggregate["score"] = aggregate["max_score"]
+        recalled_columns.append(aggregate)
+
+    # 采用确定性排序：最高分降序、命中次数降序、唯一标识升序。
+    recalled_columns.sort(key=lambda item: (-float(item["max_score"]), -int(item["hit_count"]), item["id"]))
 
     logger.info(f"✨ [ColumnRecall] 召回成功，共锁定 {len(recalled_columns)} 个候选列")
     emit_node_result(runtime, f"候选字段：召回 {len(recalled_columns)} 个")

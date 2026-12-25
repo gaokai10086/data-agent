@@ -22,6 +22,11 @@ from app.core.logging import logger
 from app.agent.data_agent.progress import emit_node_result
 from app.prompt.prompt_loader import load_prompt
 from app.core.meta.value_grounding import prompt_value_evidence
+from app.core.meta.metric_resolver import prompt_resolved_metrics_contract
+from app.core.query_semantics.query_contract import (
+    ensure_query_contract_from_state,
+    prompt_query_contract,
+)
 
 
 def _format_sql_examples_for_prompt(examples: List[Dict[str, Any]]) -> str:
@@ -75,6 +80,46 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
     db_info = state.get("db_info", {})
     query = state.get("query", "")
 
+    if state.get("metric_resolution_status") == "blocked":
+        error = state.get("metric_resolution_error") or "指标口径无法可靠确定"
+        logger.warning("GenerateSQL: 指标口径解析未通过，安全终止，不调用 LLM：{}", error)
+        return {
+            "sql": "",
+            "sql_evidence": "",
+            "error": error,
+            "sql_error_kind": "metric_semantic",
+            "sql_error_stage": "metric_resolution",
+            "retry_count": state.get("retry_count", 0),
+            "sql_result": None,
+        }
+
+    resolved_metrics = prompt_resolved_metrics_contract(state.get("resolved_metrics", []))
+    query_contract = ensure_query_contract_from_state(state)
+    if query_contract.get("status") == "ambiguous":
+        error = "用户查询条件存在歧义，无法可靠生成 SQL：" + "；".join(
+            str(item) for item in (query_contract.get("warnings") or query_contract.get("boundary_notes") or [])
+        )
+        logger.warning("GenerateSQL: 查询契约存在歧义，安全终止，不调用 LLM：{}", error)
+        return {
+            "sql": "",
+            "sql_evidence": "",
+            "error": error,
+            "sql_error_kind": "query_semantic_ambiguous",
+            "sql_error_stage": "query_contract",
+            "retry_count": state.get("retry_count", 0),
+            "sql_result": None,
+            "query_contract": query_contract,
+        }
+    prompt_contract = prompt_query_contract(query_contract)
+    # 只向模型暴露已选口径，不同时提供互相冲突的 implementations。
+    prompt_metric_infos = [
+        {
+            key: value for key, value in metric.items()
+            if key not in {"implementations", "default_implementation"}
+        }
+        for metric in metric_infos
+    ]
+
     # 🌟 提取并格式化第四路金标 SQL 资产
     raw_examples = state.get("retrieved_examples", [])
     sql_examples = _format_sql_examples_for_prompt(raw_examples)
@@ -91,10 +136,13 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
                 "table_infos",
                 "table_relations",
                 "metric_infos",
+                "resolved_metrics",
+                "query_contract",
                 "date_info",
                 "db_info",
                 "sql_examples",
                 "value_groundings",
+                "referenced_entities",
                 "query"
             ]
         )
@@ -109,7 +157,10 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
         result = await asyncio.wait_for(chain.ainvoke({
             "table_infos": yaml.safe_dump(table_infos, allow_unicode=True, sort_keys=False) if table_infos else "暂无可用表结构",
             "table_relations": yaml.safe_dump(table_relations, allow_unicode=True, sort_keys=False) if table_relations else "暂无已确认的多表关联关系",
-            "metric_infos": yaml.safe_dump(metric_infos, allow_unicode=True, sort_keys=False) if metric_infos else "暂无预定义指标",
+            "metric_infos": yaml.safe_dump(prompt_metric_infos, allow_unicode=True, sort_keys=False) if prompt_metric_infos else "暂无预定义指标",
+            "resolved_metrics": yaml.safe_dump(resolved_metrics, allow_unicode=True, sort_keys=False) if resolved_metrics else "无已解析指标契约；仍需遵守业务口径与候选 Schema",
+            "query_contract": yaml.safe_dump(prompt_contract, allow_unicode=True, sort_keys=False)
+            if query_contract.get("status") not in {None, "not_applicable"} else "无额外用户查询约束契约；按用户问题与已解析指标执行",
             "date_info": yaml.safe_dump(date_info, allow_unicode=True, sort_keys=False) if date_info else "暂无时间锚点",
             "db_info": yaml.safe_dump(db_info, allow_unicode=True, sort_keys=False) if db_info else "MySQL 8.0",
             "sql_examples": sql_examples,
@@ -117,6 +168,10 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
                 prompt_value_evidence(state.get("retrieved_values", [])),
                 allow_unicode=True, sort_keys=False,
             ),
+            "referenced_entities": yaml.safe_dump(
+                state.get("referenced_entities") or [],
+                allow_unicode=True, sort_keys=False,
+            ) if state.get("referenced_entities") else "无",
             "query": query
         }), timeout=60.0)
         logger.info("GenerateSQL: LLM 调用成功返回")

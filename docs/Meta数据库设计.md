@@ -98,29 +98,38 @@ fact_order_detail.product_id = dim_product.product_id
 ```
 
 这张表是 SQL 生成与 SQL 修复的重要约束来源，不能由模型在运行时自由编造。
+`cardinality` 记录已确认关系基数：`ONE_TO_ONE`、`ONE_TO_MANY`、`MANY_TO_ONE`、`MANY_TO_MANY`、`UNKNOWN`（默认 `UNKNOWN`），由已确认主键/唯一键/外键及业务元数据确定性推断，禁止仅按字段名猜测；反向基数由 `app/core/meta/table_relation_cardinality.py` 的 `inverse_cardinality` 推导。当前 5 条 active 关系均记录为 `MANY_TO_ONE`（`fact_order`→维度表/促销、`fact_order_detail`→`fact_order`/`dim_product`），反向为 `ONE_TO_MANY`。
 
 ### `metric_info`
 
-保存第一版指标配置。核心字段包括：
+保存指标配置。核心字段包括：
 
 ```text
 metric_key：稳定英文标识，例如 sales_amount
 name：中文指标名称，例如 销售额
 description：业务口径说明
-formula：公式文本
+formula：公式文本（兼容字段；多口径时为默认/概述公式）
 decomposition：可空的结构化分析拆解 JSON，不替代 formula
-fact_table：主事实表
-measure_column：核心度量字段
-aggregation：聚合方式
-time_column：默认时间字段
-filters：固定过滤条件 JSON
+fact_table / measure_column / aggregation / time_column / filters / dimensions：兼容旧指标的单口径/默认配置
+implementations：可空 JSON 数组，已发布物理计算口径列表
+default_implementation：默认 implementation_key（存在 implementations 时必须指向其中之一）
 alias：别名 JSON
-dimensions：允许分析维度 JSON
 status：draft / published / deprecated
 version：版本号
 ```
 
-为控制初版复杂度，`filters`、`alias`、`dimensions` 暂使用 JSON。指标数量、审批流程和查询复杂度显著增加后，可拆为独立关系表。
+`implementations` 每个元素包含：`implementation_key`、`description`、`grain`、`fact_table`、`measure_column`、`aggregation`、`formula`、`supported_dimensions`、`time_column`、`filters`、`required_columns`、`required_relations`。一个逻辑指标保留同一个 `metric_key`，但可按业务场景存在多个物理口径；Agent 由确定性 Metric Resolver 选择兼容口径。**旧指标无 `implementations` 时按原单口径字段工作**（例如 `order_count` 仍 version=1 单口径）。销售额当前 version=5，`default_implementation=order_level`，含 `order_level`（`SUM(fact_order.pay_amount)`）与 `product_level`（`SUM(fact_order_detail.total_sales_amount)`）两个口径；两口径固定过滤 `order_status='已完成'`、时间 `fact_order.pay_time` 左闭右开。`column_metric` 保留主度量公式血缘，Schema 影响分析额外合并所有 implementations 依赖。
+
+为控制复杂度，`filters`、`alias`、`dimensions`、`implementations` 使用 JSON；后续如治理复杂度上升可拆独立关系表。
+
+指标语义层多口径旧库非破坏迁移（先预览，确认后应用；当前本地 Meta/Qdrant 已应用）：
+
+```bash
+python -m app.scripts.sync_metric_semantic_layer
+python -m app.scripts.sync_metric_semantic_layer --apply
+```
+
+默认只读预览；`--apply` 前保存 `/private/tmp/metric_semantic_before_*.json` 快照，幂等补 `metric_info.implementations/default_implementation` 与 `table_relation.cardinality` 列，更新销售额多口径并递增业务版本（保留原 id/历史，其他指标不变），回填关系基数；Qdrant 仅 `set_payload` 同步 payload，不新增 embedding 调用。不得重新初始化生产 Meta 来替代迁移。
 
 `decomposition` 第一版仅支持双因素乘法：数量指标 ×（目标金额指标 / 数量指标）。
 定义放在共享 `app/schemas/metric_decomposition.py`，拒绝任意表达式、额外字段、
@@ -148,11 +157,12 @@ MySQL 提交后才同步 Qdrant，跨系统不是原子事务，索引失败可�
 这是指标—字段的多对多关系表，只保存**公式计算直接依赖**的字段。例如：
 
 ```text
-销售额 → fact_order.pay_amount
-订单数量 → fact_order.order_sn
+销售额 order_level   → fact_order.pay_amount
+销售额 product_level → fact_order_detail.total_sales_amount
+订单数量             → fact_order.order_sn
 ```
 
-时间字段、固定过滤字段和可分析维度不等于公式血缘，第一版不写入本表。
+时间字段、固定过滤字段和可分析维度不等于公式血缘，第一版不写入本表。多口径指标的 `implementations` 自身保存完整必需字段/关系；Schema 影响分析与 Schema Context 补齐同时考虑所有已发布口径。
 
 ### `metric_example`
 
@@ -189,4 +199,4 @@ Data Agent：指标解释、数据发现、Text-to-SQL
 
 当前不实现：登录鉴权、多级审批、历史版本生效区间、复杂指标依赖图、完整管理后台。它们在核心 Agent 和评测链路稳定后再迭代。
 
-最后更新：2026-09-16
+最后更新：2026-12-24（指标语义层 V2.0：多计算口径、关系基数、非破坏迁移）

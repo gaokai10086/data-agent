@@ -34,6 +34,13 @@ class TableRelationMySQL(Base):
     join_operator: Mapped[str] = mapped_column(
         String(8), default="=", nullable=False, comment="Join 操作符"
     )
+    cardinality: Mapped[str] = mapped_column(
+        String(32),
+        default="UNKNOWN",
+        server_default="UNKNOWN",
+        nullable=False,
+        comment="关系基数：ONE_TO_ONE/ONE_TO_MANY/MANY_TO_ONE/MANY_TO_MANY/UNKNOWN",
+    )
     status: Mapped[str] = mapped_column(
         String(32),
         default="active",

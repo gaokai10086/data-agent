@@ -6,6 +6,9 @@ from app.core.meta.display_intent import DISPLAY_INTENT_RULES
 from app.core.sql_safety import SQLSafetyPolicy, FORBIDDEN_SQL_PATTERN
 from app.repositories.mysql.dw_mysql_repository import DWMySQLRepository
 from app.repositories.mysql.meta_mysql_repository import MetaMySQLRepository
+from app.core.query_semantics.actual_contract import build_actual_query_contract
+from app.core.query_semantics.semantic_comparator import compare_query_semantics
+from app.service.sql_semantic_validator import SqlSemanticValidator, parse_sql_structure
 
 # 只把「表名.字段名」形式的引用纳入候选 Schema 校验，
 # 避免把 CTE 或子查询产生的派生别名（如 order_count）误判成物理字段。
@@ -111,6 +114,70 @@ class SQLValidationService:
             raise RuntimeError("缺少 DW 仓储，无法执行 SQL 校验")
         await self.dw_repository.validate_sql(sql)
 
+    @staticmethod
+    def parse_sql_structure(sql: str):
+        """共享一次 SQL 词法/结构解析，供指标语义与查询语义复用。"""
+        return parse_sql_structure(sql)
+
+    def validate_metric_semantics(
+        self,
+        sql: str,
+        resolved_metrics: list[dict] | None,
+        table_relations: list[dict] | None,
+        table_infos: list[dict] | None,
+        parsed=None,
+    ) -> dict:
+        """按 Metric Resolver 契约校验 SQL 业务语义，不调用 LLM。"""
+        return SqlSemanticValidator().validate(
+            sql=sql,
+            resolved_metrics=resolved_metrics,
+            table_relations=table_relations,
+            table_infos=table_infos,
+            parsed=parsed,
+        )
+
+    def validate_query_semantics(
+        self,
+        sql: str,
+        query_contract: dict | None,
+        table_infos: list[dict] | None = None,
+        table_relations: list[dict] | None = None,
+        resolved_metrics: list[dict] | None = None,
+        parsed=None,
+    ) -> dict:
+        """按 Expected Query Contract 校验 SQL 用户查询语义，不调用 LLM。"""
+        if not isinstance(query_contract, dict) or query_contract.get("status") in {None, "not_applicable"}:
+            return {
+                "version": "1.0",
+                "status": "not_applicable",
+                "comparator_status": "not_applicable",
+                "checks": {},
+                "errors": [],
+                "not_verified_errors": [],
+                "ambiguous_errors": [],
+                "all_errors": [],
+                "warnings": [],
+                "boundary_notes": [],
+                "fixable": False,
+                "requires_clarification": False,
+                "constraint_coverage": {"checked": [], "verified": [], "not_verified": [], "failed": []},
+            }
+        actual_contract = build_actual_query_contract(
+            sql=sql,
+            parsed=parsed,
+            table_infos=table_infos,
+            table_relations=table_relations,
+        )
+        result = compare_query_semantics(
+            query_contract,
+            actual_contract,
+            table_infos=table_infos,
+            resolved_metrics=resolved_metrics,
+        )
+        result["actual_contract"] = actual_contract
+        result["expected_contract_version"] = query_contract.get("version")
+        return result
+
     async def validate_references(
         self,
         sql: str,
@@ -207,3 +274,70 @@ class SQLValidationService:
             if alias and alias.lower() not in RESERVED_ALIAS_WORDS:
                 aliases.add(alias.lower())
         return aliases
+
+
+def build_unified_sql_semantic_report(
+    metric_result: dict | None,
+    query_result: dict | None,
+    query_contract: dict | None = None,
+) -> dict:
+    """合并指标语义与用户查询语义校验结果，分别保留状态且不互相覆盖。"""
+    metric_result = metric_result or {"status": "not_applicable", "errors": [], "warnings": [], "boundary_notes": []}
+    query_result = query_result or {"status": "not_applicable", "errors": [], "not_verified_errors": [], "warnings": [], "boundary_notes": []}
+    metric_status = str(metric_result.get("status") or "not_applicable")
+    query_status = str(query_result.get("status") or "not_applicable")
+    statuses = [metric_status, query_status]
+    if "failed" in statuses:
+        overall = "failed"
+    elif "ambiguous" in statuses:
+        overall = "ambiguous"
+    elif "not_verified" in statuses:
+        overall = "not_verified"
+    elif all(status == "not_applicable" for status in statuses):
+        overall = "not_applicable"
+    else:
+        overall = "passed"
+
+    metric_errors = list(metric_result.get("errors") or [])
+    query_failed_errors = list(query_result.get("errors") or [])
+    query_not_verified = list(query_result.get("not_verified_errors") or [])
+    query_ambiguous = list(query_result.get("ambiguous_errors") or [])
+    metric_not_verified = (
+        [{"error_type": "METRIC_SEMANTIC_NOT_VERIFIED", "status": "not_verified", "repairable": False,
+          "boundary_notes": list(metric_result.get("boundary_notes") or []), "message": "指标语义校验存在未验证边界"}]
+        if metric_status == "not_verified" else []
+    )
+    boundary_notes = list(dict.fromkeys(
+        list(metric_result.get("boundary_notes") or [])
+        + list(query_result.get("boundary_notes") or [])
+    ))
+    return {
+        "version": "2.0",
+        "overall_status": overall,
+        "semantic_complete": overall == "passed",
+        "metric_status": metric_status,
+        "query_status": query_status,
+        "query_contract_status": (query_contract or {}).get("status") if isinstance(query_contract, dict) else None,
+        "metric_error_count": len(metric_errors),
+        "query_failed_error_count": len(query_failed_errors),
+        "query_not_verified_count": len(query_not_verified),
+        "query_ambiguous_count": len(query_ambiguous),
+        "metric_errors": metric_errors,
+        "query_errors": query_failed_errors,
+        "query_not_verified": query_not_verified,
+        "query_ambiguous": query_ambiguous,
+        "metric_not_verified": metric_not_verified,
+        "boundary_notes": boundary_notes,
+        "constraint_coverage": query_result.get("constraint_coverage") or {},
+        "checks": {
+            name: {
+                "status": check.get("status"),
+                "error_count": len(check.get("errors") or []),
+                "boundary_notes": check.get("boundary_notes") or [],
+            }
+            for name, check in (query_result.get("checks") or {}).items()
+        },
+        "warnings": list(dict.fromkeys(
+            list(metric_result.get("warnings") or []) + list(query_result.get("warnings") or [])
+        )),
+    }

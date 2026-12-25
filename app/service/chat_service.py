@@ -14,6 +14,7 @@ from app.repositories.qdrant.metric_repository_qdrant import MetricQdrantReposit
 from app.service.conversation_context import (
     QueryContext, conversation_history, conversation_store, infer_filters, new_session_id,
 )
+from app.service.query_result_summary import build_query_result_summary
 
 """
 核心职责：ChatService 是整个系统的“业务上下文打包器与状态机点火器”。它本身不包含具体业务算法
@@ -90,8 +91,7 @@ class ChatService:
                 yield chunk
             else:
                 final_state = chunk
-        rewritten_for_history = (final_state or {}).get("rewritten_query") or query
-        conversation_history.append(session_id, rewritten_for_history)
+        # 流式与非流式统一走同一套历史记录逻辑，完成后再写入，避免执行中提前入史。
         self._remember_success(session_id, query, final_state)
 
     async def run_once(self, query: str, *, session_id: str | None = None,
@@ -102,16 +102,73 @@ class ChatService:
         result = await self.graph.ainvoke(
             input={"query": query, "session_id": session_id}, context=context
         )
-        rewritten_for_history = result.get("rewritten_query") or query
-        conversation_history.append(session_id, rewritten_for_history)
         self._remember_success(session_id, query, result)
         return result.get("agent_result") or result
 
     @staticmethod
-    def _remember_success(session_id: str, original_query: str, state: dict | None) -> None:
+    def _record_conversation_turn(
+        session_id: str,
+        original_query: str,
+        state: dict,
+        *,
+        intent: str,
+        rewritten_query: str,
+        is_data_query: bool,
+    ) -> None:
+        """把一次已完成请求写入结构化会话历史（成功生成摘要，失败留空）。"""
+        result = state.get("agent_result") or state
+        result = result if isinstance(result, dict) else {}
+        failed = bool(result.get("error") or result.get("error_response"))
+        result_summary = None
+        if is_data_query:
+            if failed:
+                status = "failed"
+            else:
+                result_summary = build_query_result_summary(result)
+                if result_summary is not None:
+                    status = "empty" if result_summary.row_count == 0 else "success"
+                else:
+                    # 兼容缺少 sql_result 的旧状态：未报错视为成功，但无结果摘要。
+                    status = "success"
+        elif intent == "anomaly_analysis":
+            status = "failed" if failed or result.get("analysis_request") is None else "success"
+        else:
+            status = "failed" if failed else "success"
+
+        rewrite_status = str(state.get("rewrite_status") or "passthrough")
+        referenced_entities = state.get("referenced_entities") or []
+        turn = conversation_history.record_turn(
+            session_id,
+            original_query=original_query,
+            rewritten_query=rewritten_query,
+            intent=intent or "unknown",
+            status=status,
+            result_summary=result_summary,
+            rewrite_status=rewrite_status,
+            referenced_turn_id=state.get("referenced_turn_id"),
+            referenced_entities=referenced_entities if isinstance(referenced_entities, list) else [],
+        )
+        if turn is not None:
+            logger.info(
+                "[Conversation] session_id={} turn_id={} intent={} status={} rewrite_status={} "
+                "summary_chars={} summary_truncated={} entity_count={} history_turns={}",
+                session_id,
+                turn.turn_id,
+                turn.intent,
+                turn.status,
+                turn.rewrite_status,
+                result_summary.char_size if result_summary else 0,
+                result_summary.is_truncated if result_summary else False,
+                len(result_summary.result_entities) if result_summary else 0,
+                conversation_history.turn_count(session_id),
+            )
+
+    @classmethod
+    def _remember_success(cls, session_id: str, original_query: str, state: dict | None) -> None:
         if not state:
             return
         result = state.get("agent_result") or state
+        result = result if isinstance(result, dict) else {}
         intent = state.get("intent")
         rewritten_query = state.get("rewritten_query") or original_query
         # astream 的最终 values 在不同 LangGraph 版本中可能只保留 agent_result；
@@ -119,6 +176,17 @@ class ChatService:
         is_data_query = intent == "query_database" or bool(
             result.get("sql") or result.get("sql_result")
         )
+
+        # 统一记录结构化会话轮次（每请求最多一条，成功/失败/空结果均留痕）。
+        cls._record_conversation_turn(
+            session_id,
+            original_query,
+            state,
+            intent=intent or ("query_database" if is_data_query else "unknown"),
+            rewritten_query=rewritten_query,
+            is_data_query=is_data_query,
+        )
+
         if is_data_query:
             if result.get("error") or result.get("error_response"):
                 return

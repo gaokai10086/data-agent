@@ -1,0 +1,303 @@
+﻿"用例编号","用户问题","多轮对话过程","测试类别","难度等级","改写后问题","识别意图","实际召回数据表","实际召回字段","JOIN 路径","初始 SQL","最终 SQL","实际查询结果","结果行数","执行状态","业务正确性审核状态","SQL 纠错次数","模型调用次数","排队耗时(ms)","执行耗时(ms)","Token 消耗","失败原因","审核备注","业务审核标记","主要失败归因"
+"v3_007","2025年已完成订单的商品总件数是多少？","T1 用户: 2025年已完成订单的商品总件数是多少？ | T1 助手: 查询完成，返回 1 行","基础查询","L1","2025年已完成订单的商品总件数是多少？","query_database","dim_product、fact_order、fact_order_detail","fact_order.order_sn、fact_order.total_item_quantity、fact_order.store_id、fact_order.order_status、fact_order.user_id、fact_order.total_sku_count、fact_order_detail.order_sn、fact_order.pay_time、fact_order_detail.product_id、fact_order_detail.buy_quantity、fact_order_detail.unit_price、fact_order.original_amount、fact_order.cancel_time、fact_order_detail.total_sales_amount、dim_product.product_id、fact_order_detail.unit_cost、dim_product.product_name、dim_product.market_price、fact_order_detail.total_cost_amount、dim_product.brand、dim_product.category_level1、dim_product.category_level2、dim_product.cost_price","fact_order_detail.product_id=dim_product.product_id；fact_order_detail.order_sn=fact_order.order_sn","SELECT SUM(total_item_quantity) AS total_item_quantity
+FROM fact_order
+WHERE order_status = '已完成'
+  AND pay_time >= '2025-01-01'
+  AND pay_time < '2026-01-01'","SELECT SUM(total_item_quantity) AS total_item_quantity
+FROM fact_order
+WHERE order_status = '已完成'
+  AND pay_time >= '2025-01-01'
+  AND pay_time < '2026-01-01'","[{""total_item_quantity"": 436614.0}]","1","EXECUTED","NOT_EVALUATED","0","2","0.01","4008.05","4386","","","否",""
+"v3_012","2025年各一级类目商品的销售额分别是多少？请按销售额从高到低排序。","T1 用户: 2025年各一级类目商品的销售额分别是多少？请按销售额从高到低排序。 | T1 助手: 查询完成，返回 5 行","常规业务分析","L2","2025年各一级类目商品的销售额分别是多少？请按销售额从高到低排序。","query_database","dim_product、fact_order、fact_order_detail","dim_product.category_level2、dim_product.category_level1、fact_order_detail.total_sales_amount、fact_order_detail.unit_price、fact_order.total_sku_count、dim_product.market_price、fact_order.total_item_quantity、fact_order.original_amount、fact_order_detail.gross_profit、dim_product.product_id、dim_product.product_name、fact_order.pay_amount、fact_order_detail.buy_quantity、fact_order_detail.product_id、fact_order.order_sn、fact_order_detail.total_cost_amount、dim_store.channel_type、fact_order.order_status、dim_product.brand、fact_order_detail.order_sn、fact_order.pay_time、fact_order.store_id、fact_order_detail.detail_id、dim_product.cost_price","fact_order.store_id=dim_store.store_id；fact_order_detail.order_sn=fact_order.order_sn；fact_order_detail.product_id=dim_product.product_id","SELECT
+  p.category_level1 AS 一级类目,
+  SUM(od.total_sales_amount) AS 销售额
+FROM fact_order_detail od
+INNER JOIN fact_order o
+  ON od.order_sn = o.order_sn
+INNER JOIN dim_product p
+  ON od.product_id = p.product_id
+WHERE o.order_status = '已完成'
+  AND o.pay_time >= '2025-01-01'
+  AND o.pay_time < '2026-01-01'
+GROUP BY p.category_level1
+ORDER BY SUM(od.total_sales_amount) DESC","SELECT
+  p.category_level1 AS 一级类目,
+  SUM(od.total_sales_amount) AS 销售额
+FROM fact_order_detail od
+INNER JOIN fact_order o
+  ON od.order_sn = o.order_sn
+INNER JOIN dim_product p
+  ON od.product_id = p.product_id
+WHERE o.order_status = '已完成'
+  AND o.pay_time >= '2025-01-01'
+  AND o.pay_time < '2026-01-01'
+GROUP BY p.category_level1
+ORDER BY SUM(od.total_sales_amount) DESC","[{""一级类目"": ""手机数码"", ""销售额"": 164378803.36}, {""一级类目"": ""家用电器"", ""销售额"": 119663165.0}, {""一级类目"": ""运动户外"", ""销售额"": 36505173.74}, {""一级类目"": ""服装服饰"", ""销售额"": 28881861.86}, {""一级类目"": ""食品饮料"", ""销售额"": 6020196.27}]","5","EXECUTED","NOT_EVALUATED","0","2","0.0","6115.63","5742","","","否",""
+"v3_026","2025年华北地区各一级商品类目的销售额是多少？请按销售额从高到低排序。","T1 用户: 2025年华北地区各一级商品类目的销售额是多少？请按销售额从高到低排序。 | T1 助手: 查询完成，返回 5 行","高级分析","L3","2025年华北地区各一级商品类目的销售额是多少？请按销售额从高到低排序。","query_database","dim_product、dim_store、fact_order、fact_order_detail","fact_order_detail.total_sales_amount、dim_product.category_level2、dim_product.category_level1、fact_order_detail.unit_price、dim_product.market_price、fact_order.original_amount、fact_order_detail.gross_profit、dim_product.product_id、fact_order.total_item_quantity、dim_product.product_name、fact_order.pay_amount、fact_order.total_sku_count、fact_order_detail.buy_quantity、fact_order.order_sn、fact_order_detail.total_cost_amount、fact_order.order_status、dim_product.cost_price、dim_store.region、dim_product.brand、fact_order_detail.order_sn、fact_order.pay_time、fact_order_detail.product_id、fact_order.store_id、fact_order_detail.detail_id、fact_order.cancel_time、dim_user.register_channel、dim_user.created_time","fact_order.user_id=dim_user.user_id；fact_order.store_id=dim_store.store_id；fact_order_detail.order_sn=fact_order.order_sn；fact_order_detail.product_id=dim_product.product_id","SELECT
+  dp.category_level1 AS `一级商品类目`,
+  SUM(fod.total_sales_amount) AS `销售额`
+FROM fact_order_detail AS fod
+INNER JOIN fact_order AS fo
+  ON fod.order_sn = fo.order_sn
+LEFT JOIN dim_product AS dp
+  ON fod.product_id = dp.product_id
+LEFT JOIN dim_store AS ds
+  ON fo.store_id = ds.store_id
+WHERE fo.order_status = '已完成'
+  AND fo.pay_time >= '2025-01-01'
+  AND fo.pay_time < '2026-01-01'
+  AND ds.region = '华北'
+GROUP BY dp.category_level1
+ORDER BY `销售额` DESC, `一级商品类目` ASC","SELECT
+  dp.category_level1 AS `一级商品类目`,
+  SUM(fod.total_sales_amount) AS `销售额`
+FROM fact_order_detail AS fod
+INNER JOIN fact_order AS fo
+  ON fod.order_sn = fo.order_sn
+LEFT JOIN dim_product AS dp
+  ON fod.product_id = dp.product_id
+LEFT JOIN dim_store AS ds
+  ON fo.store_id = ds.store_id
+WHERE fo.order_status = '已完成'
+  AND fo.pay_time >= '2025-01-01'
+  AND fo.pay_time < '2026-01-01'
+  AND ds.region = '华北'
+GROUP BY dp.category_level1
+ORDER BY `销售额` DESC, `一级商品类目` ASC","[{""一级商品类目"": ""手机数码"", ""销售额"": 34013816.06}, {""一级商品类目"": ""家用电器"", ""销售额"": 25117488.49}, {""一级商品类目"": ""运动户外"", ""销售额"": 7563375.44}, {""一级商品类目"": ""服装服饰"", ""销售额"": 5946558.2}, {""一级商品类目"": ""食品饮料"", ""销售额"": 1254288.12}]","5","EXECUTED","NOT_EVALUATED","0","2","0.0","6881.65","6550","","","否",""
+"v3_028","计算2026年各大区每个自然月商品销售额排名前三的一级类目，以及这些类目占该大区当月全部商品销售额的比例。","T1 用户: 计算2026年各大区每个自然月商品销售额排名前三的一级类目，以及这些类目占该大区当月全部商品销售额的比例。 | T1 助手: 查询完成，返回 180 行","高级分析","L3","计算2026年各大区每个自然月商品销售额排名前三的一级类目，以及这些类目占该大区当月全部商品销售额的比例。","query_database","dim_product、dim_promotion、dim_store、fact_order、fact_order_detail","dim_product.category_level2、dim_product.category_level1、fact_order_detail.total_sales_amount、dim_store.region、fact_order.total_sku_count、fact_order.total_item_quantity、fact_order_detail.unit_price、fact_order_detail.gross_profit、dim_product.market_price、fact_order_detail.buy_quantity、fact_order.original_amount、dim_product.product_id、fact_order.pay_amount、dim_product.product_name、fact_order_detail.total_cost_amount、dim_store.channel_type、dim_product.cost_price、dim_product.brand、fact_order.discount_amount、fact_order_detail.unit_cost、fact_order_detail.product_id、fact_order.order_status、fact_order.order_sn、dim_user.city、dim_user.province、dim_user.user_level、dim_promotion.discount_rate","fact_order.user_id=dim_user.user_id；fact_order.store_id=dim_store.store_id；fact_order.promo_id=dim_promotion.promo_id；fact_order_detail.order_sn=fact_order.order_sn；fact_order_detail.product_id=dim_product.product_id","WITH monthly_category_sales AS (
+  SELECT
+    DATE_FORMAT(fo.pay_time, '%Y-%m') AS pay_month,
+    ds.region AS region,
+    dp.category_level1 AS category_level1,
+    SUM(fod.total_sales_amount) AS category_sales
+  FROM fact_order_detail fod
+  JOIN fact_order fo
+    ON fod.order_sn = fo.order_sn
+  LEFT JOIN dim_product dp
+    ON fod.product_id = dp.product_id
+  LEFT JOIN dim_store ds
+    ON fo.store_id = ds.store_id
+  WHERE fo.order_status = '已完成'
+    AND fo.pay_time >= '2026-01-01'
+    AND fo.pay_time < '2027-01-01'
+  GROUP BY
+    DATE_FORMAT(fo.pay_time, '%Y-%m'),
+    ds.region,
+    dp.category_level1
+),
+ranked_category_sales AS (
+  SELECT
+    pay_month,
+    region,
+    category_level1,
+    category_sales,
+    SUM(category_sales) OVER (
+      PARTITION BY pay_month, region
+    ) AS region_month_total_sales,
+    ROW_NUMBER() OVER (
+      PARTITION BY pay_month, region
+      ORDER BY category_sales DESC, category_level1 ASC
+    ) AS rn
+  FROM monthly_category_sales
+)
+SELECT
+  pay_month,
+  region,
+  category_level1,
+  category_sales,
+  ROUND(
+    category_sales / NULLIF(region_month_total_sales, 0),
+    4
+  ) AS sales_ratio
+FROM ranked_category_sales
+WHERE rn <= 3
+ORDER BY pay_month, region, rn","WITH monthly_category_sales AS (
+  SELECT
+    DATE_FORMAT(fo.pay_time, '%Y-%m') AS pay_month,
+    ds.region AS region,
+    dp.category_level1 AS category_level1,
+    SUM(fod.total_sales_amount) AS category_sales
+  FROM fact_order_detail fod
+  JOIN fact_order fo
+    ON fod.order_sn = fo.order_sn
+  LEFT JOIN dim_product dp
+    ON fod.product_id = dp.product_id
+  LEFT JOIN dim_store ds
+    ON fo.store_id = ds.store_id
+  WHERE fo.order_status = '已完成'
+    AND fo.pay_time >= '2026-01-01'
+    AND fo.pay_time < '2027-01-01'
+  GROUP BY
+    DATE_FORMAT(fo.pay_time, '%Y-%m'),
+    ds.region,
+    dp.category_level1
+),
+ranked_category_sales AS (
+  SELECT
+    pay_month,
+    region,
+    category_level1,
+    category_sales,
+    SUM(category_sales) OVER (
+      PARTITION BY pay_month, region
+    ) AS region_month_total_sales,
+    ROW_NUMBER() OVER (
+      PARTITION BY pay_month, region
+      ORDER BY category_sales DESC, category_level1 ASC
+    ) AS rn
+  FROM monthly_category_sales
+)
+SELECT
+  pay_month,
+  region,
+  category_level1,
+  category_sales,
+  ROUND(
+    category_sales / NULLIF(region_month_total_sales, 0),
+    4
+  ) AS sales_ratio
+FROM ranked_category_sales
+WHERE rn <= 3
+ORDER BY pay_month, region, rn","[{""pay_month"": ""2026-01"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 1940602.71, ""sales_ratio"": 0.48}, {""pay_month"": ""2026-01"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 1291491.69, ""sales_ratio"": 0.3194}, {""pay_month"": ""2026-01"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 410128.18, ""sales_ratio"": 0.1014}, {""pay_month"": ""2026-01"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 1548643.69, ""sales_ratio"": 0.4603}, {""pay_month"": ""2026-01"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1116618.24, ""sales_ratio"": 0.3319}, {""pay_month"": ""2026-01"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 345604.89, ""sales_ratio"": 0.1027}, {""pay_month"": ""2026-01"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 1808145.81, ""sales_ratio"": 0.4402}, {""pay_month"": ""2026-01"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 1495551.49, ""sales_ratio"": 0.3641}, {""pay_month"": ""2026-01"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 418397.59, ""sales_ratio"": 0.1019}, {""pay_month"": ""2026-01"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 1948679.75, ""sales_ratio"": 0.477}, {""pay_month"": ""2026-01"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 1337885.73, ""sales_ratio"": 0.3275}, {""pay_month"": ""2026-01"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 405727.68, ""sales_ratio"": 0.0993}, {""pay_month"": ""2026-01"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 1907546.14, ""sales_ratio"": 0.4579}, {""pay_month"": ""2026-01"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 1423573.87, ""sales_ratio"": 0.3418}, {""pay_month"": ""2026-01"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 434539.95, ""sales_ratio"": 0.1043}, {""pay_month"": ""2026-02"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 2116723.4, ""sales_ratio"": 0.4676}, {""pay_month"": ""2026-02"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 1526859.76, ""sales_ratio"": 0.3373}, {""pay_month"": ""2026-02"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 457537.24, ""sales_ratio"": 0.1011}, {""pay_month"": ""2026-02"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 1704307.79, ""sales_ratio"": 0.4539}, {""pay_month"": ""2026-02"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1307756.12, ""sales_ratio"": 0.3483}, {""pay_month"": ""2026-02"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 373552.3, ""sales_ratio"": 0.0995}, {""pay_month"": ""2026-02"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 1892117.76, ""sales_ratio"": 0.4322}, {""pay_month"": ""2026-02"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 1587646.03, ""sales_ratio"": 0.3627}, {""pay_month"": ""2026-02"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 463842.47, ""sales_ratio"": 0.106}, {""pay_month"": ""2026-02"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 2053698.23, ""sales_ratio"": 0.4588}, {""pay_month"": ""2026-02"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 1533050.7, ""sales_ratio"": 0.3425}, {""pay_month"": ""2026-02"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 439783.82, ""sales_ratio"": 0.0983}, {""pay_month"": ""2026-02"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 1948435.05, ""sales_ratio"": 0.422}, {""pay_month"": ""2026-02"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 1738414.01, ""sales_ratio"": 0.3765}, {""pay_month"": ""2026-02"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 465614.51, ""sales_ratio"": 0.1008}, {""pay_month"": ""2026-03"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 2193237.83, ""sales_ratio"": 0.474}, {""pay_month"": ""2026-03"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 1499956.16, ""sales_ratio"": 0.3242}, {""pay_month"": ""2026-03"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 482541.79, ""sales_ratio"": 0.1043}, {""pay_month"": ""2026-03"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 1764590.5, ""sales_ratio"": 0.45}, {""pay_month"": ""2026-03"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1345185.58, ""sales_ratio"": 0.343}, {""pay_month"": ""2026-03"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 442938.55, ""sales_ratio"": 0.113}, {""pay_month"": ""2026-03"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 2071455.15, ""sales_ratio"": 0.454}, {""pay_month"": ""2026-03"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 1525024.39, ""sales_ratio"": 0.3342}, {""pay_month"": ""2026-03"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 499070.63, ""sales_ratio"": 0.1094}, {""pay_month"": ""2026-03"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 2286708.04, ""sales_ratio"": 0.4816}, {""pay_month"": ""2026-03"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 1547787.65, ""sales_ratio"": 0.326}, {""pay_month"": ""2026-03"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 460368.97, ""sales_ratio"": 0.097}, {""pay_month"": ""2026-03"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 2283443.33, ""sales_ratio"": 0.4804}, {""pay_month"": ""2026-03"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 1556278.92, ""sales_ratio"": 0.3274}, {""pay_month"": ""2026-03"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 468083.86, ""sales_ratio"": 0.0985}, {""pay_month"": ""2026-04"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 2953331.61, ""sales_ratio"": 0.465}, {""pay_month"": ""2026-04"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 2147674.9, ""sales_ratio"": 0.3381}, {""pay_month"": ""2026-04"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 640006.43, ""sales_ratio"": 0.1008}, {""pay_month"": ""2026-04"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 2310486.73, ""sales_ratio"": 0.4314}, {""pay_month"": ""2026-04"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1927971.09, ""sales_ratio"": 0.36}, {""pay_month"": ""2026-04"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 566104.85, ""sales_ratio"": 0.1057}, {""pay_month"": ""2026-04"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 2723242.4, ""sales_ratio"": 0.4383}, {""pay_month"": ""2026-04"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 2191164.09, ""sales_ratio"": 0.3527}, {""pay_month"": ""2026-04"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 672954.29, ""sales_ratio"": 0.1083}, {""pay_month"": ""2026-04"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 2843990.49, ""sales_ratio"": 0.4559}, {""pay_month"": ""2026-04"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 2051535.4, ""sales_ratio"": 0.3289}, {""pay_month"": ""2026-04"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 700771.92, ""sales_ratio"": 0.1123}, {""pay_month"": ""2026-04"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 2924854.9, ""sales_ratio"": 0.4686}, {""pay_month"": ""2026-04"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 2027993.24, ""sales_ratio"": 0.3249}, {""pay_month"": ""2026-04"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 654073.01, ""sales_ratio"": 0.1048}, {""pay_month"": ""2026-05"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 1892187.59, ""sales_ratio"": 0.4623}, {""pay_month"": ""2026-05"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 1375462.21, ""sales_ratio"": 0.3361}, {""pay_month"": ""2026-05"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 426083.29, ""sales_ratio"": 0.1041}, {""pay_month"": ""2026-05"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 2346455.42, ""sales_ratio"": 0.4623}, {""pay_month"": ""2026-05"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1689256.11, ""sales_ratio"": 0.3328}, {""pay_month"": ""2026-05"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 542206.93, ""sales_ratio"": 0.1068}, {""pay_month"": ""2026-05"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 3419805.66, ""sales_ratio"": 0.4559}, {""pay_month"": ""2026-05"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 2555758.7, ""sales_ratio"": 0.3407}, {""pay_month"": ""2026-05"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 808219.48, ""sales_ratio"": 0.1078}, {""pay_month"": ""2026-05"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 1957153.37, ""sales_ratio"": 0.4803}, {""pay_month"": ""2026-05"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 1226814.67, ""sales_ratio"": 0.301}, {""pay_month"": ""2026-05"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 461329.11, ""sales_ratio"": 0.1132}, {""pay_month"": ""2026-05"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 3509041.24, ""sales_ratio"": 0.4515}, {""pay_month"": ""2026-05"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 2678069.04, ""sales_ratio"": 0.3445}, {""pay_month"": ""2026-05"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 820157.29, ""sales_ratio"": 0.1055}, {""pay_month"": ""2026-06"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 3958928.63, ""sales_ratio"": 0.481}, {""pay_month"": ""2026-06"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 2683080.37, ""sales_ratio"": 0.326}, {""pay_month"": ""2026-06"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 804417.48, ""sales_ratio"": 0.0977}, {""pay_month"": ""2026-06"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 2861336.15, ""sales_ratio"": 0.4547}, {""pay_month"": ""2026-06"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 2100413.41, ""sales_ratio"": 0.3338}, {""pay_month"": ""2026-06"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 678036.18, ""sales_ratio"": 0.1078}, {""pay_month"": ""2026-06"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 3737949.79, ""sales_ratio"": 0.476}, {""pay_month"": ""2026-06"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 2560843.16, ""sales_ratio"": 0.3261}, {""pay_month"": ""2026-06"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 787098.92, ""sales_ratio"": 0.1002}, {""pay_month"": ""2026-06"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 3769308.6, ""sales_ratio"": 0.4679}, {""pay_month"": ""2026-06"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 2658002.76, ""sales_ratio"": 0.3299}, {""pay_month"": ""2026-06"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 809505.84, ""sales_ratio"": 0.1005}, {""pay_month"": ""2026-06"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 3689531.22, ""sales_ratio"": 0.4723}, {""pay_month"": ""2026-06"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 2566974.9, ""sales_ratio"": 0.3286}, {""pay_month"": ""2026-06"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 788439.17, ""sales_ratio"": 0.1009}, {""pay_month"": ""2026-07"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 2142893.52, ""sales_ratio"": 0.4459}, {""pay_month"": ""2026-07"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 1707842.55, ""sales_ratio"": 0.3554}, {""pay_month"": ""2026-07"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 497328.08, ""sales_ratio"": 0.1035}, {""pay_month"": ""2026-07"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 2303151.09, ""sales_ratio"": 0.4613}, {""pay_month"": ""2026-07"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1689020.41, ""sales_ratio"": 0.3383}, {""pay_month"": ""2026-07"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 511551.87, ""sales_ratio"": 0.1025}, {""pay_month"": ""2026-07"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 2837183.71, ""sales_ratio"": 0.4694}, {""pay_month"": ""2026-07"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 2000654.15, ""sales_ratio"": 0.331}, {""pay_month"": ""2026-07"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 610452.82, ""sales_ratio"": 0.101}, {""pay_month"": ""2026-07"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 2816567.02, ""sales_ratio"": 0.4741}, {""pay_month"": ""2026-07"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 1956610.63, ""sales_ratio"": 0.3293}, {""pay_month"": ""2026-07"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 595486.24, ""sales_ratio"": 0.1002}, {""pay_month"": ""2026-07"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 2799264.24, ""sales_ratio"": 0.4671}, {""pay_month"": ""2026-07"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 2027159.69, ""sales_ratio"": 0.3382}, {""pay_month"": ""2026-07"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 594019.27, ""sales_ratio"": 0.0991}, {""pay_month"": ""2026-08"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 2296103.14, ""sales_ratio"": 0.4876}, {""pay_month"": ""2026-08"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 1479612.08, ""sales_ratio"": 0.3142}, {""pay_month"": ""2026-08"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 489889.63, ""sales_ratio"": 0.104}, {""pay_month"": ""2026-08"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 1867703.2, ""sales_ratio"": 0.4549}, {""pay_month"": ""2026-08"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1400994.84, ""sales_ratio"": 0.3412}, {""pay_month"": ""2026-08"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 427243.79, ""sales_ratio"": 0.1041}, {""pay_month"": ""2026-08"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 2298232.52, ""sales_ratio"": 0.4545}, {""pay_month"": ""2026-08"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 1828627.16, ""sales_ratio"": 0.3616}, {""pay_month"": ""2026-08"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 464899.43, ""sales_ratio"": 0.0919}, {""pay_month"": ""2026-08"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 2032334.95, ""sales_ratio"": 0.4478}, {""pay_month"": ""2026-08"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 1571914.51, ""sales_ratio"": 0.3463}, {""pay_month"": ""2026-08"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 481958.35, ""sales_ratio"": 0.1062}, {""pay_month"": ""2026-08"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 2181062.58, ""sales_ratio"": 0.4671}, {""pay_month"": ""2026-08"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 1564383.83, ""sales_ratio"": 0.335}, {""pay_month"": ""2026-08"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 478880.13, ""sales_ratio"": 0.1026}, {""pay_month"": ""2026-09"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 2241657.73, ""sales_ratio"": 0.4744}, {""pay_month"": ""2026-09"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 1552205.07, ""sales_ratio"": 0.3285}, {""pay_month"": ""2026-09"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 472326.9, ""sales_ratio"": 0.1}, {""pay_month"": ""2026-09"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 1717215.19, ""sales_ratio"": 0.4543}, {""pay_month"": ""2026-09"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1282550.35, ""sales_ratio"": 0.3393}, {""pay_month"": ""2026-09"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 379039.49, ""sales_ratio"": 0.1003}, {""pay_month"": ""2026-09"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 2077121.93, ""sales_ratio"": 0.4396}, {""pay_month"": ""2026-09"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 1658266.72, ""sales_ratio"": 0.3509}, {""pay_month"": ""2026-09"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 519288.25, ""sales_ratio"": 0.1099}, {""pay_month"": ""2026-09"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 2279578.52, ""sales_ratio"": 0.4658}, {""pay_month"": ""2026-09"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 1640133.76, ""sales_ratio"": 0.3352}, {""pay_month"": ""2026-09"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 497743.4, ""sales_ratio"": 0.1017}, {""pay_month"": ""2026-09"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 2301629.83, ""sales_ratio"": 0.4762}, {""pay_month"": ""2026-09"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 1587562.46, ""sales_ratio"": 0.3285}, {""pay_month"": ""2026-09"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 486123.16, ""sales_ratio"": 0.1006}, {""pay_month"": ""2026-10"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 2181821.45, ""sales_ratio"": 0.4774}, {""pay_month"": ""2026-10"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 1499923.95, ""sales_ratio"": 0.3282}, {""pay_month"": ""2026-10"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 466982.65, ""sales_ratio"": 0.1022}, {""pay_month"": ""2026-10"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 2299427.11, ""sales_ratio"": 0.4825}, {""pay_month"": ""2026-10"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 1553103.4, ""sales_ratio"": 0.3259}, {""pay_month"": ""2026-10"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 475441.14, ""sales_ratio"": 0.0998}, {""pay_month"": ""2026-10"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 2673435.84, ""sales_ratio"": 0.4784}, {""pay_month"": ""2026-10"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 1838968.38, ""sales_ratio"": 0.3291}, {""pay_month"": ""2026-10"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 536009.36, ""sales_ratio"": 0.0959}, {""pay_month"": ""2026-10"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 1700103.15, ""sales_ratio"": 0.4498}, {""pay_month"": ""2026-10"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 1281087.42, ""sales_ratio"": 0.339}, {""pay_month"": ""2026-10"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 419406.03, ""sales_ratio"": 0.111}, {""pay_month"": ""2026-10"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 2462793.84, ""sales_ratio"": 0.4469}, {""pay_month"": ""2026-10"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 1901906.1, ""sales_ratio"": 0.3452}, {""pay_month"": ""2026-10"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 579474.48, ""sales_ratio"": 0.1052}, {""pay_month"": ""2026-11"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 3144826.99, ""sales_ratio"": 0.4436}, {""pay_month"": ""2026-11"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 2478405.7, ""sales_ratio"": 0.3496}, {""pay_month"": ""2026-11"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 746094.32, ""sales_ratio"": 0.1052}, {""pay_month"": ""2026-11"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 3207605.64, ""sales_ratio"": 0.4444}, {""pay_month"": ""2026-11"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 2591195.45, ""sales_ratio"": 0.359}, {""pay_month"": ""2026-11"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 715245.62, ""sales_ratio"": 0.0991}, {""pay_month"": ""2026-11"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 3990705.95, ""sales_ratio"": 0.4703}, {""pay_month"": ""2026-11"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 2833627.74, ""sales_ratio"": 0.3339}, {""pay_month"": ""2026-11"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 869683.34, ""sales_ratio"": 0.1025}, {""pay_month"": ""2026-11"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 3782522.35, ""sales_ratio"": 0.4498}, {""pay_month"": ""2026-11"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 2893324.23, ""sales_ratio"": 0.3441}, {""pay_month"": ""2026-11"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 874634.69, ""sales_ratio"": 0.104}, {""pay_month"": ""2026-11"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 3735215.61, ""sales_ratio"": 0.458}, {""pay_month"": ""2026-11"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 2671474.26, ""sales_ratio"": 0.3276}, {""pay_month"": ""2026-11"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 872944.73, ""sales_ratio"": 0.107}, {""pay_month"": ""2026-12"", ""region"": ""华东"", ""category_level1"": ""手机数码"", ""category_sales"": 3684559.44, ""sales_ratio"": 0.4601}, {""pay_month"": ""2026-12"", ""region"": ""华东"", ""category_level1"": ""家用电器"", ""category_sales"": 2771312.66, ""sales_ratio"": 0.346}, {""pay_month"": ""2026-12"", ""region"": ""华东"", ""category_level1"": ""运动户外"", ""category_sales"": 785300.67, ""sales_ratio"": 0.0981}, {""pay_month"": ""2026-12"", ""region"": ""华中"", ""category_level1"": ""手机数码"", ""category_sales"": 3725141.35, ""sales_ratio"": 0.4695}, {""pay_month"": ""2026-12"", ""region"": ""华中"", ""category_level1"": ""家用电器"", ""category_sales"": 2580909.83, ""sales_ratio"": 0.3253}, {""pay_month"": ""2026-12"", ""region"": ""华中"", ""category_level1"": ""运动户外"", ""category_sales"": 830794.1, ""sales_ratio"": 0.1047}, {""pay_month"": ""2026-12"", ""region"": ""华北"", ""category_level1"": ""手机数码"", ""category_sales"": 3843974.84, ""sales_ratio"": 0.4732}, {""pay_month"": ""2026-12"", ""region"": ""华北"", ""category_level1"": ""家用电器"", ""category_sales"": 2630402.6, ""sales_ratio"": 0.3238}, {""pay_month"": ""2026-12"", ""region"": ""华北"", ""category_level1"": ""运动户外"", ""category_sales"": 837775.6, ""sales_ratio"": 0.1031}, {""pay_month"": ""2026-12"", ""region"": ""华南"", ""category_level1"": ""手机数码"", ""category_sales"": 3707960.13, ""sales_ratio"": 0.4684}, {""pay_month"": ""2026-12"", ""region"": ""华南"", ""category_level1"": ""家用电器"", ""category_sales"": 2622239.95, ""sales_ratio"": 0.3312}, {""pay_month"": ""2026-12"", ""region"": ""华南"", ""category_level1"": ""运动户外"", ""category_sales"": 820863.36, ""sales_ratio"": 0.1037}, {""pay_month"": ""2026-12"", ""region"": ""华西"", ""category_level1"": ""手机数码"", ""category_sales"": 3789830.1, ""sales_ratio"": 0.467}, {""pay_month"": ""2026-12"", ""region"": ""华西"", ""category_level1"": ""家用电器"", ""category_sales"": 2745223.4, ""sales_ratio"": 0.3383}, {""pay_month"": ""2026-12"", ""region"": ""华西"", ""category_level1"": ""运动户外"", ""category_sales"": 805974.83, ""sales_ratio"": 0.0993}]","180","EXECUTED","REVIEW_REQUIRED","0","2","4008.01","15755.83","8702","","业务口径存在歧义，需人工观察/复核，不自动判分。","是",""
+"v3_029","那这些类目相比2025年同期增长了多少？","T1 用户: 2026年各大区销售额排名前三的商品类目分别是什么？ | T1 助手: 查询完成，返回 15 行 | T2 用户: 那这些类目相比2025年同期增长了多少？ | T2 助手: 查询完成，返回 15 行","高级分析","L3","2026年各大区销售额排名前三的商品类目（华东-手机数码、华东-家用电器、华东-运动户外、华中-手机数码、华中-家用电器、华中-运动户外、华北-手机数码、华北-家用电器、华北-运动户外、华南-手机数码、华南-家用电器、华南-运动户外、华西-手机数码、华西-家用电器、华西-运动户外）相比2025年同期的销售额增长了多少？","query_database","dim_product、dim_store、dim_user、fact_order、fact_order_detail","dim_product.category_level1、dim_product.category_level2、fact_order_detail.total_sales_amount、dim_store.region、fact_order_detail.unit_price、dim_product.market_price、fact_order.original_amount、fact_order_detail.gross_profit、dim_product.product_id、dim_product.product_name、fact_order.pay_amount、fact_order_detail.buy_quantity、fact_order.total_item_quantity、fact_order.total_sku_count、fact_order_detail.total_cost_amount、dim_store.channel_type、dim_product.brand、fact_order_detail.product_id、fact_order.order_status、fact_order.order_sn、dim_product.cost_price、dim_user.city、dim_user.province、dim_user.user_level、dim_user.register_channel","fact_order.user_id=dim_user.user_id；fact_order.store_id=dim_store.store_id；fact_order_detail.order_sn=fact_order.order_sn；fact_order_detail.product_id=dim_product.product_id","WITH fixed_combos AS (
+    SELECT '华东' AS region, '手机数码' AS category_level1
+    UNION ALL SELECT '华东', '家用电器'
+    UNION ALL SELECT '华东', '运动户外'
+    UNION ALL SELECT '华中', '手机数码'
+    UNION ALL SELECT '华中', '家用电器'
+    UNION ALL SELECT '华中', '运动户外'
+    UNION ALL SELECT '华北', '手机数码'
+    UNION ALL SELECT '华北', '家用电器'
+    UNION ALL SELECT '华北', '运动户外'
+    UNION ALL SELECT '华南', '手机数码'
+    UNION ALL SELECT '华南', '家用电器'
+    UNION ALL SELECT '华南', '运动户外'
+    UNION ALL SELECT '华西', '手机数码'
+    UNION ALL SELECT '华西', '家用电器'
+    UNION ALL SELECT '华西', '运动户外'
+),
+sales AS (
+    SELECT
+        ds.region,
+        dp.category_level1,
+        SUM(CASE WHEN fo.pay_time >= '2026-01-01' AND fo.pay_time < '2027-01-01' THEN fod.total_sales_amount ELSE 0 END) AS sales_2026,
+        SUM(CASE WHEN fo.pay_time >= '2025-01-01' AND fo.pay_time < '2026-01-01' THEN fod.total_sales_amount ELSE 0 END) AS sales_2025
+    FROM fact_order_detail fod
+    INNER JOIN fact_order fo ON fod.order_sn = fo.order_sn
+    INNER JOIN dim_product dp ON fod.product_id = dp.product_id
+    INNER JOIN dim_store ds ON fo.store_id = ds.store_id
+    INNER JOIN fixed_combos fc ON ds.region = fc.region AND dp.category_level1 = fc.category_level1
+    WHERE fo.order_status = '已完成'
+      AND fo.pay_time >= '2025-01-01'
+      AND fo.pay_time < '2027-01-01'
+    GROUP BY ds.region, dp.category_level1
+)
+SELECT
+    fc.region AS `大区`,
+    fc.category_level1 AS `商品类目`,
+    ROUND(COALESCE(s.sales_2026, 0), 2) AS `2026年销售额`,
+    ROUND(COALESCE(s.sales_2025, 0), 2) AS `2025年同期销售额`,
+    ROUND(COALESCE(s.sales_2026, 0) - COALESCE(s.sales_2025, 0), 2) AS `同比增长额`,
+    ROUND((COALESCE(s.sales_2026, 0) - COALESCE(s.sales_2025, 0)) / NULLIF(COALESCE(s.sales_2025, 0), 0) * 100, 2) AS `同比增长率(%)`
+FROM fixed_combos fc
+LEFT JOIN sales s ON fc.region = s.region AND fc.category_level1 = s.category_level1
+ORDER BY fc.region, COALESCE(s.sales_2026, 0) DESC, fc.category_level1","WITH fixed_combos AS (
+    SELECT '华东' AS region, '手机数码' AS category_level1
+    UNION ALL SELECT '华东', '家用电器'
+    UNION ALL SELECT '华东', '运动户外'
+    UNION ALL SELECT '华中', '手机数码'
+    UNION ALL SELECT '华中', '家用电器'
+    UNION ALL SELECT '华中', '运动户外'
+    UNION ALL SELECT '华北', '手机数码'
+    UNION ALL SELECT '华北', '家用电器'
+    UNION ALL SELECT '华北', '运动户外'
+    UNION ALL SELECT '华南', '手机数码'
+    UNION ALL SELECT '华南', '家用电器'
+    UNION ALL SELECT '华南', '运动户外'
+    UNION ALL SELECT '华西', '手机数码'
+    UNION ALL SELECT '华西', '家用电器'
+    UNION ALL SELECT '华西', '运动户外'
+),
+sales AS (
+    SELECT
+        ds.region,
+        dp.category_level1,
+        SUM(CASE WHEN fo.pay_time >= '2026-01-01' AND fo.pay_time < '2027-01-01' THEN fod.total_sales_amount ELSE 0 END) AS sales_2026,
+        SUM(CASE WHEN fo.pay_time >= '2025-01-01' AND fo.pay_time < '2026-01-01' THEN fod.total_sales_amount ELSE 0 END) AS sales_2025
+    FROM fact_order_detail fod
+    INNER JOIN fact_order fo ON fod.order_sn = fo.order_sn
+    INNER JOIN dim_product dp ON fod.product_id = dp.product_id
+    INNER JOIN dim_store ds ON fo.store_id = ds.store_id
+    INNER JOIN fixed_combos fc ON ds.region = fc.region AND dp.category_level1 = fc.category_level1
+    WHERE fo.order_status = '已完成'
+      AND fo.pay_time >= '2025-01-01'
+      AND fo.pay_time < '2027-01-01'
+    GROUP BY ds.region, dp.category_level1
+)
+SELECT
+    fc.region AS `大区`,
+    fc.category_level1 AS `商品类目`,
+    ROUND(COALESCE(s.sales_2026, 0), 2) AS `2026年销售额`,
+    ROUND(COALESCE(s.sales_2025, 0), 2) AS `2025年同期销售额`,
+    ROUND(COALESCE(s.sales_2026, 0) - COALESCE(s.sales_2025, 0), 2) AS `同比增长额`,
+    ROUND((COALESCE(s.sales_2026, 0) - COALESCE(s.sales_2025, 0)) / NULLIF(COALESCE(s.sales_2025, 0), 0) * 100, 2) AS `同比增长率(%)`
+FROM fixed_combos fc
+LEFT JOIN sales s ON fc.region = s.region AND fc.category_level1 = s.category_level1
+ORDER BY fc.region, COALESCE(s.sales_2026, 0) DESC, fc.category_level1","[{""大区"": ""华东"", ""商品类目"": ""手机数码"", ""2026年销售额"": 30746874.04, ""2025年同期销售额"": 34295264.71, ""同比增长额"": -3548390.67, ""同比增长率(%)"": -10.35}, {""大区"": ""华东"", ""商品类目"": ""家用电器"", ""2026年销售额"": 22013827.1, ""2025年同期销售额"": 24615256.97, ""同比增长额"": -2601429.87, ""同比增长率(%)"": -10.57}, {""大区"": ""华东"", ""商品类目"": ""运动户外"", ""2026年销售额"": 6678636.66, ""2025年同期销售额"": 7469480.13, ""同比增长额"": -790843.47, ""同比增长率(%)"": -10.59}, {""大区"": ""华中"", ""商品类目"": ""手机数码"", ""2026年销售额"": 27656063.86, ""2025年同期销售额"": 28139116.97, ""同比增长额"": -483053.11, ""同比增长率(%)"": -1.72}, {""大区"": ""华中"", ""商品类目"": ""家用电器"", ""2026年销售额"": 20584974.83, ""2025年同期销售额"": 20888746.58, ""同比增长额"": -303771.75, ""同比增长率(%)"": -1.45}, {""大区"": ""华中"", ""商品类目"": ""运动户外"", ""2026年销售额"": 6287759.71, ""2025年同期销售额"": 6369843.39, ""同比增长额"": -82083.68, ""同比增长率(%)"": -1.29}, {""大区"": ""华北"", ""商品类目"": ""手机数码"", ""2026年销售额"": 33373371.36, ""2025年同期销售额"": 34013816.06, ""同比增长额"": -640444.7, ""同比增长率(%)"": -1.88}, {""大区"": ""华北"", ""商品类目"": ""家用电器"", ""2026年销售额"": 24706534.61, ""2025年同期销售额"": 25117488.49, ""同比增长额"": -410953.88, ""同比增长率(%)"": -1.64}, {""大区"": ""华北"", ""商品类目"": ""运动户外"", ""2026年销售额"": 7487692.18, ""2025年同期销售额"": 7563375.44, ""同比增长额"": -75683.26, ""同比增长率(%)"": -1.0}, {""大区"": ""华南"", ""商品类目"": ""手机数码"", ""2026年销售额"": 31178604.6, ""2025年同期销售额"": 33831906.19, ""同比增长额"": -2653301.59, ""同比增长率(%)"": -7.84}, {""大区"": ""华南"", ""商品类目"": ""家用电器"", ""2026年销售额"": 22320387.41, ""2025年同期销售额"": 24432446.86, ""同比增长额"": -2112059.45, ""同比增长率(%)"": -8.64}, {""大区"": ""华南"", ""商品类目"": ""运动户外"", ""2026年销售额"": 6967579.41, ""2025年同期销售额"": 7543156.43, ""同比增长额"": -575577.02, ""同比增长率(%)"": -7.63}, {""大区"": ""华西"", ""商品类目"": ""手机数码"", ""2026年销售额"": 33532648.08, ""2025年同期销售额"": 34098699.43, ""同比增长额"": -566051.35, ""同比增长率(%)"": -1.66}, {""大区"": ""华西"", ""商品类目"": ""家用电器"", ""2026年销售额"": 24489013.72, ""2025年同期销售额"": 24609226.1, ""同比增长额"": -120212.38, ""同比增长率(%)"": -0.49}, {""大区"": ""华西"", ""商品类目"": ""运动户外"", ""2026年销售额"": 7448324.39, ""2025年同期销售额"": 7559318.35, ""同比增长额"": -110993.96, ""同比增长率(%)"": -1.47}]","15","EXECUTED","REVIEW_REQUIRED","0","5","6117.48","63005.64","22547","","业务口径存在歧义，需人工观察/复核，不自动判分。","是",""
+"v3_030","2026年各大区钻石会员参与不同促销类型购买各一级商品的销售额分别是多少？请按大区、促销类型、销售额从高到低排列。","T1 用户: 2026年各大区钻石会员参与不同促销类型购买各一级商品的销售额分别是多少？请按大区、促销类型、销售额从高到低排列。 | T1 助手: 查询完成，返回 100 行","极限能力","L4","2026年各大区钻石会员参与不同促销类型购买各一级商品的销售额分别是多少？请按大区、促销类型、销售额从高到低排列。","query_database","dim_product、dim_promotion、dim_store、dim_user、fact_order、fact_order_detail","fact_order_detail.total_sales_amount、dim_product.category_level2、dim_store.region、dim_promotion.promo_type、fact_order.promo_id、dim_store.channel_type、dim_product.category_level1、fact_order_detail.unit_price、dim_promotion.discount_rate、dim_user.user_level、dim_product.market_price、fact_order.discount_amount、fact_order_detail.buy_quantity、fact_order.original_amount、fact_order_detail.gross_profit、dim_product.product_id、dim_user.gender、dim_product.product_name、fact_order.pay_amount、fact_order.total_item_quantity、fact_order.total_sku_count、fact_order_detail.total_cost_amount、dim_product.brand、dim_user.register_channel、dim_promotion.promo_name、fact_order.user_id、dim_promotion.promo_id、fact_order_detail.product_id、fact_order.pay_time、dim_product.cost_price、dim_user.city、dim_user.province、fact_order.store_id、fact_order_detail.unit_cost、dim_user.created_time、fact_order.order_sn、dim_user.user_id","fact_order.user_id=dim_user.user_id；fact_order.store_id=dim_store.store_id；fact_order.promo_id=dim_promotion.promo_id；fact_order_detail.order_sn=fact_order.order_sn；fact_order_detail.product_id=dim_product.product_id","SELECT
+    ds.region AS 大区,
+    dp.promo_type AS 促销类型,
+    prod.category_level1 AS 一级类目,
+    SUM(fod.total_sales_amount) AS 销售额
+FROM fact_order_detail fod
+JOIN fact_order fo
+    ON fod.order_sn = fo.order_sn
+JOIN dim_user du
+    ON fo.user_id = du.user_id
+LEFT JOIN dim_store ds
+    ON fo.store_id = ds.store_id
+LEFT JOIN dim_promotion dp
+    ON fo.promo_id = dp.promo_id
+LEFT JOIN dim_product prod
+    ON fod.product_id = prod.product_id
+WHERE fo.order_status = '已完成'
+  AND du.user_level = '钻石会员'
+  AND fo.pay_time >= '2026-01-01'
+  AND fo.pay_time < '2027-01-01'
+GROUP BY
+    ds.region,
+    dp.promo_type,
+    prod.category_level1
+ORDER BY
+    ds.region ASC,
+    dp.promo_type ASC,
+    销售额 DESC,
+    prod.category_level1 ASC","SELECT
+    ds.region AS 大区,
+    dp.promo_type AS 促销类型,
+    prod.category_level1 AS 一级类目,
+    SUM(fod.total_sales_amount) AS 销售额
+FROM fact_order_detail fod
+JOIN fact_order fo
+    ON fod.order_sn = fo.order_sn
+JOIN dim_user du
+    ON fo.user_id = du.user_id
+LEFT JOIN dim_store ds
+    ON fo.store_id = ds.store_id
+LEFT JOIN dim_promotion dp
+    ON fo.promo_id = dp.promo_id
+LEFT JOIN dim_product prod
+    ON fod.product_id = prod.product_id
+WHERE fo.order_status = '已完成'
+  AND du.user_level = '钻石会员'
+  AND fo.pay_time >= '2026-01-01'
+  AND fo.pay_time < '2027-01-01'
+GROUP BY
+    ds.region,
+    dp.promo_type,
+    prod.category_level1
+ORDER BY
+    ds.region ASC,
+    dp.promo_type ASC,
+    销售额 DESC,
+    prod.category_level1 ASC","[{""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""手机数码"", ""销售额"": 168663.12}, {""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""家用电器"", ""销售额"": 99073.83}, {""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""运动户外"", ""销售额"": 34417.64}, {""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""服装服饰"", ""销售额"": 25991.38}, {""大区"": ""华东"", ""促销类型"": ""无优惠"", ""一级类目"": ""食品饮料"", ""销售额"": 6214.29}, {""大区"": ""华东"", ""促销类型"": ""满减券"", ""一级类目"": ""手机数码"", ""销售额"": 339240.7}, {""大区"": ""华东"", ""促销类型"": ""满减券"", ""一级类目"": ""家用电器"", ""销售额"": 250610.33}, {""大区"": ""华东"", ""促销类型"": ""满减券"", ""一级类目"": ""运动户外"", ""销售额"": 83347.95}, {""大区"": ""华东"", ""促销类型"": ""满减券"", ""一级类目"": ""服装服饰"", ""销售额"": 55971.22}, {""大区"": ""华东"", ""促销类型"": ""满减券"", ""一级类目"": ""食品饮料"", ""销售额"": 13507.3}, {""大区"": ""华东"", ""促销类型"": ""直降打折"", ""一级类目"": ""手机数码"", ""销售额"": 313575.21}, {""大区"": ""华东"", ""促销类型"": ""直降打折"", ""一级类目"": ""家用电器"", ""销售额"": 240115.58}, {""大区"": ""华东"", ""促销类型"": ""直降打折"", ""一级类目"": ""运动户外"", ""销售额"": 68378.45}, {""大区"": ""华东"", ""促销类型"": ""直降打折"", ""一级类目"": ""服装服饰"", ""销售额"": 53411.88}, {""大区"": ""华东"", ""促销类型"": ""直降打折"", ""一级类目"": ""食品饮料"", ""销售额"": 12623.11}, {""大区"": ""华东"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""手机数码"", ""销售额"": 116898.0}, {""大区"": ""华东"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""家用电器"", ""销售额"": 65630.26}, {""大区"": ""华东"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""运动户外"", ""销售额"": 21846.33}, {""大区"": ""华东"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""服装服饰"", ""销售额"": 20248.64}, {""大区"": ""华东"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""食品饮料"", ""销售额"": 4424.14}, {""大区"": ""华中"", ""促销类型"": ""无优惠"", ""一级类目"": ""手机数码"", ""销售额"": 179383.37}, {""大区"": ""华中"", ""促销类型"": ""无优惠"", ""一级类目"": ""家用电器"", ""销售额"": 111574.97}, {""大区"": ""华中"", ""促销类型"": ""无优惠"", ""一级类目"": ""运动户外"", ""销售额"": 34026.93}, {""大区"": ""华中"", ""促销类型"": ""无优惠"", ""一级类目"": ""服装服饰"", ""销售额"": 26654.39}, {""大区"": ""华中"", ""促销类型"": ""无优惠"", ""一级类目"": ""食品饮料"", ""销售额"": 5369.94}, {""大区"": ""华中"", ""促销类型"": ""满减券"", ""一级类目"": ""手机数码"", ""销售额"": 324302.53}, {""大区"": ""华中"", ""促销类型"": ""满减券"", ""一级类目"": ""家用电器"", ""销售额"": 280376.06}, {""大区"": ""华中"", ""促销类型"": ""满减券"", ""一级类目"": ""运动户外"", ""销售额"": 96046.89}, {""大区"": ""华中"", ""促销类型"": ""满减券"", ""一级类目"": ""服装服饰"", ""销售额"": 61695.82}, {""大区"": ""华中"", ""促销类型"": ""满减券"", ""一级类目"": ""食品饮料"", ""销售额"": 12859.75}, {""大区"": ""华中"", ""促销类型"": ""直降打折"", ""一级类目"": ""手机数码"", ""销售额"": 364285.19}, {""大区"": ""华中"", ""促销类型"": ""直降打折"", ""一级类目"": ""家用电器"", ""销售额"": 286779.83}, {""大区"": ""华中"", ""促销类型"": ""直降打折"", ""一级类目"": ""运动户外"", ""销售额"": 78618.95}, {""大区"": ""华中"", ""促销类型"": ""直降打折"", ""一级类目"": ""服装服饰"", ""销售额"": 72651.67}, {""大区"": ""华中"", ""促销类型"": ""直降打折"", ""一级类目"": ""食品饮料"", ""销售额"": 14346.08}, {""大区"": ""华中"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""手机数码"", ""销售额"": 129840.59}, {""大区"": ""华中"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""家用电器"", ""销售额"": 88636.38}, {""大区"": ""华中"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""运动户外"", ""销售额"": 33904.22}, {""大区"": ""华中"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""服装服饰"", ""销售额"": 24793.23}, {""大区"": ""华中"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""食品饮料"", ""销售额"": 6008.29}, {""大区"": ""华北"", ""促销类型"": ""无优惠"", ""一级类目"": ""手机数码"", ""销售额"": 147761.26}, {""大区"": ""华北"", ""促销类型"": ""无优惠"", ""一级类目"": ""家用电器"", ""销售额"": 136061.44}, {""大区"": ""华北"", ""促销类型"": ""无优惠"", ""一级类目"": ""运动户外"", ""销售额"": 39909.05}, {""大区"": ""华北"", ""促销类型"": ""无优惠"", ""一级类目"": ""服装服饰"", ""销售额"": 29516.08}, {""大区"": ""华北"", ""促销类型"": ""无优惠"", ""一级类目"": ""食品饮料"", ""销售额"": 6253.65}, {""大区"": ""华北"", ""促销类型"": ""满减券"", ""一级类目"": ""手机数码"", ""销售额"": 477400.32}, {""大区"": ""华北"", ""促销类型"": ""满减券"", ""一级类目"": ""家用电器"", ""销售额"": 416331.3}, {""大区"": ""华北"", ""促销类型"": ""满减券"", ""一级类目"": ""运动户外"", ""销售额"": 140446.29}, {""大区"": ""华北"", ""促销类型"": ""满减券"", ""一级类目"": ""服装服饰"", ""销售额"": 102409.27}, {""大区"": ""华北"", ""促销类型"": ""满减券"", ""一级类目"": ""食品饮料"", ""销售额"": 20114.99}, {""大区"": ""华北"", ""促销类型"": ""直降打折"", ""一级类目"": ""手机数码"", ""销售额"": 592285.08}, {""大区"": ""华北"", ""促销类型"": ""直降打折"", ""一级类目"": ""家用电器"", ""销售额"": 442616.92}, {""大区"": ""华北"", ""促销类型"": ""直降打折"", ""一级类目"": ""运动户外"", ""销售额"": 132216.58}, {""大区"": ""华北"", ""促销类型"": ""直降打折"", ""一级类目"": ""服装服饰"", ""销售额"": 83193.49}, {""大区"": ""华北"", ""促销类型"": ""直降打折"", ""一级类目"": ""食品饮料"", ""销售额"": 19744.87}, {""大区"": ""华北"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""家用电器"", ""销售额"": 149951.67}, {""大区"": ""华北"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""手机数码"", ""销售额"": 127432.26}, {""大区"": ""华北"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""运动户外"", ""销售额"": 34636.9}, {""大区"": ""华北"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""服装服饰"", ""销售额"": 27371.66}, {""大区"": ""华北"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""食品饮料"", ""销售额"": 4647.61}, {""大区"": ""华南"", ""促销类型"": ""无优惠"", ""一级类目"": ""手机数码"", ""销售额"": 202348.25}, {""大区"": ""华南"", ""促销类型"": ""无优惠"", ""一级类目"": ""家用电器"", ""销售额"": 123455.47}, {""大区"": ""华南"", ""促销类型"": ""无优惠"", ""一级类目"": ""运动户外"", ""销售额"": 45965.89}, {""大区"": ""华南"", ""促销类型"": ""无优惠"", ""一级类目"": ""服装服饰"", ""销售额"": 20669.56}, {""大区"": ""华南"", ""促销类型"": ""无优惠"", ""一级类目"": ""食品饮料"", ""销售额"": 6322.51}, {""大区"": ""华南"", ""促销类型"": ""满减券"", ""一级类目"": ""手机数码"", ""销售额"": 464581.15}, {""大区"": ""华南"", ""促销类型"": ""满减券"", ""一级类目"": ""家用电器"", ""销售额"": 289214.11}, {""大区"": ""华南"", ""促销类型"": ""满减券"", ""一级类目"": ""运动户外"", ""销售额"": 104534.82}, {""大区"": ""华南"", ""促销类型"": ""满减券"", ""一级类目"": ""服装服饰"", ""销售额"": 78703.06}, {""大区"": ""华南"", ""促销类型"": ""满减券"", ""一级类目"": ""食品饮料"", ""销售额"": 15520.65}, {""大区"": ""华南"", ""促销类型"": ""直降打折"", ""一级类目"": ""手机数码"", ""销售额"": 354703.86}, {""大区"": ""华南"", ""促销类型"": ""直降打折"", ""一级类目"": ""家用电器"", ""销售额"": 297172.06}, {""大区"": ""华南"", ""促销类型"": ""直降打折"", ""一级类目"": ""运动户外"", ""销售额"": 88691.01}, {""大区"": ""华南"", ""促销类型"": ""直降打折"", ""一级类目"": ""服装服饰"", ""销售额"": 79452.5}, {""大区"": ""华南"", ""促销类型"": ""直降打折"", ""一级类目"": ""食品饮料"", ""销售额"": 15458.58}, {""大区"": ""华南"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""手机数码"", ""销售额"": 116798.26}, {""大区"": ""华南"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""家用电器"", ""销售额"": 94025.79}, {""大区"": ""华南"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""运动户外"", ""销售额"": 22534.52}, {""大区"": ""华南"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""服装服饰"", ""销售额"": 21592.43}, {""大区"": ""华南"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""食品饮料"", ""销售额"": 5139.34}, {""大区"": ""华西"", ""促销类型"": ""无优惠"", ""一级类目"": ""手机数码"", ""销售额"": 171842.72}, {""大区"": ""华西"", ""促销类型"": ""无优惠"", ""一级类目"": ""家用电器"", ""销售额"": 112586.83}, {""大区"": ""华西"", ""促销类型"": ""无优惠"", ""一级类目"": ""运动户外"", ""销售额"": 43603.89}, {""大区"": ""华西"", ""促销类型"": ""无优惠"", ""一级类目"": ""服装服饰"", ""销售额"": 34634.6}, {""大区"": ""华西"", ""促销类型"": ""无优惠"", ""一级类目"": ""食品饮料"", ""销售额"": 6418.35}, {""大区"": ""华西"", ""促销类型"": ""满减券"", ""一级类目"": ""手机数码"", ""销售额"": 349768.48}, {""大区"": ""华西"", ""促销类型"": ""满减券"", ""一级类目"": ""家用电器"", ""销售额"": 324273.82}, {""大区"": ""华西"", ""促销类型"": ""满减券"", ""一级类目"": ""运动户外"", ""销售额"": 71959.16}, {""大区"": ""华西"", ""促销类型"": ""满减券"", ""一级类目"": ""服装服饰"", ""销售额"": 63692.69}, {""大区"": ""华西"", ""促销类型"": ""满减券"", ""一级类目"": ""食品饮料"", ""销售额"": 12733.61}, {""大区"": ""华西"", ""促销类型"": ""直降打折"", ""一级类目"": ""手机数码"", ""销售额"": 337782.55}, {""大区"": ""华西"", ""促销类型"": ""直降打折"", ""一级类目"": ""家用电器"", ""销售额"": 336217.73}, {""大区"": ""华西"", ""促销类型"": ""直降打折"", ""一级类目"": ""运动户外"", ""销售额"": 75900.14}, {""大区"": ""华西"", ""促销类型"": ""直降打折"", ""一级类目"": ""服装服饰"", ""销售额"": 71257.61}, {""大区"": ""华西"", ""促销类型"": ""直降打折"", ""一级类目"": ""食品饮料"", ""销售额"": 13000.58}, {""大区"": ""华西"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""手机数码"", ""销售额"": 126696.83}, {""大区"": ""华西"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""家用电器"", ""销售额"": 72784.67}, {""大区"": ""华西"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""运动户外"", ""销售额"": 33820.36}, {""大区"": ""华西"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""服装服饰"", ""销售额"": 21947.98}, {""大区"": ""华西"", ""促销类型"": ""秒杀促销"", ""一级类目"": ""食品饮料"", ""销售额"": 3670.41}]","100","EXECUTED","NOT_EVALUATED","0","2","6884.67","13473.83","8063","","","否",""

@@ -20,9 +20,21 @@ class SQLReferenceError(ValueError):
     """候选 Schema、值或 Join 约束失败，可交给 SQL 纠错。"""
 
 
+class MetricResolutionError(ValueError):
+    """指标计算口径不兼容或存在业务歧义，禁止生成猜测性 SQL。"""
+
+
+class QuerySemanticAmbiguityError(ValueError):
+    """用户查询语义存在未消除歧义，禁止进入反复纠错猜测。"""
+
+
 def classify_sql_error(exc: Exception) -> str:
     if isinstance(exc, SQLSafetyError):
         return "safety"
+    if isinstance(exc, MetricResolutionError):
+        return "metric_semantic"
+    if isinstance(exc, QuerySemanticAmbiguityError):
+        return "query_semantic_ambiguous"
     if isinstance(exc, SQLReferenceError):
         return "repairable"
     original = exc.orig if isinstance(exc, DBAPIError) else exc

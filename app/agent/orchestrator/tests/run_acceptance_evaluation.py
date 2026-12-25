@@ -152,7 +152,24 @@ async def run_case(
     error: str | None = None
     try:
         history = case.get("conversation_history", [])
+        from datetime import datetime, timezone
+        from app.service.conversation_context import ConversationTurn
+        legacy_turns = [
+            ConversationTurn(
+                turn_id=f"legacy_{idx}",
+                original_query=str(item),
+                rewritten_query=str(item),
+                intent="query_database",
+                status="success",
+                result_summary=None,
+                created_at=datetime.now(timezone.utc),
+            )
+            for idx, item in enumerate(history or [])
+        ]
         with patch(
+            "app.agent.orchestrator.nodes.rewrite_question.conversation_history.recent_turns",
+            return_value=legacy_turns,
+        ), patch(
             "app.agent.orchestrator.nodes.rewrite_question.conversation_history.recent",
             return_value=history,
         ):

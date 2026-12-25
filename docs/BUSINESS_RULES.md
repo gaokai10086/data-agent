@@ -15,19 +15,22 @@
 | `dim_store` | 一个门店一行 | PK `store_id` | `region`、`city`、`channel_type`、`opened_date` |
 | `dim_promotion` | 一个促销活动一行 | PK `promo_id` | `promo_type`、`discount_rate` |
 
-业务边界与特殊数据见 `docs/数仓表关系图.md`；当前数据范围为 2025-01-01 至 2026-12-31（24 个自然月），2025-12 无经营数据，2026-12-01 新增 4 家门店（S0117–S0120）。
+业务边界与特殊数据见 `docs/数仓表关系图.md`；当前数据范围为 2025-01-01 至 2026-12-31（24 个自然月），2026-12-01 新增 4 家门店（S0117–S0120）。
 
 ## 2. 核心业务口径
 
 ### 2.1 已发布指标
 
-**销售额 `sales_amount`**（Meta 已发布）
-- 定义：订单状态为“已完成”的订单实际支付金额之和。
-- 公式：`SUM(fact_order.pay_amount)`；固定过滤 `fact_order.order_status = '已完成'`；默认时间字段 `fact_order.pay_time`。
+**销售额 `sales_amount`**（Meta 已发布，version=5，支持多计算口径）
+- 逻辑指标包含两个物理计算口径，保留 `metric_key=sales_amount` 以兼容异动分析等引用；默认口径 `default_implementation=order_level`。
+- `order_level`（订单口径，默认）：`SUM(fact_order.pay_amount)`，粒度 `order`；适用于订单、渠道、促销、用户、门店/大区等订单维度分析，以及“订单总支付金额/购买过某商品的订单金额”等订单粒度问题。
+- `product_level`（商品明细口径）：`SUM(fact_order_detail.total_sales_amount)`，粒度 `order_detail`；按商品、品牌、一级/二级类目分析时必须使用，也支持合法关联路径上的订单维度（如渠道、大区、会员等级、促销类型）。
+- 两个口径共同约束：固定过滤 `fact_order.order_status = '已完成'`；时间字段 `fact_order.pay_time` 左闭右开；不得在 1:N JOIN 后直接对 `fact_order.pay_amount` 求和，也不得用其他事实表金额或非规范比例分摊替代注册公式。
+- 旧指标无 `implementations` 时按原有单口径字段工作（例如 `order_count` 保持 `COUNT(DISTINCT fact_order.order_sn)`）。
 - 拆解：`销售额 = 订单数量 × 平均支付订单金额`；`平均支付订单金额 = sales_amount / order_count`，是拆解内部因素 `avg_order_amount`，不是独立发布指标。
 
 **订单数量 `order_count`**（Meta 已发布）
-- 公式：`COUNT(DISTINCT fact_order.order_sn)`；固定过滤 `fact_order.order_status = '已完成'`。
+- 公式：`COUNT(DISTINCT fact_order.order_sn)`；固定过滤 `fact_order.order_status = '已完成'`；当前为旧单口径结构。
 
 ### 2.2 关键红线
 
@@ -37,6 +40,8 @@
 4. 时间过滤统一使用 `fact_order.pay_time`，采用左闭右开区间；`fact_order_detail` 无时间/状态字段。
 5. 零分母（基期金额/订单数为 0 或 NULL）时比率返回 NULL，不得硬设为零。
 6. 不得编造未发布指标、维度、枚举或公式；新增/修改指标必须走 Meta 治理。
+7. 表关系基数由已确认的主键/唯一键/外键及业务元数据判定，支持 `ONE_TO_ONE`、`ONE_TO_MANY`、`MANY_TO_ONE`、`MANY_TO_MANY`、`UNKNOWN`；禁止仅凭字段名猜测，无法确认时保留 `UNKNOWN`。当前 5 条已发布关系均记录为 `MANY_TO_ONE`（反向为 `ONE_TO_MANY`）。
+8. 指标口径存在歧义或无法确定兼容口径时安全失败并要求用户澄清，不得静默猜测；SQL 业务语义无法可靠验证时标记 `not_verified`，不得视为语义正确。
 
 ### 2.3 实际枚举值
 
@@ -67,9 +72,18 @@
 
 ## 5. 智能问数行为规则
 
-- 四路召回并行，结果汇总后解析表关系、按确定性规则压缩候选表、组装上下文。
-- 指标筛选在 `merge_retrieved_info` 中间层用分数与关键词命中完成，不走 LLM。
-- 多轮问题由 Orchestrator 的 `rewrite_question` 改写；会话上下文需保留时间范围、指标、筛选等继承语义。
+- 四路召回并行；`merge_retrieved_info` 聚合证据并调用确定性 Metric Resolver 选定计算口径、补齐必需表/字段，再由共享 `build_schema_context` 完成表关系解析与动态 Schema 压缩。
+- 指标筛选与口径选择在 `merge_retrieved_info` / `app/core/meta/metric_resolver.py` 中确定性完成，不新增 LLM 节点。
+- `generate_sql` 与 `correct_sql` 使用同一 `resolved_metrics` 契约，只提供选定公式与约束，不得在纠错中自行切换口径。
+- `validate_sql` 在现有引用校验后执行 SQL 业务语义校验（AST 风格结构化解析，非正则字段包含判断），语义错误进入既有有限纠错链路；无法可靠解析或存在 `UNKNOWN` 基数时显式 `not_verified`。
+- 用户查询语义校验（SQL Semantic Validation V2.0）：在生成 SQL 前由现有前置节点确定性形成 Expected Query Contract，只记录用户明确表达（或结构化多轮引用）的时间/筛选/分组/排序/TopN/引用实体约束，不把向量召回字段当分组、不伪造未要求的约束、未匹配已发布指标仍保留时间/筛选契约。Actual Contract 只分析实际执行的可达查询（不将未使用 CTE 或 OR 扩大范围视为满足）。语义比对遵循：
+  - 时间：业务默认左闭右开；按字段 DATE/DATETIME 类型归一化边界，无法证明时 `not_verified`；多周期/同比环比若无明确单一区间保持 `ambiguous`/`not_verified`。
+  - 筛选：同值 `=` 与单值 `IN` 等价、`AND` 顺序无关、大小写/别名规范化；OR 分支不得扩大或丢失必需约束；缺失必选条件为 `REQUIRED_FILTER_MISSING`，用户未要求的额外维度限制为 `UNEXPECTED_FILTER_RESTRICTION`。
+  - 分组：以最终结果的真实分组粒度和时桶为准，允许中间 CTE 预聚合有更细粒度；额外/缺失分组均不通过。
+  - 排序与 TopN：按真实输出顺序/方向比对（别名解析到真实聚合表达式）；TopN 区分全局与分组作用域，未发布的并列规则不强行强制具体排名函数，记录边界说明。
+  - 多轮引用实体：按上一轮真实结构化 `referenced_entities` 的组合精确校验，支持等价 OR/元组 IN；不得用独立 IN 交叉扩大或遗漏组合。
+  - 状态：指标语义与查询语义分别记录 `passed/failed/not_applicable/not_verified/ambiguous`；`not_verified`/`ambiguous` 不得冒充语义通过；`failed` 进入既有有限纠错，`ambiguous` 为非修复安全失败，只读安全拒绝不可被纠错绕过；纠错期间 Expected Contract 只读不变。
+- 多轮问题由 Orchestrator 的 `rewrite_question` 改写；会话上下文需保留时间范围、指标、筛选等继承语义。SQL Semantic Validation V2.0 不修改 Query Rewrite V2 核心，兼容其 `referenced_entities`/`referenced_turn_id`。
 - 结果展示：结构化 BI 报告 + 图表 + 洞察 + 追问建议；展示数据必须来自真实 SQL 结果，不得编造。
 
 ## 6. 异动归因行为规则

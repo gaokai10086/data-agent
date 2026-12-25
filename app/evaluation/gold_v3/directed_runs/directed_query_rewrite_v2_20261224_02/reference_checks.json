@@ -1,0 +1,131 @@
+{
+  "v3_017": {
+    "reference_sql": "SELECT ds.city AS 城市, SUM(fo.pay_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-03-01 00:00:00' AND fo.pay_time < '2026-04-01 00:00:00' GROUP BY ds.city ORDER BY SUM(fo.pay_amount) DESC, ds.city ASC LIMIT 5",
+    "reference_top5": [
+      {
+        "城市": "西安",
+        "销售额": 1272996.47
+      },
+      {
+        "城市": "广州",
+        "销售额": 1238206.11
+      },
+      {
+        "城市": "深圳",
+        "销售额": 1219319.85
+      },
+      {
+        "城市": "长沙",
+        "销售额": 1204139.14
+      },
+      {
+        "城市": "南京",
+        "销售额": 1194154.58
+      }
+    ],
+    "reference_min_city": {
+      "城市": "南京",
+      "销售额": 1194154.58
+    },
+    "turn1_top5_match": true,
+    "turn2_actual_city": "南京",
+    "turn2_actual_sales": 1194154.58,
+    "turn2_matches_reference_min": true,
+    "rewrite_mentions_reference_city": true,
+    "referenced_entities_cities": [
+      "南京"
+    ],
+    "referenced_entities_valid_subset_of_turn1": true,
+    "time_range_preserved": true,
+    "metric_implementation_turn1": "order_level",
+    "metric_implementation_turn2": "order_level"
+  },
+  "v3_018": {
+    "reference_sql": "SELECT SUM(CASE WHEN pay_time >= '2026-01-01' AND pay_time < '2026-02-01' THEN pay_amount END) AS sales_2026_01, SUM(CASE WHEN pay_time >= '2025-01-01' AND pay_time < '2025-02-01' THEN pay_amount END) AS sales_2025_01, SUM(CASE WHEN pay_time >= '2026-02-01' AND pay_time < '2026-03-01' THEN pay_amount END) AS sales_2026_02, SUM(CASE WHEN pay_time >= '2025-02-01' AND pay_time < '2025-03-01' THEN pay_amount END) AS sales_2025_02 FROM fact_order WHERE order_status = '已完成'",
+    "reference_values": {
+      "sales_2026_01": 19765292.38,
+      "sales_2025_01": 23388737.48,
+      "sales_2026_02": 21752050.45,
+      "sales_2025_02": 21370792.14
+    },
+    "turn1_values": {
+      "sales_2026_01": 19765292.38,
+      "sales_2025_01": 23388737.48,
+      "trend": "下降"
+    },
+    "turn2_values": {
+      "trend": "增长",
+      "sales_2025_02": 21370792.14,
+      "sales_2026_02": 21752050.45,
+      "yoy_change_pct": 1.78
+    },
+    "turn1_jan_match": true,
+    "turn2_feb_match": true,
+    "turn2_trend": "增长",
+    "turn2_expected_trend": "增长",
+    "rewrite_switches_both_periods": true,
+    "sql_switches_both_periods": true,
+    "sql_not_leaking_previous_month": true,
+    "metric_implementation_turn1": "order_level",
+    "metric_implementation_turn2": "order_level"
+  },
+  "v3_029": {
+    "reference_sql_full_year": "WITH yearly_sales AS (SELECT ds.region AS region, dp.category_level1 AS category_level1, SUM(CASE WHEN fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2026, SUM(CASE WHEN fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2025 FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND ((fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00') OR (fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00')) AND ds.region IS NOT NULL AND dp.category_level1 IS NOT NULL GROUP BY ds.region, dp.category_level1), ranked AS (SELECT region, category_level1, sales_2026, sales_2025, ROW_NUMBER() OVER (PARTITION BY region ORDER BY sales_2026 DESC, category_level1 ASC) AS rn FROM yearly_sales WHERE sales_2026 > 0) SELECT region AS 大区, category_level1 AS 商品类目, sales_2026 - sales_2025 AS 增长额, ROUND((sales_2026 - sales_2025) / NULLIF(sales_2025, 0) * 100, 2) AS `增长率(%)` FROM ranked WHERE rn <= 3 ORDER BY region, rn",
+    "turn1_top3_matches_full_year_reference": true,
+    "turn2_growth_matches_full_year_reference": true,
+    "turn2_sql_time_bounds": [
+      "2025-01-01 00:00:00",
+      "2026-01-01 00:00:00",
+      "2027-01-01 00:00:00"
+    ],
+    "turn2_sql_uses_natural_year": true,
+    "turn2_sql_uses_ytd": false,
+    "referenced_turn_id": "turn_b0136f5dce49",
+    "referenced_entity_count": 15,
+    "referenced_entities_real_subset_of_turn1": true,
+    "turn2_sql_recomputes_topn": false,
+    "turn2_sql_filters_region_and_category": true,
+    "combination_equivalence_caveat": "本轮 2026 Top3 在每个大区均为 手机数码/家用电器/运动户外，15 个固定组合恰好等于 5 大区×3 类目；SQL 使用两个 IN 固定集合与 15 组合结果等价，单靠本数据集无法区分是否发生错误交叉匹配；多维度组合绑定验证由离线测试（test_entity_set_reference_preserves_multidim_combinations）覆盖。",
+    "turn2_output_columns": [
+      "大区",
+      "商品类目",
+      "2026年销售额",
+      "2025年同期销售额",
+      "同比增长额"
+    ],
+    "turn2_has_yoy_rate": false,
+    "metric_implementation_turn1": "product_level",
+    "metric_implementation_turn2": "product_level",
+    "prior_reference_windows": {
+      "row_count": 15,
+      "sample": [
+        {
+          "大区": "华东",
+          "商品类目": "手机数码",
+          "增长额": -3548390.67,
+          "增长率(%)": -10.64
+        },
+        {
+          "大区": "华东",
+          "商品类目": "家用电器",
+          "增长额": -2601429.87,
+          "增长率(%)": -10.81
+        }
+      ],
+      "full_year_sample": [
+        {
+          "大区": "华东",
+          "商品类目": "手机数码",
+          "增长额": -3548390.67,
+          "增长率(%)": -10.35
+        },
+        {
+          "大区": "华东",
+          "商品类目": "家用电器",
+          "增长额": -2601429.87,
+          "增长率(%)": -10.57
+        }
+      ]
+    }
+  }
+}

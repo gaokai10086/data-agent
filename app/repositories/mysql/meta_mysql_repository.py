@@ -228,6 +228,8 @@ class MetaMySQLRepository:
                     "target_table": table_id_to_name[relation.target_table_id],
                     "target_column": target_column.name,
                     "operator": relation.join_operator or "=",
+                    "relation_type": relation.relation_type or "foreign_key",
+                    "cardinality": getattr(relation, "cardinality", None) or "UNKNOWN",
                 }
             )
         return relations

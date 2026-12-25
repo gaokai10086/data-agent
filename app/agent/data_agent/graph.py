@@ -25,8 +25,7 @@ from app.agent.data_agent.nodes.value_recall import value_recall
 from app.agent.data_agent.nodes.metric_recall import metric_recall
 from app.agent.data_agent.nodes.example_recall import example_recall  # 🌟 引入金标 SQL 并发召回节点
 from app.agent.data_agent.nodes.merge_retrieved_info import merge_retrieved_info
-from app.agent.data_agent.nodes.resolve_table_relations import resolve_table_relations
-from app.agent.data_agent.nodes.filter_table_info import filter_table_info
+from app.agent.data_agent.nodes.build_schema_context import build_schema_context
 from app.agent.data_agent.nodes.add_context import add_context
 from app.agent.data_agent.nodes.generate_sql import generate_sql
 from app.agent.data_agent.nodes.validate_sql import validate_sql
@@ -72,8 +71,7 @@ graph_builder.add_node("value_recall", value_recall)
 graph_builder.add_node("metric_recall", metric_recall)
 graph_builder.add_node("example_recall", example_recall)  # 🌟 注册金标召回节点
 graph_builder.add_node("merge_retrieved_info", merge_retrieved_info)
-graph_builder.add_node("resolve_table_relations", resolve_table_relations)
-graph_builder.add_node("filter_table_info", filter_table_info)
+graph_builder.add_node("build_schema_context", build_schema_context)
 graph_builder.add_node("add_context", add_context)
 graph_builder.add_node("generate_sql", generate_sql)
 graph_builder.add_node("validate_sql", validate_sql)
@@ -103,10 +101,9 @@ graph_builder.add_edge("value_recall", "merge_retrieved_info")
 graph_builder.add_edge("metric_recall", "merge_retrieved_info")
 graph_builder.add_edge("example_recall", "merge_retrieved_info")  # 🌟 汇聚等待四路完成
 
-# 4. 编排边：解析表关系 -> 过滤表 -> 装配上下文
-graph_builder.add_edge("merge_retrieved_info", "resolve_table_relations")
-graph_builder.add_edge("resolve_table_relations", "filter_table_info")
-graph_builder.add_edge("filter_table_info", "add_context")
+# 4. 编排边：合并后一次构建表关系、必需字段保护、动态压缩与上下文装配
+graph_builder.add_edge("merge_retrieved_info", "build_schema_context")
+graph_builder.add_edge("build_schema_context", "add_context")
 
 # 5. 编排边：生成 SQL 与 质检自愈环路
 graph_builder.add_edge("add_context", "generate_sql")

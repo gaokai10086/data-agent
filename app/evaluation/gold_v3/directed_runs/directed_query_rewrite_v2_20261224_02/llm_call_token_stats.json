@@ -1,0 +1,130 @@
+{
+  "run_id": "directed_query_rewrite_v2_20261224_02",
+  "totals": {
+    "case_count": 3,
+    "turn_count": 6,
+    "llm_call_count": 16,
+    "input_tokens": 35610,
+    "output_tokens": 17380,
+    "total_tokens": 52990
+  },
+  "cases": [
+    {
+      "case_id": "v3_017",
+      "llm_call_count": 5,
+      "input_tokens": 9905,
+      "output_tokens": 3322,
+      "total_tokens": 13227,
+      "turns": [
+        {
+          "turn": 1,
+          "query": "2026年3月销售额最高的5个城市是哪些？",
+          "rewrite_status": "passthrough",
+          "referenced_turn_id": null,
+          "referenced_entity_count": 0,
+          "execution_status": "EXECUTED",
+          "actual_row_count": 5,
+          "summary_rows": 5,
+          "summary_entities": 5,
+          "summary_truncated": false,
+          "sql_semantic_status": "passed",
+          "llm_call_count": 2,
+          "turn_tokens": 5065
+        },
+        {
+          "turn": 2,
+          "query": "其中销售额最低的是哪个城市？销售额是多少？",
+          "rewrite_status": "rewritten",
+          "referenced_turn_id": "turn_51933a9a4500",
+          "referenced_entity_count": 1,
+          "execution_status": "EXECUTED",
+          "actual_row_count": 1,
+          "summary_rows": 1,
+          "summary_entities": 1,
+          "summary_truncated": false,
+          "sql_semantic_status": "passed",
+          "llm_call_count": 3,
+          "turn_tokens": 8162
+        }
+      ]
+    },
+    {
+      "case_id": "v3_018",
+      "llm_call_count": 6,
+      "input_tokens": 12631,
+      "output_tokens": 6304,
+      "total_tokens": 18935,
+      "turns": [
+        {
+          "turn": 1,
+          "query": "2026年1月的销售额相比2025年1月是增长还是下降？",
+          "rewrite_status": "passthrough",
+          "referenced_turn_id": null,
+          "referenced_entity_count": 0,
+          "execution_status": "EXECUTED",
+          "actual_row_count": 1,
+          "summary_rows": 1,
+          "summary_entities": 1,
+          "summary_truncated": false,
+          "sql_semantic_status": "passed",
+          "llm_call_count": 3,
+          "turn_tokens": 11280
+        },
+        {
+          "turn": 2,
+          "query": "那2026年2月呢？",
+          "rewrite_status": "rewritten",
+          "referenced_turn_id": "turn_41bdff2fa60d",
+          "referenced_entity_count": 0,
+          "execution_status": "EXECUTED",
+          "actual_row_count": 1,
+          "summary_rows": 1,
+          "summary_entities": 1,
+          "summary_truncated": false,
+          "sql_semantic_status": "passed",
+          "llm_call_count": 3,
+          "turn_tokens": 7655
+        }
+      ]
+    },
+    {
+      "case_id": "v3_029",
+      "llm_call_count": 5,
+      "input_tokens": 13074,
+      "output_tokens": 7754,
+      "total_tokens": 20828,
+      "turns": [
+        {
+          "turn": 1,
+          "query": "2026年各大区销售额排名前三的商品类目分别是什么？",
+          "rewrite_status": "passthrough",
+          "referenced_turn_id": null,
+          "referenced_entity_count": 0,
+          "execution_status": "EXECUTED",
+          "actual_row_count": 15,
+          "summary_rows": 15,
+          "summary_entities": 15,
+          "summary_truncated": false,
+          "sql_semantic_status": "passed",
+          "llm_call_count": 2,
+          "turn_tokens": 6476
+        },
+        {
+          "turn": 2,
+          "query": "那这些类目相比2025年同期增长了多少？",
+          "rewrite_status": "rewritten",
+          "referenced_turn_id": "turn_b0136f5dce49",
+          "referenced_entity_count": 15,
+          "execution_status": "EXECUTED",
+          "actual_row_count": 15,
+          "summary_rows": 15,
+          "summary_entities": 15,
+          "summary_truncated": false,
+          "sql_semantic_status": "passed",
+          "llm_call_count": 3,
+          "turn_tokens": 14352
+        }
+      ]
+    }
+  ]
+}

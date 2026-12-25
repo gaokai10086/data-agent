@@ -1,0 +1,13 @@
+{
+  "pollution_check": {
+    "golden_sql_count": 0,
+    "qdrant_sql_examples_points": 0,
+    "clean": true
+  },
+  "meta_golden_sql_count": 0,
+  "qdrant_target_counts": {
+    "data_agent_metric": 2,
+    "data_agent_column": 48,
+    "data_agent_sql_examples": 0
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "actual_graph": "data_query_graph",
+  "actual_graph_module": "app.agent.data_agent.query_graph",
+  "graph_selection": "Runner 运行期将 app.agent.orchestrator.nodes.run_data_agent.data_agent_graph 替换为 InnerGraphProxy(app.agent.data_agent.query_graph.data_query_graph)",
+  "forbidden_presentation_nodes": [
+    "chart_decision",
+    "chart_generate",
+    "followup_suggestions",
+    "insight_generation",
+    "join_final_outputs",
+    "present_result",
+    "result_analysis"
+  ],
+  "directed_case_ids": [
+    "v3_007",
+    "v3_012",
+    "v3_026",
+    "v3_028",
+    "v3_029",
+    "v3_030"
+  ],
+  "orchestrator_rewrite_preserved": true,
+  "session_context_preserved": true,
+  "evaluation_scope": "sql_semantic_validation_v2_directed_six_cases"
+}

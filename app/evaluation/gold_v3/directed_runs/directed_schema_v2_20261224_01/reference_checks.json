@@ -1,0 +1,262 @@
+{
+  "run_id": "directed_schema_v2_20261224_01",
+  "checks": {
+    "v3_005": {
+      "type": "scalar",
+      "actual_value": 75485741.27,
+      "reference_value": 75485741.27,
+      "abs_diff": 0.0,
+      "match": true,
+      "case_id": "v3_005",
+      "reference_sql": "SELECT COALESCE(SUM(discount_amount), 0) AS total_discount_amount FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+      "reference_description": "2025年已完成订单优惠金额合计，订单粒度 SUM(discount_amount)"
+    },
+    "v3_007": {
+      "type": "scalar",
+      "actual_value": 436614.0,
+      "reference_value": 436614.0,
+      "abs_diff": 0.0,
+      "match": true,
+      "case_id": "v3_007",
+      "reference_sql": "SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+      "reference_description": "2025年已完成订单商品总件数，订单粒度 SUM(total_item_quantity)"
+    },
+    "v3_011": {
+      "type": "multi",
+      "row_count_actual": 4,
+      "row_count_reference": 4,
+      "keys_equal": true,
+      "missing_keys": [],
+      "extra_keys": [],
+      "measure_diff_count": 0,
+      "max_abs_diff": 0.0,
+      "diff_examples": [],
+      "match": true,
+      "case_id": "v3_011",
+      "reference_sql": "SELECT dp.promo_type AS promo_type, SUM(fo.pay_amount) AS sales_amount FROM fact_order fo JOIN dim_promotion dp ON fo.promo_id = dp.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' GROUP BY dp.promo_type ORDER BY sales_amount DESC, dp.promo_type ASC",
+      "reference_description": "2026年各促销类型已完成订单销售额，按 promo_type 分组"
+    },
+    "v3_012": {
+      "type": "multi",
+      "row_count_actual": 5,
+      "row_count_reference": 5,
+      "keys_equal": true,
+      "missing_keys": [],
+      "extra_keys": [],
+      "measure_diff_count": 5,
+      "max_abs_diff": 78047907.97,
+      "diff_examples": [
+        {
+          "key": [
+            "家用电器"
+          ],
+          "measure": "sales_amount",
+          "actual": 196380906.88,
+          "reference": 119663165.0,
+          "abs_diff": 76717741.88
+        },
+        {
+          "key": [
+            "手机数码"
+          ],
+          "measure": "sales_amount",
+          "actual": 239946279.09,
+          "reference": 164378803.36,
+          "abs_diff": 75567475.73
+        },
+        {
+          "key": [
+            "服装服饰"
+          ],
+          "measure": "sales_amount",
+          "actual": 105863264.35,
+          "reference": 28881861.86,
+          "abs_diff": 76981402.49
+        },
+        {
+          "key": [
+            "运动户外"
+          ],
+          "measure": "sales_amount",
+          "actual": 113476669.6,
+          "reference": 36505173.74,
+          "abs_diff": 76971495.86
+        },
+        {
+          "key": [
+            "食品饮料"
+          ],
+          "measure": "sales_amount",
+          "actual": 84068104.24,
+          "reference": 6020196.27,
+          "abs_diff": 78047907.97
+        }
+      ],
+      "match": false,
+      "reference_rule": "类目销售额使用 SUM(fact_order_detail.total_sales_amount)",
+      "actual_rule": "JOIN 明细后 SUM(fact_order.pay_amount)，导致订单金额按明细行重复累计",
+      "case_id": "v3_012",
+      "reference_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+      "reference_description": "2025年各一级类目商品销售额，商品/类目口径使用 fact_order_detail.total_sales_amount"
+    },
+    "v3_019": {
+      "type": "multi",
+      "row_count_actual": 20,
+      "row_count_reference": 20,
+      "keys_equal": true,
+      "missing_keys": [],
+      "extra_keys": [],
+      "measure_diff_count": 0,
+      "max_abs_diff": 0.0,
+      "diff_examples": [],
+      "match": true,
+      "case_id": "v3_019",
+      "reference_sql": "SELECT ds.region AS 大区, du.user_level AS 会员等级, SUM(fo.pay_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_user du ON fo.user_id = du.user_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY ds.region, du.user_level ORDER BY ds.region ASC, du.user_level ASC",
+      "reference_description": "2025年各大区不同会员等级销售额，订单粒度 pay_amount"
+    },
+    "v3_020": {
+      "type": "multi",
+      "row_count_actual": 16,
+      "row_count_reference": 16,
+      "keys_equal": true,
+      "missing_keys": [],
+      "extra_keys": [],
+      "measure_diff_count": 0,
+      "max_abs_diff": 0.0,
+      "diff_examples": [],
+      "match": true,
+      "case_id": "v3_020",
+      "reference_sql": "SELECT ds.channel_type AS 渠道类型, dp.promo_type AS 促销类型, SUM(fo.pay_amount) AS 销售额, COUNT(DISTINCT fo.order_sn) AS 订单数量 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_promotion dp ON fo.promo_id = dp.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' GROUP BY ds.channel_type, dp.promo_type ORDER BY ds.channel_type ASC, dp.promo_type ASC",
+      "reference_description": "2026年各渠道类型、各促销类型销售额和订单数量，订单粒度 pay_amount 与 COUNT DISTINCT order_sn"
+    },
+    "v3_026": {
+      "type": "multi",
+      "row_count_actual": 5,
+      "row_count_reference": 5,
+      "keys_equal": true,
+      "missing_keys": [],
+      "extra_keys": [],
+      "measure_diff_count": 0,
+      "max_abs_diff": 0.0,
+      "diff_examples": [],
+      "match": true,
+      "case_id": "v3_026",
+      "reference_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+      "reference_description": "2025年华北地区各一级商品类目销售额，跨订单时间/大区与商品类目，使用 total_sales_amount"
+    },
+    "v3_028": {
+      "type": "multi",
+      "row_count_actual": 180,
+      "row_count_reference": 180,
+      "keys_equal": true,
+      "missing_keys": [],
+      "extra_keys": [],
+      "measure_diff_count": 0,
+      "max_abs_diff": 0.0,
+      "diff_examples": [],
+      "match": true,
+      "note": "并列排名按 ROW_NUMBER + category_level1 升序；存在业务口径歧义，仅作核对参考。",
+      "case_id": "v3_028",
+      "reference_sql": "WITH category_sales AS (SELECT ds.region AS region, DATE_FORMAT(fo.pay_time, '%Y-%m') AS month, dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS category_sales_amount FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND ds.region IS NOT NULL AND dp.category_level1 IS NOT NULL GROUP BY ds.region, DATE_FORMAT(fo.pay_time, '%Y-%m'), dp.category_level1), ranked AS (SELECT region, month, category_level1, category_sales_amount, SUM(category_sales_amount) OVER (PARTITION BY region, month) AS total_region_month_sales, ROW_NUMBER() OVER (PARTITION BY region, month ORDER BY category_sales_amount DESC, category_level1 ASC) AS rn FROM category_sales) SELECT region AS 大区, month AS 自然月, category_level1 AS 一级类目, ROUND(category_sales_amount, 2) AS 销售额, ROUND(category_sales_amount * 100 / NULLIF(total_region_month_sales, 0), 2) AS 销售额占比百分比, rn AS 排名 FROM ranked WHERE rn <= 3 ORDER BY region, month, rn",
+      "reference_description": "2026年各大区每自然月商品销售额Top3一级类目及占比，使用 total_sales_amount；并列规则采用 ROW_NUMBER + 类目名升序（存在业务口径歧义）"
+    },
+    "v3_030": {
+      "type": "multi",
+      "row_count_actual": 100,
+      "row_count_reference": 100,
+      "keys_equal": true,
+      "missing_keys": [],
+      "extra_keys": [],
+      "measure_diff_count": 0,
+      "max_abs_diff": 0.0,
+      "diff_examples": [],
+      "match": true,
+      "case_id": "v3_030",
+      "reference_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+      "reference_description": "2026年各大区钻石会员各促销类型各一级商品销售额，使用 total_sales_amount 且六表关联"
+    },
+    "v3_029": {
+      "type": "growth",
+      "ytd_reference": {
+        "row_count_actual": 15,
+        "row_count_reference": 15,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 0,
+        "max_abs_diff": 0.0,
+        "diff_examples": [],
+        "match": true
+      },
+      "full_year_reference": {
+        "row_count_actual": 15,
+        "row_count_reference": 15,
+        "keys_equal": true,
+        "missing_keys": [],
+        "extra_keys": [],
+        "measure_diff_count": 17,
+        "max_abs_diff": 137096.91,
+        "diff_examples": [
+          {
+            "key": [
+              "华东",
+              "家用电器"
+            ],
+            "measure": "增长率(%)",
+            "actual": -10.81,
+            "reference": -10.57,
+            "abs_diff": 0.24
+          },
+          {
+            "key": [
+              "华东",
+              "手机数码"
+            ],
+            "measure": "增长率(%)",
+            "actual": -10.64,
+            "reference": -10.35,
+            "abs_diff": 0.29
+          },
+          {
+            "key": [
+              "华东",
+              "运动户外"
+            ],
+            "measure": "增长率(%)",
+            "actual": -10.83,
+            "reference": -10.59,
+            "abs_diff": 0.24
+          },
+          {
+            "key": [
+              "华中",
+              "家用电器"
+            ],
+            "measure": "增长额",
+            "actual": -375618.63,
+            "reference": -303771.75,
+            "abs_diff": 71846.88
+          },
+          {
+            "key": [
+              "华中",
+              "家用电器"
+            ],
+            "measure": "增长率(%)",
+            "actual": -1.84,
+            "reference": -1.45,
+            "abs_diff": 0.39
+          }
+        ],
+        "match": false
+      },
+      "match_ytd": true,
+      "match_full_year": false,
+      "note": "系统日期 2026-12-24，实际 SQL 使用 YTD 窗口（<2026-12-25 / <2025-12-25）；全年参考的增长率不同，存在业务期间口径歧义。",
+      "case_id": "v3_029",
+      "reference_sql": "WITH yearly_sales AS (SELECT ds.region AS region, dp.category_level1 AS category_level1, SUM(CASE WHEN fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2026-12-25 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2026, SUM(CASE WHEN fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2025-12-25 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2025 FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND ((fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2026-12-25 00:00:00') OR (fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2025-12-25 00:00:00')) AND ds.region IS NOT NULL AND dp.category_level1 IS NOT NULL GROUP BY ds.region, dp.category_level1), ranked AS (SELECT region, category_level1, sales_2026, sales_2025, ROW_NUMBER() OVER (PARTITION BY region ORDER BY sales_2026 DESC, category_level1 ASC) AS rn FROM yearly_sales WHERE sales_2026 > 0) SELECT region AS 大区, category_level1 AS 商品类目, sales_2026 - sales_2025 AS 增长额, ROUND((sales_2026 - sales_2025) / NULLIF(sales_2025, 0) * 100, 2) AS `增长率(%)` FROM ranked WHERE rn <= 3 ORDER BY region, rn",
+      "reference_description": "多轮追问：2026年各大区商品销售额Top3类目相比2025年同期增长额与增长率，使用 total_sales_amount；按系统当前日期(2026-12-24) YTD 同期窗口（排除 12-25 之后）",
+      "alternative_full_year_sql": "WITH yearly_sales AS (SELECT ds.region AS region, dp.category_level1 AS category_level1, SUM(CASE WHEN fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2026, SUM(CASE WHEN fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' THEN fod.total_sales_amount ELSE 0 END) AS sales_2025 FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_store ds ON fo.store_id = ds.store_id JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND ((fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00') OR (fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00')) AND ds.region IS NOT NULL AND dp.category_level1 IS NOT NULL GROUP BY ds.region, dp.category_level1), ranked AS (SELECT region, category_level1, sales_2026, sales_2025, ROW_NUMBER() OVER (PARTITION BY region ORDER BY sales_2026 DESC, category_level1 ASC) AS rn FROM yearly_sales WHERE sales_2026 > 0) SELECT region AS 大区, category_level1 AS 商品类目, sales_2026 - sales_2025 AS 增长额, ROUND((sales_2026 - sales_2025) / NULLIF(sales_2025, 0) * 100, 2) AS `增长率(%)` FROM ranked WHERE rn <= 3 ORDER BY region, rn"
+    }
+  }
+}

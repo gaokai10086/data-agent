@@ -7,7 +7,7 @@
     2. 支持多路召回、SQL 生成自愈、物理数据拉取与 BI 报表出具
 ================================================================================
 """
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 import yaml
 
 from app.models.es.value_info_es import ValueInfoES
@@ -28,7 +28,13 @@ class MetricInfoState(TypedDict, total=False):
     aggregation: str    # 聚合方式
     time_column: str    # 默认时间字段
     filters: list[dict] # 固定过滤条件
-    dimensions: list[dict]  # 允许分析维度
+    dimensions: list[dict]  # 允许分析维度或已选口径的显式分析维度
+    relevant_columns: NotRequired[list[str]]  # 指标直接依赖字段
+    implementations: NotRequired[list[dict]]  # Meta 已发布多计算口径
+    default_implementation: NotRequired[str | None]
+    implementation_key: NotRequired[str | None]  # 已选计算口径标识
+    grain: NotRequired[str | None]
+    required_relations: NotRequired[list[dict]]
 
 
 class ColumnInfoState(TypedDict):
@@ -56,6 +62,7 @@ class TableRelationState(TypedDict):
     target_table: str
     target_column: str
     operator: str
+    cardinality: NotRequired[str]
 
 
 class DateInfoState(TypedDict):
@@ -128,7 +135,11 @@ class DataAgentState(TypedDict):
     智能问数全局状态总线 (Global State Pipeline)
     """
     # ---------------- 1. 用户输入层 ----------------
-    query: str  # 用户的原始提问
+    query: str  # 用户（或 Orchestrator 改写后）的提问
+    original_query: NotRequired[str]  # 原始用户问题，用于指标口径解析与溯源
+    # Query Rewrite V2.0：可验证的历史结果结构化引用（固定实体组合，禁止重算 TopN）。
+    referenced_turn_id: NotRequired[str | None]
+    referenced_entities: NotRequired[list[dict[str, Any]]]
 
     # ---------------- 2. 查询链路输入 ----------------
     # 意图识别由 app.agent.orchestrator 负责，DataAgent 只接收 query_database 请求。
@@ -143,7 +154,18 @@ class DataAgentState(TypedDict):
     retrieved_examples: list[SQLExampleQdrant]
     table_infos: list[TableInfoState]          # 过滤组装后的候选表及字段元数据
     table_relations: list[TableRelationState]  # 候选表之间已确认的 Join 关系
-    metric_infos: list[MetricInfoState]        # 过滤组装后的候选指标
+    metric_infos: list[MetricInfoState]        # 过滤组装后的候选指标（已选口径的唯一有效定义）
+    resolved_metrics: NotRequired[list[dict[str, Any]]]  # Metric Resolver 输出契约与候选排除原因
+    metric_resolution_status: NotRequired[str]  # resolved / no_metric / blocked
+    metric_resolution_error: NotRequired[str | None]
+    metric_resolution_warnings: NotRequired[list[str]]
+    schema_evidence: NotRequired[dict[str, Any]]  # 多源字段证据融合结果（含来源/相关度/必需原因）
+    schema_compression_info: NotRequired[dict[str, Any]]  # 动态压缩前后快照、保留/删除原因与完整性状态
+    schema_compression_ratio: NotRequired[float | None]
+    schema_completeness_status: NotRequired[str]
+    schema_recovery_status: NotRequired[str]
+    schema_missing_required_fields: NotRequired[list[dict[str, Any]]]
+    query_contract: NotRequired[dict[str, Any] | None]  # Expected Query Contract（generate_sql 之前形成）
     date_info: DateInfoState                   # 基准时间基准
     db_info: DBInfoState                       # 方言与版本信息
 
@@ -154,6 +176,14 @@ class DataAgentState(TypedDict):
     sql_error_kind: str | None  # repairable/permission/connection/timeout/safety/unknown
     sql_error_stage: str | None # validate/execute
     retry_count: int        # 连续修正重试计数器
+    sql_semantic_validation: NotRequired[dict[str, Any] | None]  # 指标语义校验状态/边界/明细
+    sql_semantic_status: NotRequired[str | None]  # passed / failed / not_verified / not_applicable
+    sql_semantic_errors: NotRequired[list[dict[str, Any]]]  # 进入纠错链路的指标语义错误
+    # Query Semantic Validation V2.0：用户查询约束语义校验（与指标语义分别记录状态）
+    sql_query_semantic_validation: NotRequired[dict[str, Any] | None]
+    sql_query_semantic_status: NotRequired[str | None]  # passed / failed / not_verified / not_applicable / ambiguous
+    sql_query_semantic_errors: NotRequired[list[dict[str, Any]]]  # 进入纠错链路的查询语义错误
+    sql_semantic_report: NotRequired[dict[str, Any] | None]  # 指标语义 + 查询语义统一报告
 
     # ================ 5. 数据执行与结果输出层 (新增) ================
     sql_result: list[dict[str, Any]] | str | None  # SQL 在业务库执行后返回的真实数据结果 (list[dict])

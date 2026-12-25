@@ -210,6 +210,8 @@ class MetadataSyncService:
             "dimensions": list(metric.dimensions or []),
             "relevant_columns": list(metric.relevant_columns or []),
             "decomposition": getattr(metric, "decomposition", None),
+            "implementations": list(getattr(metric, "implementations", None) or []),
+            "default_implementation": getattr(metric, "default_implementation", None),
         }
 
     async def _apply_invalidations(self, impact: ImpactAnalysis) -> None:

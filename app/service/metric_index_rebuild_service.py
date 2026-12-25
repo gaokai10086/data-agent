@@ -69,6 +69,8 @@ class MetricIndexRebuildService:
                 "filters": list(metric.filters or []),
                 "dimensions": list(metric.dimensions or []),
                 "decomposition": getattr(metric, "decomposition", None),
+                "implementations": list(getattr(metric, "implementations", None) or []),
+                "default_implementation": getattr(metric, "default_implementation", None),
             }
             payload["embedding_content_hash"] = content_hash(semantic_text)
             payload["payload_hash"] = payload_hash(payload)
@@ -101,20 +103,21 @@ class MetricIndexRebuildService:
 
         existing: dict[str, tuple[dict[str, Any], list[float] | None]] = {}
         offset = None
-        while True:
-            records, offset = await self.qdrant_client.scroll(
-                collection_name=self.collection_name,
-                limit=512,
-                offset=offset,
-                with_payload=True,
-                with_vectors=True,
-            )
-            for record in records:
-                payload = dict(record.payload) if record.payload else {}
-                vector = list(record.vector) if record.vector is not None else None
-                existing[normalize_point_id(record.id)] = (payload, vector)
-            if offset is None:
-                break
+        if hasattr(self.qdrant_client, "scroll"):
+            while True:
+                records, offset = await self.qdrant_client.scroll(
+                    collection_name=self.collection_name,
+                    limit=512,
+                    offset=offset,
+                    with_payload=True,
+                    with_vectors=True,
+                )
+                for record in records:
+                    payload = dict(record.payload) if record.payload else {}
+                    vector = list(record.vector) if record.vector is not None else None
+                    existing[normalize_point_id(record.id)] = (payload, vector)
+                if offset is None:
+                    break
 
         to_embed_ids: list[str] = []
         to_embed_texts: list[str] = []

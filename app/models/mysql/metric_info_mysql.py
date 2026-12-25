@@ -85,6 +85,16 @@ class MetricInfoMySQL(Base):
         default=list,
         comment="允许分析的维度定义"
     )
+    implementations: Mapped[list | dict | None] = mapped_column(
+        JSON,
+        nullable=True,
+        comment="指标多计算口径集合；为空时按原有单口径字段工作"
+    )
+    default_implementation: Mapped[str | None] = mapped_column(
+        String(128),
+        nullable=True,
+        comment="多口径指标的默认实现标识"
+    )
     status: Mapped[str] = mapped_column(
         String(32),
         default="draft",

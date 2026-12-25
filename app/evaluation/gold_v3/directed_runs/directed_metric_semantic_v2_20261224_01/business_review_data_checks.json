@@ -1,0 +1,9 @@
+{
+  "v3_028_region_month_groups_with_top3_boundary_tie": 0,
+  "v3_029_2026_region_groups_with_top3_tie": 0,
+  "post_run_pollution_check": {
+    "golden_sql_count": 0,
+    "qdrant_sql_examples_points": 0,
+    "clean": true
+  }
+}

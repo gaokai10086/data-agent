@@ -49,8 +49,43 @@ def _qualified(table: str | None, column: str | None) -> str | None:
     return f"{table}.{column}" if table else column
 
 
+def _implementation_dependencies(implementation: dict[str, Any]) -> tuple[set[str], str | None]:
+    """提取一个计算口径的直接依赖字段，并返回其事实表。"""
+    fact_table = implementation.get("fact_table")
+    deps: set[str] = set()
+
+    def add(value: str | None) -> None:
+        if not value:
+            return
+        text = str(value)
+        if "." in text:
+            deps.add(text)
+            return
+        qualified = _qualified(fact_table, text)
+        if qualified:
+            deps.add(qualified)
+
+    add(implementation.get("measure_column"))
+    add(implementation.get("time_column"))
+    for collection_name in ("filters", "dimensions", "supported_dimensions", "required_columns"):
+        for item in implementation.get(collection_name) or []:
+            if isinstance(item, dict):
+                add(item.get("column"))
+            elif isinstance(item, str):
+                add(item)
+    for relation in implementation.get("required_relations") or []:
+        if isinstance(relation, dict):
+            for table, column in (
+                (relation.get("source_table"), relation.get("source_column")),
+                (relation.get("target_table"), relation.get("target_column")),
+            ):
+                if table and column:
+                    deps.add(f"{table}.{column}")
+    return deps, fact_table
+
+
 def _metric_dependencies(metric: dict[str, Any]) -> set[str]:
-    """提取指标直接依赖的 表.字段 集合。"""
+    """提取指标直接依赖的 表.字段 集合（兼容旧单口径与多口径）。"""
     fact_table = metric.get("fact_table")
     deps: set[str] = set()
 
@@ -74,6 +109,10 @@ def _metric_dependencies(metric: dict[str, Any]) -> set[str]:
                 deps.add(item)
             else:
                 add(item)
+    for implementation in metric.get("implementations") or []:
+        if isinstance(implementation, dict):
+            implementation_deps, _ = _implementation_dependencies(implementation)
+            deps |= implementation_deps
     return deps
 
 
@@ -152,8 +191,21 @@ def analyze_impact(
         key = metric.get("metric_key") or metric.get("name") or ""
         deps = _metric_dependencies(metric)
         reasons: list[str] = []
-        if metric.get("fact_table") in dropped_tables:
-            reasons.append(f"事实表 [{metric.get('fact_table')}] 已删除")
+        metric_tables = {
+            table
+            for table in [
+                metric.get("fact_table"),
+                *[
+                    item.get("fact_table")
+                    for item in metric.get("implementations") or []
+                    if isinstance(item, dict)
+                ],
+            ]
+            if table
+        }
+        dropped_table = sorted(metric_tables & dropped_tables)
+        if dropped_table:
+            reasons.append(f"事实表已删除：{', '.join(dropped_table)}")
         dropped = deps & dropped_columns
         if dropped:
             reasons.append(f"依赖字段已删除：{', '.join(sorted(dropped))}")
@@ -161,7 +213,7 @@ def analyze_impact(
         if modified:
             reasons.append(f"依赖字段已修改：{', '.join(sorted(modified))}")
         if reasons:
-            invalidated = bool(dropped) or (metric.get("fact_table") in dropped_tables)
+            invalidated = bool(dropped) or bool(dropped_table)
             if invalidated:
                 invalidated_keys.add(key)
             affected_metrics.append(

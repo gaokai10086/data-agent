@@ -391,3 +391,89 @@ def test_schema_change_is_detected_and_revalidated(tmp_path: Path):
     assert "fake.echo" in result.schema_changed
     assert _error(connector, CTX_T1, "fake", "echo", {"text": "hi"}).category == ErrorCategory.INVALID_ARGUMENT
     assert _validate(connector, CTX_T1, "fake", "echo", {"text": 42}).arguments == {"text": 42}
+
+
+def test_temp_dir_is_task_isolated(tmp_path: Path):
+    connector = _build_connector(tmp_path)
+    workspace = tmp_path / "workspace"
+
+    prepared = _validate(
+        connector, CTX_T1, "fake", "create_note", {"path": "temp/task-1/scratch.txt", "content": "x"}
+    )
+    assert prepared.arguments["path"] == str(
+        (workspace / "temp" / "task-1" / "scratch.txt").resolve()
+    )
+
+    ctx_t2 = ToolCallContext(request_id="req-t2", task_id="task-2", agent_id="file_agent")
+    # 其他任务不得写入、读取或修改 task-1 的临时目录
+    assert (
+        _error(
+            connector,
+            ctx_t2,
+            "fake",
+            "create_note",
+            {"path": "temp/task-1/scratch.txt", "content": "y"},
+        ).category
+        == ErrorCategory.PATH_OUT_OF_SCOPE
+    )
+    assert (
+        _error(
+            connector,
+            ctx_t2,
+            "fake",
+            "read_note",
+            {"path": "temp/task-1/scratch.txt"},
+        ).category
+        == ErrorCategory.PATH_OUT_OF_SCOPE
+    )
+    # task-1 也不能访问 task-2 的临时目录
+    assert (
+        _error(
+            connector,
+            CTX_T1,
+            "fake",
+            "create_note",
+            {"path": "temp/task-2/other.txt", "content": "x"},
+        ).category
+        == ErrorCategory.PATH_OUT_OF_SCOPE
+    )
+
+
+def test_resource_limits_cumulative_write_and_argument_size(tmp_path: Path):
+    connector = _build_connector(
+        tmp_path,
+        limits=LimitsConfig(
+            max_calls_per_task=100,
+            max_write_file_size_bytes=1024,
+            max_total_written_bytes_per_task=80,
+            max_tool_arguments_bytes=120,
+        ),
+    )
+    target = tmp_path / "workspace" / "output" / "cumulative.txt"
+    args = {"path": "output/cumulative.txt", "content": "0123456789"}
+    first = _validate(connector, CTX_T1, "fake", "create_note", args)
+    target.write_text("0123456789", encoding="utf-8")
+    connector.gateway.record_success(first, success=True)
+
+    # 累计写入量超过单任务上限：第二次写入被拒绝
+    assert (
+        _error(
+            connector,
+            CTX_T1,
+            "fake",
+            "create_note",
+            {"path": "output/cumulative2.txt", "content": "0123456789"},
+        ).category
+        == ErrorCategory.PERMISSION_DENIED
+    )
+    # 单个参数体积超过限制
+    assert (
+        _error(
+            connector,
+            CTX_T1,
+            "fake",
+            "echo",
+            {"text": "x" * 200},
+        ).category
+        == ErrorCategory.PERMISSION_DENIED
+    )

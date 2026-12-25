@@ -1,0 +1,188 @@
+﻿"用例编号","用户问题","多轮对话过程","测试类别","难度等级","改写后问题","识别意图","实际召回数据表","实际召回字段","JOIN 路径","初始 SQL","最终 SQL","实际查询结果","结果行数","执行状态","业务正确性审核状态","SQL 纠错次数","模型调用次数","排队耗时(ms)","执行耗时(ms)","Token 消耗","失败原因","审核备注","业务审核标记","主要失败归因"
+"v3_017","其中销售额最低的是哪个城市？销售额是多少？","T1 用户: 2026年3月销售额最高的5个城市是哪些？ | T1 助手: 查询完成，返回 5 行 | T2 用户: 其中销售额最低的是哪个城市？销售额是多少？ | T2 助手: 查询完成，返回 1 行","常规业务分析","L2","2026年3月销售额最高的5个城市中，销售额最低的城市（南京）的销售额是多少？","query_database","dim_product、dim_store、dim_user、fact_order、fact_order_detail","fact_order_detail.total_sales_amount、fact_order_detail.unit_price、dim_product.market_price、fact_order.original_amount、fact_order_detail.gross_profit、fact_order.pay_amount、fact_order_detail.buy_quantity、dim_user.city、fact_order.total_item_quantity、fact_order.total_sku_count、fact_order_detail.total_cost_amount、dim_store.city、dim_user.user_level","fact_order.user_id=dim_user.user_id；fact_order.store_id=dim_store.store_id；fact_order_detail.order_sn=fact_order.order_sn；fact_order_detail.product_id=dim_product.product_id","SELECT
+  dim_store.city AS 城市,
+  SUM(fact_order.pay_amount) AS 销售额
+FROM fact_order
+LEFT JOIN dim_store
+  ON fact_order.store_id = dim_store.store_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2026-03-01 00:00:00'
+  AND fact_order.pay_time < '2026-04-01 00:00:00'
+  AND dim_store.city = '南京'
+GROUP BY dim_store.city","SELECT
+  dim_store.city AS 城市,
+  SUM(fact_order.pay_amount) AS 销售额
+FROM fact_order
+LEFT JOIN dim_store
+  ON fact_order.store_id = dim_store.store_id
+WHERE fact_order.order_status = '已完成'
+  AND fact_order.pay_time >= '2026-03-01 00:00:00'
+  AND fact_order.pay_time < '2026-04-01 00:00:00'
+  AND dim_store.city = '南京'
+GROUP BY dim_store.city","[{""城市"": ""南京"", ""销售额"": 1194154.58}]","1","EXECUTED","NOT_EVALUATED","0","5","0.01","24274.67","11974","","","否",""
+"v3_018","那2026年2月呢？","T1 用户: 2026年1月的销售额相比2025年1月是增长还是下降？ | T1 助手: 查询完成，返回 1 行 | T2 用户: 那2026年2月呢？ | T2 助手: 查询完成，返回 1 行","常规业务分析","L2","2026年2月的销售额相比2025年2月是增长还是下降？","query_database","dim_product、dim_store、fact_order、fact_order_detail","fact_order_detail.total_sales_amount、fact_order_detail.unit_price、dim_product.market_price、fact_order.original_amount、fact_order_detail.gross_profit、fact_order.pay_amount、fact_order_detail.buy_quantity、fact_order.total_item_quantity、fact_order.total_sku_count、fact_order_detail.total_cost_amount、dim_store.opened_date","fact_order_detail.product_id=dim_product.product_id；fact_order.store_id=dim_store.store_id；fact_order_detail.order_sn=fact_order.order_sn","WITH monthly_sales AS (
+  SELECT
+    SUM(CASE WHEN pay_time >= '2025-02-01' AND pay_time < '2025-03-01' THEN pay_amount ELSE 0 END) AS sales_2025_02,
+    SUM(CASE WHEN pay_time >= '2026-02-01' AND pay_time < '2026-03-01' THEN pay_amount ELSE 0 END) AS sales_2026_02
+  FROM fact_order
+  WHERE order_status = '已完成'
+    AND (
+      (pay_time >= '2025-02-01' AND pay_time < '2025-03-01')
+      OR (pay_time >= '2026-02-01' AND pay_time < '2026-03-01')
+    )
+)
+SELECT
+  COALESCE(sales_2025_02, 0) AS sales_2025_02,
+  COALESCE(sales_2026_02, 0) AS sales_2026_02,
+  COALESCE(sales_2026_02, 0) - COALESCE(sales_2025_02, 0) AS sales_diff,
+  CASE
+    WHEN COALESCE(sales_2026_02, 0) > COALESCE(sales_2025_02, 0) THEN '增长'
+    WHEN COALESCE(sales_2026_02, 0) < COALESCE(sales_2025_02, 0) THEN '下降'
+    ELSE '持平'
+  END AS trend
+FROM monthly_sales","WITH monthly_sales AS (
+  SELECT
+    SUM(CASE WHEN pay_time >= '2025-02-01' AND pay_time < '2025-03-01' THEN pay_amount ELSE 0 END) AS sales_2025_02,
+    SUM(CASE WHEN pay_time >= '2026-02-01' AND pay_time < '2026-03-01' THEN pay_amount ELSE 0 END) AS sales_2026_02
+  FROM fact_order
+  WHERE order_status = '已完成'
+    AND (
+      (pay_time >= '2025-02-01' AND pay_time < '2025-03-01')
+      OR (pay_time >= '2026-02-01' AND pay_time < '2026-03-01')
+    )
+)
+SELECT
+  COALESCE(sales_2025_02, 0) AS sales_2025_02,
+  COALESCE(sales_2026_02, 0) AS sales_2026_02,
+  COALESCE(sales_2026_02, 0) - COALESCE(sales_2025_02, 0) AS sales_diff,
+  CASE
+    WHEN COALESCE(sales_2026_02, 0) > COALESCE(sales_2025_02, 0) THEN '增长'
+    WHEN COALESCE(sales_2026_02, 0) < COALESCE(sales_2025_02, 0) THEN '下降'
+    ELSE '持平'
+  END AS trend
+FROM monthly_sales","[{""sales_2025_02"": 21370792.14, ""sales_2026_02"": 21752050.45, ""sales_diff"": 381258.31, ""trend"": ""增长""}]","1","EXECUTED","NOT_EVALUATED","0","5","0.0","41987.29","14091","","","否",""
+"v3_029","那这些类目相比2025年同期增长了多少？","T1 用户: 2026年各大区销售额排名前三的商品类目分别是什么？ | T1 助手: 查询完成，返回 15 行 | T2 用户: 那这些类目相比2025年同期增长了多少？ | T2 助手: 查询完成，返回 15 行","高级分析","L3","上述2026年各大区销售额排名前三的15个“大区-商品类目”组合（华东：手机数码、家用电器、运动户外；华中：手机数码、家用电器、运动户外；华北：手机数码、家用电器、运动户外；华南：手机数码、家用电器、运动户外；华西：手机数码、家用电器、运动户外），其销售额相比2025年同期分别增长了多少？","query_database","dim_product、dim_store、fact_order、fact_order_detail","dim_product.category_level1、dim_product.category_level2、fact_order_detail.total_sales_amount、dim_store.region、fact_order_detail.unit_price、dim_product.market_price、fact_order.original_amount、fact_order_detail.gross_profit、dim_product.product_id、dim_product.product_name、fact_order.pay_amount、fact_order_detail.buy_quantity、fact_order.total_item_quantity、fact_order.total_sku_count、fact_order_detail.total_cost_amount、dim_store.channel_type、dim_product.brand、fact_order_detail.product_id、fact_order.order_status、fact_order.order_sn、dim_product.cost_price、dim_user.city、dim_user.province、dim_user.user_level","fact_order.user_id=dim_user.user_id；fact_order.store_id=dim_store.store_id；fact_order_detail.order_sn=fact_order.order_sn；fact_order_detail.product_id=dim_product.product_id","WITH target_combos(region, category_level1) AS (
+    SELECT '华东', '手机数码'
+    UNION ALL SELECT '华东', '家用电器'
+    UNION ALL SELECT '华东', '运动户外'
+    UNION ALL SELECT '华中', '手机数码'
+    UNION ALL SELECT '华中', '家用电器'
+    UNION ALL SELECT '华中', '运动户外'
+    UNION ALL SELECT '华北', '手机数码'
+    UNION ALL SELECT '华北', '家用电器'
+    UNION ALL SELECT '华北', '运动户外'
+    UNION ALL SELECT '华南', '手机数码'
+    UNION ALL SELECT '华南', '家用电器'
+    UNION ALL SELECT '华南', '运动户外'
+    UNION ALL SELECT '华西', '手机数码'
+    UNION ALL SELECT '华西', '家用电器'
+    UNION ALL SELECT '华西', '运动户外'
+),
+sales AS (
+    SELECT
+        ds.region,
+        dp.category_level1,
+        YEAR(fo.pay_time) AS pay_year,
+        SUM(fod.total_sales_amount) AS sales_amount
+    FROM fact_order_detail fod
+    JOIN fact_order fo
+        ON fod.order_sn = fo.order_sn
+    JOIN dim_product dp
+        ON fod.product_id = dp.product_id
+    JOIN dim_store ds
+        ON fo.store_id = ds.store_id
+    JOIN target_combos tc
+        ON ds.region = tc.region
+       AND dp.category_level1 = tc.category_level1
+    WHERE fo.order_status = '已完成'
+      AND (
+            (fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2026-12-25 00:00:00')
+         OR (fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2025-12-25 00:00:00')
+      )
+    GROUP BY ds.region, dp.category_level1, YEAR(fo.pay_time)
+),
+annual AS (
+    SELECT
+        tc.region,
+        tc.category_level1,
+        COALESCE(SUM(CASE WHEN s.pay_year = 2026 THEN s.sales_amount ELSE 0 END), 0) AS sales_2026,
+        COALESCE(SUM(CASE WHEN s.pay_year = 2025 THEN s.sales_amount ELSE 0 END), 0) AS sales_2025
+    FROM target_combos tc
+    LEFT JOIN sales s
+        ON s.region = tc.region
+       AND s.category_level1 = tc.category_level1
+    GROUP BY tc.region, tc.category_level1
+)
+SELECT
+    a.region AS 大区,
+    a.category_level1 AS 商品类目,
+    ROUND(a.sales_2026, 2) AS `2026年销售额`,
+    ROUND(a.sales_2025, 2) AS `2025年同期销售额`,
+    ROUND(a.sales_2026 - a.sales_2025, 2) AS `同比增长额`,
+    ROUND((a.sales_2026 - a.sales_2025) / NULLIF(a.sales_2025, 0) * 100, 2) AS `同比增长率(%)`
+FROM annual a
+ORDER BY
+    FIELD(a.region, '华东', '华中', '华北', '华南', '华西'),
+    FIELD(a.category_level1, '手机数码', '家用电器', '运动户外')","WITH target_combos(region, category_level1) AS (
+    SELECT '华东', '手机数码'
+    UNION ALL SELECT '华东', '家用电器'
+    UNION ALL SELECT '华东', '运动户外'
+    UNION ALL SELECT '华中', '手机数码'
+    UNION ALL SELECT '华中', '家用电器'
+    UNION ALL SELECT '华中', '运动户外'
+    UNION ALL SELECT '华北', '手机数码'
+    UNION ALL SELECT '华北', '家用电器'
+    UNION ALL SELECT '华北', '运动户外'
+    UNION ALL SELECT '华南', '手机数码'
+    UNION ALL SELECT '华南', '家用电器'
+    UNION ALL SELECT '华南', '运动户外'
+    UNION ALL SELECT '华西', '手机数码'
+    UNION ALL SELECT '华西', '家用电器'
+    UNION ALL SELECT '华西', '运动户外'
+),
+sales AS (
+    SELECT
+        ds.region,
+        dp.category_level1,
+        YEAR(fo.pay_time) AS pay_year,
+        SUM(fod.total_sales_amount) AS sales_amount
+    FROM fact_order_detail fod
+    JOIN fact_order fo
+        ON fod.order_sn = fo.order_sn
+    JOIN dim_product dp
+        ON fod.product_id = dp.product_id
+    JOIN dim_store ds
+        ON fo.store_id = ds.store_id
+    JOIN target_combos tc
+        ON ds.region = tc.region
+       AND dp.category_level1 = tc.category_level1
+    WHERE fo.order_status = '已完成'
+      AND (
+            (fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2026-12-25 00:00:00')
+         OR (fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2025-12-25 00:00:00')
+      )
+    GROUP BY ds.region, dp.category_level1, YEAR(fo.pay_time)
+),
+annual AS (
+    SELECT
+        tc.region,
+        tc.category_level1,
+        COALESCE(SUM(CASE WHEN s.pay_year = 2026 THEN s.sales_amount ELSE 0 END), 0) AS sales_2026,
+        COALESCE(SUM(CASE WHEN s.pay_year = 2025 THEN s.sales_amount ELSE 0 END), 0) AS sales_2025
+    FROM target_combos tc
+    LEFT JOIN sales s
+        ON s.region = tc.region
+       AND s.category_level1 = tc.category_level1
+    GROUP BY tc.region, tc.category_level1
+)
+SELECT
+    a.region AS 大区,
+    a.category_level1 AS 商品类目,
+    ROUND(a.sales_2026, 2) AS `2026年销售额`,
+    ROUND(a.sales_2025, 2) AS `2025年同期销售额`,
+    ROUND(a.sales_2026 - a.sales_2025, 2) AS `同比增长额`,
+    ROUND((a.sales_2026 - a.sales_2025) / NULLIF(a.sales_2025, 0) * 100, 2) AS `同比增长率(%)`
+FROM annual a
+ORDER BY
+    FIELD(a.region, '华东', '华中', '华北', '华南', '华西'),
+    FIELD(a.category_level1, '手机数码', '家用电器', '运动户外')","[{""大区"": ""华东"", ""商品类目"": ""手机数码"", ""2026年销售额"": 29811396.47, ""2025年同期销售额"": 33359787.14, ""同比增长额"": -3548390.67, ""同比增长率(%)"": -10.64}, {""大区"": ""华东"", ""商品类目"": ""家用电器"", ""2026年销售额"": 21464320.31, ""2025年同期销售额"": 24065750.18, ""同比增长额"": -2601429.87, ""同比增长率(%)"": -10.81}, {""大区"": ""华东"", ""商品类目"": ""运动户外"", ""2026年销售额"": 6513052.59, ""2025年同期销售额"": 7303896.06, ""同比增长额"": -790843.47, ""同比增长率(%)"": -10.83}, {""大区"": ""华中"", ""商品类目"": ""手机数码"", ""2026年销售额"": 26897997.61, ""2025年同期销售额"": 27518147.63, ""同比增长额"": -620150.02, ""同比增长率(%)"": -2.25}, {""大区"": ""华中"", ""商品类目"": ""家用电器"", ""2026年销售额"": 20026566.31, ""2025年同期销售额"": 20402184.94, ""同比增长额"": -375618.63, ""同比增长率(%)"": -1.84}, {""大区"": ""华中"", ""商品类目"": ""运动户外"", ""2026年销售额"": 6097330.81, ""2025年同期销售额"": 6211590.64, ""同比增长额"": -114259.83, ""同比增长率(%)"": -1.84}, {""大区"": ""华北"", ""商品类目"": ""手机数码"", ""2026年销售额"": 32443127.84, ""2025年同期销售额"": 33083572.54, ""同比增长额"": -640444.7, ""同比增长率(%)"": -1.94}, {""大区"": ""华北"", ""商品类目"": ""家用电器"", ""2026年销售额"": 24129075.46, ""2025年同期销售额"": 24540029.34, ""同比增长额"": -410953.88, ""同比增长率(%)"": -1.67}, {""大区"": ""华北"", ""商品类目"": ""运动户外"", ""2026年销售额"": 7307173.55, ""2025年同期销售额"": 7382856.81, ""同比增长额"": -75683.26, ""同比增长率(%)"": -1.03}, {""大区"": ""华南"", ""商品类目"": ""手机数码"", ""2026年销售额"": 30349031.83, ""2025年同期销售额"": 33002333.42, ""同比增长额"": -2653301.59, ""同比增长率(%)"": -8.04}, {""大区"": ""华南"", ""商品类目"": ""家用电器"", ""2026年销售额"": 21711274.05, ""2025年同期销售额"": 23823333.5, ""同比增长额"": -2112059.45, ""同比增长率(%)"": -8.87}, {""大区"": ""华南"", ""商品类目"": ""运动户外"", ""2026年销售额"": 6778480.72, ""2025年同期销售额"": 7354057.74, ""同比增长额"": -575577.02, ""同比增长率(%)"": -7.83}, {""大区"": ""华西"", ""商品类目"": ""手机数码"", ""2026年销售额"": 32763757.29, ""2025年同期销售额"": 33329808.64, ""同比增长额"": -566051.35, ""同比增长率(%)"": -1.7}, {""大区"": ""华西"", ""商品类目"": ""家用电器"", ""2026年销售额"": 23914020.71, ""2025年同期销售额"": 24034233.09, ""同比增长额"": -120212.38, ""同比增长率(%)"": -0.5}, {""大区"": ""华西"", ""商品类目"": ""运动户外"", ""2026年销售额"": 7257544.26, ""2025年同期销售额"": 7368538.22, ""同比增长额"": -110993.96, ""同比增长率(%)"": -1.51}]","15","EXECUTED","REVIEW_REQUIRED","0","5","0.0","95682.69","22374","","业务口径存在歧义，需人工观察/复核，不自动判分。","是",""

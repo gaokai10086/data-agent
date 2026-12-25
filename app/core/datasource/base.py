@@ -21,6 +21,7 @@ class ColumnProfile(BaseModel):
     data_type: str = Field(description="物理数据类型，如 VARCHAR, INT, DECIMAL")
     is_nullable: bool = Field(default=True, description="是否允许为空")
     is_primary_key: bool = Field(default=False, description="是否为主键")
+    is_unique: bool = Field(default=False, description="是否为单列唯一键（含主键）")
     comment: str = Field(default="", description="列注释业务含义")
     sample_values: list[Any] = Field(default_factory=list, description="该字段真实物理值采样(用于写入ES)")
 

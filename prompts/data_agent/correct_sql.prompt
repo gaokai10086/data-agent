@@ -10,6 +10,18 @@
 可参考的指标信息如下：
 {metric_infos}
 
+已解析指标计算口径契约（纠错期间必须保持不变）：
+{resolved_metrics}
+
+用户查询约束契约（Expected Query Contract；纠错期间只读不变，禁止修改契约迎合错误 SQL）：
+{query_contract}
+
+结构化指标语义错误（如存在，必须按此修复）：
+{sql_semantic_errors}
+
+结构化查询语义错误（如存在，必须按 error_type / expected / actual / field 逐项针对性修复）：
+{query_semantic_errors}
+
 已核对的筛选取值证据如下：
 {value_groundings}
 若错误涉及筛选语义，按证据中的 column 和 database_value 修复；用户地名表达不得替代实际存储值。
@@ -34,6 +46,8 @@ SQL 执行错误信息如下：
 2. 必须严格保持原始业务语义不变，不得擅自新增、删除或替换统计指标、统计维度、过滤条件或时间范围。
 3. 仅允许使用数据表信息中真实存在的表与字段名称，禁止编造、猜测或引入未提供的表、字段或函数。
 4. 若涉及指标计算，且指标信息中存在相关定义，必须严格遵循其业务口径、计算逻辑、过滤规则与时间口径，不得偏离、简化或重解释。
+   若存在【已解析指标计算口径契约】，纠错时不得自行切换指标实现口径：必须保持同一 implementation_key、fact_table、measure_column、aggregation、time_column 与 filters，并修复为契约要求；
+   对于 METRIC_GRAIN_MISMATCH / METRIC_ORDER_DUPLICATION_RISK / NON_STANDARD_AMOUNT_ALLOCATION 等结构化语义错误，应按错误中的 expected_measure 与契约修正金额字段和聚合方式，禁止改用其他事实表金额或非规范金额分摊来绕过校验。
 5. 在保证语义不变的前提下，应保持 SQL 结构尽量稳定，仅进行最小必要修改，避免引入新的子查询、JOIN 或复杂结构。
 6. 修正后的 SQL 语法必须严格符合数据库环境中指定的数据库类型与版本。
 7. 生成的 SQL 只能用于查询，不得包含 INSERT、UPDATE、DELETE、CREATE 等任何写操作。
@@ -41,5 +55,12 @@ SQL 执行错误信息如下：
 9. 输出必须仅包含一条完整 SQL 语句的纯文本，严禁使用```、```sql 等 Markdown代码块或任何格式化符号。
 10. 【输出列修正例外】：若错误信息指出 SELECT 的输出列不符合用户要求（例如用户要求「商品名称」但 SQL 只返回了 product_id），必须修正输出列，改为返回对应的可读名称字段（如 product_name），并同步调整 GROUP BY 使其语法合法。这类修改属于修复错误，不违反「保持业务语义不变」。
 11. 【排名可复现】：若错误信息指出排名结果不稳定或缺少并列打散条件，必须在窗口函数的 ORDER BY 中追加唯一字段（如主键）作为次级排序。
+12. 【查询语义结构化纠错】：对于 TIME_RANGE_MISMATCH / FILTER_VALUE_MISMATCH / REQUIRED_FILTER_MISSING / UNEXPECTED_FILTER_RESTRICTION / GROUP_BY_MISMATCH / ORDER_BY_MISMATCH / ORDER_DIRECTION_MISMATCH / TOPN_VALUE_MISMATCH / TOPN_SCOPE_MISMATCH / TOPN_MISSING / REFERENCED_ENTITY_MISMATCH，必须严格按 expected、actual、field 与剩余约束修复：
+    - 时间范围按用户 time_range 边界修正，禁止靠 OR、未使用 CTE 或替换时间字段规避；
+    - 筛选必须补回/修正为 expected 的字段与值，OR 扩大的必须收窄到所有分支；删除用户未请求的额外维度限制；
+    - 分组必须调整最终输出粒度与 time bucket 粒度，中间 CTE 预聚合仅作实现手段；
+    - 排序目标/方向/相对顺序必须按契约修正；TopN 数量与 global/group 作用域、partition_by 必须一致；
+    - referenced_entities 必须保持组合绑定，不得交叉扩展；
+    - 不得删除、弱化 Expected Contract 的必需约束来让 SQL 通过校验，也不得绕过只读安全校验。
 
 输出：

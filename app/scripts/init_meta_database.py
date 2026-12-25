@@ -98,6 +98,18 @@ async def _ensure_lifecycle_columns(connection) -> list[str]:
             "metric_info", "invalid_reason",
             "ALTER TABLE metric_info ADD COLUMN invalid_reason TEXT NULL COMMENT 'Schema 变更导致指标失效时的原因'",
         ),
+        (
+            "metric_info", "implementations",
+            "ALTER TABLE metric_info ADD COLUMN implementations JSON NULL COMMENT '指标多计算口径集合；为空时按原有单口径字段工作'",
+        ),
+        (
+            "metric_info", "default_implementation",
+            "ALTER TABLE metric_info ADD COLUMN default_implementation VARCHAR(128) NULL COMMENT '多口径指标的默认实现标识'",
+        ),
+        (
+            "table_relation", "cardinality",
+            "ALTER TABLE table_relation ADD COLUMN cardinality VARCHAR(32) NOT NULL DEFAULT 'UNKNOWN' COMMENT '关系基数：ONE_TO_ONE/ONE_TO_MANY/MANY_TO_ONE/MANY_TO_MANY/UNKNOWN'",
+        ),
     ]
     for table, column, ddl in columns:
         if await _ensure_column(connection, table, column, ddl):

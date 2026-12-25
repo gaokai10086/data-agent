@@ -1,0 +1,1550 @@
+{
+  "v3_005": {
+    "selection": {
+      "metric_resolution_status": "no_metric",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [],
+      "selected_implementations": {},
+      "expected_implementations": null,
+      "selection_correct": true,
+      "selection_note": "未触发销售额指标解析，按预期不选定销售额口径"
+    },
+    "sql_semantic_status": "not_applicable",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "not_applicable",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [
+        "no_resolved_metric_contract"
+      ],
+      "verified_metrics": [],
+      "parsed": {}
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 8853.88,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "not_applicable",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "not_applicable",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [
+            "no_resolved_metric_contract"
+          ],
+          "verified_metrics": [],
+          "parsed": {}
+        }
+      }
+    ]
+  },
+  "v3_007": {
+    "selection": {
+      "metric_resolution_status": "no_metric",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [],
+      "selected_implementations": {},
+      "expected_implementations": null,
+      "selection_correct": true,
+      "selection_note": "未触发销售额指标解析，按预期不选定销售额口径"
+    },
+    "sql_semantic_status": "not_applicable",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "not_applicable",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [
+        "no_resolved_metric_contract"
+      ],
+      "verified_metrics": [],
+      "parsed": {}
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 6659.37,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "not_applicable",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "not_applicable",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [
+            "no_resolved_metric_contract"
+          ],
+          "verified_metrics": [],
+          "parsed": {}
+        }
+      }
+    ]
+  },
+  "v3_011": {
+    "selection": {
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "order_level",
+          "grain": "order",
+          "fact_table": "fact_order",
+          "measure_column": "pay_amount",
+          "aggregation": "SUM",
+          "requested_dimensions": [
+            "dim_promotion.promo_type"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "single_compatible_implementation",
+          "selection_reason": "用户显式订单粒度意图；分析维度=dim_promotion.promo_type",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.pay_amount",
+              "aggregation": "SUM",
+              "semantic_type": "order_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_ref": "fact_order_detail.total_sales_amount",
+              "aggregation": "SUM",
+              "semantic_type": "product_level",
+              "compatible": false,
+              "excluded_reason": "explicit_order_level_intent",
+              "selected": false
+            }
+          ],
+          "metadata_warnings": []
+        }
+      ],
+      "selected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "selection_correct": true,
+      "selection_note": "符合期望 {'sales_amount': 'order_level'}"
+    },
+    "sql_semantic_status": "passed",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "passed",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [],
+      "verified_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "order_level",
+          "expected_measure": "fact_order.pay_amount",
+          "expected_aggregation": "SUM",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order.pay_amount"
+          ]
+        }
+      ],
+      "parsed": {
+        "table_aliases": {
+          "fact_order": "fact_order",
+          "dim_promotion": "dim_promotion"
+        },
+        "aggregates": [
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order.pay_amount"
+            ]
+          }
+        ],
+        "cte_names": []
+      }
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 9830.58,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "passed",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "passed",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [],
+          "verified_metrics": [
+            {
+              "metric_key": "sales_amount",
+              "implementation_key": "order_level",
+              "expected_measure": "fact_order.pay_amount",
+              "expected_aggregation": "SUM",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order.pay_amount"
+              ]
+            }
+          ],
+          "parsed": {
+            "table_aliases": {
+              "fact_order": "fact_order",
+              "dim_promotion": "dim_promotion"
+            },
+            "aggregates": [
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order.pay_amount"
+                ]
+              }
+            ],
+            "cte_names": []
+          }
+        }
+      }
+    ]
+  },
+  "v3_012": {
+    "selection": {
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "grain": "order_detail",
+          "fact_table": "fact_order_detail",
+          "measure_column": "total_sales_amount",
+          "aggregation": "SUM",
+          "requested_dimensions": [
+            "dim_product.category_level1"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "single_compatible_implementation",
+          "selection_reason": "用户显式商品/类目粒度意图；分析维度=dim_product.category_level1",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.pay_amount",
+              "aggregation": "SUM",
+              "semantic_type": "order_level",
+              "compatible": false,
+              "excluded_reason": "unsupported_dimension:dim_product.category_level1;explicit_product_level_intent",
+              "selected": false
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_ref": "fact_order_detail.total_sales_amount",
+              "aggregation": "SUM",
+              "semantic_type": "product_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            }
+          ],
+          "metadata_warnings": []
+        }
+      ],
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "selection_correct": true,
+      "selection_note": "符合期望 {'sales_amount': 'product_level'}"
+    },
+    "sql_semantic_status": "passed",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "passed",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [],
+      "verified_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "expected_measure": "fact_order_detail.total_sales_amount",
+          "expected_aggregation": "SUM",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order_detail.total_sales_amount"
+          ]
+        }
+      ],
+      "parsed": {
+        "table_aliases": {
+          "fact_order_detail": "fact_order_detail",
+          "fact_order": "fact_order",
+          "dim_product": "dim_product"
+        },
+        "aggregates": [
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order_detail.total_sales_amount"
+            ]
+          }
+        ],
+        "cte_names": []
+      }
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 10112.42,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "passed",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "passed",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [],
+          "verified_metrics": [
+            {
+              "metric_key": "sales_amount",
+              "implementation_key": "product_level",
+              "expected_measure": "fact_order_detail.total_sales_amount",
+              "expected_aggregation": "SUM",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order_detail.total_sales_amount"
+              ]
+            }
+          ],
+          "parsed": {
+            "table_aliases": {
+              "fact_order_detail": "fact_order_detail",
+              "fact_order": "fact_order",
+              "dim_product": "dim_product"
+            },
+            "aggregates": [
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order_detail.total_sales_amount"
+                ]
+              }
+            ],
+            "cte_names": []
+          }
+        }
+      }
+    ]
+  },
+  "v3_019": {
+    "selection": {
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "order_level",
+          "grain": "order",
+          "fact_table": "fact_order",
+          "measure_column": "pay_amount",
+          "aggregation": "SUM",
+          "requested_dimensions": [
+            "dim_store.region",
+            "dim_user.user_level"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "default_implementation",
+          "selection_reason": "多个口径兼容，按已发布默认口径 order_level 选择",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.pay_amount",
+              "aggregation": "SUM",
+              "semantic_type": "order_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_ref": "fact_order_detail.total_sales_amount",
+              "aggregation": "SUM",
+              "semantic_type": "product_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": false
+            }
+          ],
+          "metadata_warnings": []
+        }
+      ],
+      "selected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "selection_correct": true,
+      "selection_note": "符合期望 {'sales_amount': 'order_level'}"
+    },
+    "sql_semantic_status": "passed",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "passed",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [],
+      "verified_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "order_level",
+          "expected_measure": "fact_order.pay_amount",
+          "expected_aggregation": "SUM",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order.pay_amount"
+          ]
+        }
+      ],
+      "parsed": {
+        "table_aliases": {
+          "fact_order": "fact_order",
+          "dim_store": "dim_store",
+          "dim_user": "dim_user"
+        },
+        "aggregates": [
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order.pay_amount"
+            ]
+          }
+        ],
+        "cte_names": []
+      }
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 13751.38,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "passed",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "passed",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [],
+          "verified_metrics": [
+            {
+              "metric_key": "sales_amount",
+              "implementation_key": "order_level",
+              "expected_measure": "fact_order.pay_amount",
+              "expected_aggregation": "SUM",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order.pay_amount"
+              ]
+            }
+          ],
+          "parsed": {
+            "table_aliases": {
+              "fact_order": "fact_order",
+              "dim_store": "dim_store",
+              "dim_user": "dim_user"
+            },
+            "aggregates": [
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order.pay_amount"
+                ]
+              }
+            ],
+            "cte_names": []
+          }
+        }
+      }
+    ]
+  },
+  "v3_020": {
+    "selection": {
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "order_level",
+          "grain": "order",
+          "fact_table": "fact_order",
+          "measure_column": "pay_amount",
+          "aggregation": "SUM",
+          "requested_dimensions": [
+            "dim_promotion.promo_type",
+            "dim_store.channel_type"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "default_implementation",
+          "selection_reason": "多个口径兼容，按已发布默认口径 order_level 选择",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.pay_amount",
+              "aggregation": "SUM",
+              "semantic_type": "order_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_ref": "fact_order_detail.total_sales_amount",
+              "aggregation": "SUM",
+              "semantic_type": "product_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": false
+            }
+          ],
+          "metadata_warnings": []
+        },
+        {
+          "metric_key": "order_count",
+          "implementation_key": "legacy_default",
+          "grain": "legacy",
+          "fact_table": "fact_order",
+          "measure_column": "order_sn",
+          "aggregation": "COUNT_DISTINCT",
+          "requested_dimensions": [
+            "dim_store.channel_type"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "legacy_single_implementation",
+          "selection_reason": "旧指标无 implementations，按原有单口径执行",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "legacy_default",
+              "description": "订单状态为“已完成”的去重订单数。",
+              "grain": "legacy",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.order_sn",
+              "aggregation": "COUNT_DISTINCT",
+              "semantic_type": "legacy",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            }
+          ],
+          "metadata_warnings": []
+        }
+      ],
+      "selected_implementations": {
+        "sales_amount": "order_level",
+        "order_count": "legacy_default"
+      },
+      "expected_implementations": {
+        "sales_amount": "order_level"
+      },
+      "selection_correct": true,
+      "selection_note": "符合期望 {'sales_amount': 'order_level'}"
+    },
+    "sql_semantic_status": "passed",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "passed",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [],
+      "verified_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "order_level",
+          "expected_measure": "fact_order.pay_amount",
+          "expected_aggregation": "SUM",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order.pay_amount"
+          ]
+        },
+        {
+          "metric_key": "order_count",
+          "implementation_key": "legacy_default",
+          "expected_measure": "fact_order.order_sn",
+          "expected_aggregation": "COUNT_DISTINCT",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order.order_sn"
+          ]
+        }
+      ],
+      "parsed": {
+        "table_aliases": {
+          "fact_order": "fact_order",
+          "dim_store": "dim_store",
+          "dim_promotion": "dim_promotion"
+        },
+        "aggregates": [
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order.pay_amount"
+            ]
+          },
+          {
+            "function": "COUNT",
+            "distinct": true,
+            "is_window": false,
+            "refs": [
+              "fact_order.order_sn"
+            ]
+          }
+        ],
+        "cte_names": []
+      }
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 14431.43,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "passed",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "passed",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [],
+          "verified_metrics": [
+            {
+              "metric_key": "sales_amount",
+              "implementation_key": "order_level",
+              "expected_measure": "fact_order.pay_amount",
+              "expected_aggregation": "SUM",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order.pay_amount"
+              ]
+            },
+            {
+              "metric_key": "order_count",
+              "implementation_key": "legacy_default",
+              "expected_measure": "fact_order.order_sn",
+              "expected_aggregation": "COUNT_DISTINCT",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order.order_sn"
+              ]
+            }
+          ],
+          "parsed": {
+            "table_aliases": {
+              "fact_order": "fact_order",
+              "dim_store": "dim_store",
+              "dim_promotion": "dim_promotion"
+            },
+            "aggregates": [
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order.pay_amount"
+                ]
+              },
+              {
+                "function": "COUNT",
+                "distinct": true,
+                "is_window": false,
+                "refs": [
+                  "fact_order.order_sn"
+                ]
+              }
+            ],
+            "cte_names": []
+          }
+        }
+      }
+    ]
+  },
+  "v3_026": {
+    "selection": {
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "grain": "order_detail",
+          "fact_table": "fact_order_detail",
+          "measure_column": "total_sales_amount",
+          "aggregation": "SUM",
+          "requested_dimensions": [
+            "dim_product.category_level1"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "single_compatible_implementation",
+          "selection_reason": "用户显式商品/类目粒度意图；分析维度=dim_product.category_level1",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.pay_amount",
+              "aggregation": "SUM",
+              "semantic_type": "order_level",
+              "compatible": false,
+              "excluded_reason": "unsupported_dimension:dim_product.category_level1;explicit_product_level_intent",
+              "selected": false
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_ref": "fact_order_detail.total_sales_amount",
+              "aggregation": "SUM",
+              "semantic_type": "product_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            }
+          ],
+          "metadata_warnings": []
+        }
+      ],
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "selection_correct": true,
+      "selection_note": "符合期望 {'sales_amount': 'product_level'}"
+    },
+    "sql_semantic_status": "passed",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "passed",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [],
+      "verified_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "expected_measure": "fact_order_detail.total_sales_amount",
+          "expected_aggregation": "SUM",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order_detail.total_sales_amount"
+          ]
+        }
+      ],
+      "parsed": {
+        "table_aliases": {
+          "fod": "fact_order_detail",
+          "fo": "fact_order",
+          "dp": "dim_product",
+          "ds": "dim_store"
+        },
+        "aggregates": [
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order_detail.total_sales_amount"
+            ]
+          }
+        ],
+        "cte_names": []
+      }
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 11231.63,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "passed",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "passed",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [],
+          "verified_metrics": [
+            {
+              "metric_key": "sales_amount",
+              "implementation_key": "product_level",
+              "expected_measure": "fact_order_detail.total_sales_amount",
+              "expected_aggregation": "SUM",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order_detail.total_sales_amount"
+              ]
+            }
+          ],
+          "parsed": {
+            "table_aliases": {
+              "fod": "fact_order_detail",
+              "fo": "fact_order",
+              "dp": "dim_product",
+              "ds": "dim_store"
+            },
+            "aggregates": [
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order_detail.total_sales_amount"
+                ]
+              }
+            ],
+            "cte_names": []
+          }
+        }
+      }
+    ]
+  },
+  "v3_028": {
+    "selection": {
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "grain": "order_detail",
+          "fact_table": "fact_order_detail",
+          "measure_column": "total_sales_amount",
+          "aggregation": "SUM",
+          "requested_dimensions": [
+            "dim_product.category_level1",
+            "dim_store.region"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "single_compatible_implementation",
+          "selection_reason": "用户显式商品/类目粒度意图；分析维度=dim_product.category_level1,dim_store.region",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.pay_amount",
+              "aggregation": "SUM",
+              "semantic_type": "order_level",
+              "compatible": false,
+              "excluded_reason": "unsupported_dimension:dim_product.category_level1;explicit_product_level_intent",
+              "selected": false
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_ref": "fact_order_detail.total_sales_amount",
+              "aggregation": "SUM",
+              "semantic_type": "product_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            }
+          ],
+          "metadata_warnings": []
+        }
+      ],
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "selection_correct": true,
+      "selection_note": "符合期望 {'sales_amount': 'product_level'}"
+    },
+    "sql_semantic_status": "passed",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "passed",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "verified_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "expected_measure": "fact_order_detail.total_sales_amount",
+          "expected_aggregation": "SUM",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order_detail.total_sales_amount"
+          ]
+        }
+      ],
+      "parsed": {
+        "table_aliases": {
+          "fod": "fact_order_detail",
+          "fo": "fact_order",
+          "dp": "dim_product",
+          "ds": "dim_store"
+        },
+        "aggregates": [
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": true,
+            "refs": [
+              "fact_order_detail.total_sales_amount"
+            ]
+          },
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order_detail.total_sales_amount"
+            ]
+          }
+        ],
+        "cte_names": [
+          "category_month_sales",
+          "ranked_category"
+        ]
+      }
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 21666.05,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "passed",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "passed",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [
+            "cte_or_subquery_parsed_by_ast"
+          ],
+          "verified_metrics": [
+            {
+              "metric_key": "sales_amount",
+              "implementation_key": "product_level",
+              "expected_measure": "fact_order_detail.total_sales_amount",
+              "expected_aggregation": "SUM",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order_detail.total_sales_amount"
+              ]
+            }
+          ],
+          "parsed": {
+            "table_aliases": {
+              "fod": "fact_order_detail",
+              "fo": "fact_order",
+              "dp": "dim_product",
+              "ds": "dim_store"
+            },
+            "aggregates": [
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": true,
+                "refs": [
+                  "fact_order_detail.total_sales_amount"
+                ]
+              },
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order_detail.total_sales_amount"
+                ]
+              }
+            ],
+            "cte_names": [
+              "category_month_sales",
+              "ranked_category"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "v3_029": {
+    "selection": {
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "grain": "order_detail",
+          "fact_table": "fact_order_detail",
+          "measure_column": "total_sales_amount",
+          "aggregation": "SUM",
+          "requested_dimensions": [
+            "dim_product.category_level1",
+            "dim_store.region"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "single_compatible_implementation",
+          "selection_reason": "用户显式商品/类目粒度意图；分析维度=dim_product.category_level1,dim_store.region",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.pay_amount",
+              "aggregation": "SUM",
+              "semantic_type": "order_level",
+              "compatible": false,
+              "excluded_reason": "unsupported_dimension:dim_product.category_level1;explicit_product_level_intent",
+              "selected": false
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_ref": "fact_order_detail.total_sales_amount",
+              "aggregation": "SUM",
+              "semantic_type": "product_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            }
+          ],
+          "metadata_warnings": []
+        }
+      ],
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "selection_correct": true,
+      "selection_note": "符合期望 {'sales_amount': 'product_level'}"
+    },
+    "sql_semantic_status": "passed",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "passed",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "verified_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "expected_measure": "fact_order_detail.total_sales_amount",
+          "expected_aggregation": "SUM",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order_detail.total_sales_amount"
+          ]
+        }
+      ],
+      "parsed": {
+        "table_aliases": {
+          "fod": "fact_order_detail",
+          "fo": "fact_order",
+          "dp": "dim_product",
+          "ds": "dim_store"
+        },
+        "aggregates": [
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order_detail.total_sales_amount"
+            ]
+          },
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order_detail.total_sales_amount"
+            ]
+          }
+        ],
+        "cte_names": [
+          "annual_sales",
+          "ranked_2026",
+          "sales_compare"
+        ]
+      }
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 32078.01,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "passed",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "passed",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [
+            "cte_or_subquery_parsed_by_ast"
+          ],
+          "verified_metrics": [
+            {
+              "metric_key": "sales_amount",
+              "implementation_key": "product_level",
+              "expected_measure": "fact_order_detail.total_sales_amount",
+              "expected_aggregation": "SUM",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order_detail.total_sales_amount"
+              ]
+            }
+          ],
+          "parsed": {
+            "table_aliases": {
+              "fod": "fact_order_detail",
+              "fo": "fact_order",
+              "dp": "dim_product",
+              "ds": "dim_store"
+            },
+            "aggregates": [
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order_detail.total_sales_amount"
+                ]
+              },
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order_detail.total_sales_amount"
+                ]
+              }
+            ],
+            "cte_names": [
+              "annual_sales",
+              "ranked_2026",
+              "sales_compare"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "v3_030": {
+    "selection": {
+      "metric_resolution_status": "resolved",
+      "metric_resolution_error": null,
+      "metric_resolution_warnings": [],
+      "resolved_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "grain": "order_detail",
+          "fact_table": "fact_order_detail",
+          "measure_column": "total_sales_amount",
+          "aggregation": "SUM",
+          "requested_dimensions": [
+            "dim_product.category_level1",
+            "dim_promotion.promo_type",
+            "dim_store.region"
+          ],
+          "time_column": "fact_order.pay_time",
+          "filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "selection_rule": "single_compatible_implementation",
+          "selection_reason": "用户显式商品/类目粒度意图；分析维度=dim_product.category_level1,dim_promotion.promo_type,dim_store.region",
+          "status": "resolved",
+          "candidates": [
+            {
+              "implementation_key": "order_level",
+              "description": "订单粒度销售额：已完成订单的实际支付金额之和。",
+              "grain": "order",
+              "fact_table": "fact_order",
+              "measure_ref": "fact_order.pay_amount",
+              "aggregation": "SUM",
+              "semantic_type": "order_level",
+              "compatible": false,
+              "excluded_reason": "unsupported_dimension:dim_product.category_level1;explicit_product_level_intent",
+              "selected": false
+            },
+            {
+              "implementation_key": "product_level",
+              "description": "商品明细粒度销售额：已完成订单的商品明细销售金额之和；按商品、品牌或类目分析时必须使用 fact_order_detail.total_sales_amount。",
+              "grain": "order_detail",
+              "fact_table": "fact_order_detail",
+              "measure_ref": "fact_order_detail.total_sales_amount",
+              "aggregation": "SUM",
+              "semantic_type": "product_level",
+              "compatible": true,
+              "excluded_reason": null,
+              "selected": true
+            }
+          ],
+          "metadata_warnings": []
+        }
+      ],
+      "selected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "expected_implementations": {
+        "sales_amount": "product_level"
+      },
+      "selection_correct": true,
+      "selection_note": "符合期望 {'sales_amount': 'product_level'}"
+    },
+    "sql_semantic_status": "passed",
+    "sql_semantic_errors": [],
+    "sql_semantic_validation": {
+      "status": "passed",
+      "errors": [],
+      "warnings": [],
+      "boundary_notes": [],
+      "verified_metrics": [
+        {
+          "metric_key": "sales_amount",
+          "implementation_key": "product_level",
+          "expected_measure": "fact_order_detail.total_sales_amount",
+          "expected_aggregation": "SUM",
+          "expected_filters": [
+            {
+              "column": "fact_order.order_status",
+              "operator": "=",
+              "value": "已完成"
+            }
+          ],
+          "expected_time_column": "fact_order.pay_time",
+          "matched_measures": [
+            "fact_order_detail.total_sales_amount"
+          ]
+        }
+      ],
+      "parsed": {
+        "table_aliases": {
+          "d": "fact_order_detail",
+          "o": "fact_order",
+          "pr": "dim_product",
+          "p": "dim_promotion",
+          "s": "dim_store",
+          "u": "dim_user"
+        },
+        "aggregates": [
+          {
+            "function": "SUM",
+            "distinct": false,
+            "is_window": false,
+            "refs": [
+              "fact_order_detail.total_sales_amount"
+            ]
+          }
+        ],
+        "cte_names": []
+      }
+    },
+    "semantic_validation_events": [
+      {
+        "offset_ms": 11598.96,
+        "sql_error_kind": null,
+        "sql_error_stage": null,
+        "sql_semantic_status": "passed",
+        "sql_semantic_errors": [],
+        "sql_semantic_validation": {
+          "status": "passed",
+          "errors": [],
+          "warnings": [],
+          "boundary_notes": [],
+          "verified_metrics": [
+            {
+              "metric_key": "sales_amount",
+              "implementation_key": "product_level",
+              "expected_measure": "fact_order_detail.total_sales_amount",
+              "expected_aggregation": "SUM",
+              "expected_filters": [
+                {
+                  "column": "fact_order.order_status",
+                  "operator": "=",
+                  "value": "已完成"
+                }
+              ],
+              "expected_time_column": "fact_order.pay_time",
+              "matched_measures": [
+                "fact_order_detail.total_sales_amount"
+              ]
+            }
+          ],
+          "parsed": {
+            "table_aliases": {
+              "d": "fact_order_detail",
+              "o": "fact_order",
+              "pr": "dim_product",
+              "p": "dim_promotion",
+              "s": "dim_store",
+              "u": "dim_user"
+            },
+            "aggregates": [
+              {
+                "function": "SUM",
+                "distinct": false,
+                "is_window": false,
+                "refs": [
+                  "fact_order_detail.total_sales_amount"
+                ]
+              }
+            ],
+            "cte_names": []
+          }
+        }
+      }
+    ]
+  }
+}

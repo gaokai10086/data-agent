@@ -1,0 +1,38 @@
+test_deterministic_outputs (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_deterministic_outputs) ... Building prefix dict from the default dictionary ...
+Loading model from cache /var/folders/y4/n4k32fh92216pkz06vyzdbvr0000gn/T/jieba.cache
+Loading model cost 0.367 seconds.
+Prefix dict has been built successfully.
+Executing <Task finished name='Task-2' coro=<SchemaLinkingV2OfflineTest.test_deterministic_outputs() done, defined at /Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/tests/test_schema_linking_v2_unit.py:572> result=None created at /opt/anaconda3/envs/data-agent/lib/python3.12/asyncio/runners.py:100> took 0.380 seconds
+ok
+test_dynamic_compression_small_preserved_large_trimmed_and_exception (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_dynamic_compression_small_preserved_large_trimmed_and_exception) ... ok
+test_evidence_conflict_missing_metadata_and_irrelevant_metric (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_evidence_conflict_missing_metadata_and_irrelevant_metric) ... ok
+test_explicit_business_alias_protects_low_score_field (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_explicit_business_alias_protects_low_score_field) ... ok
+test_full_and_lean_graph_reuse_same_schema_linking_nodes (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_full_and_lean_graph_reuse_same_schema_linking_nodes) ... Executing <Task finished name='Task-22' coro=<SchemaLinkingV2OfflineTest.test_full_and_lean_graph_reuse_same_schema_linking_nodes() done, defined at /Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/tests/test_schema_linking_v2_unit.py:628> result=None created at /opt/anaconda3/envs/data-agent/lib/python3.12/asyncio/runners.py:100> took 0.429 seconds
+ok
+test_merge_retrieved_info_fuses_sources_and_keeps_golden_non_required (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_merge_retrieved_info_fuses_sources_and_keeps_golden_non_required) ... ok
+test_metric_and_enum_fields_are_required_and_retained (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_metric_and_enum_fields_are_required_and_retained) ... ok
+test_multi_keyword_evidence_aggregation_and_unique_column_id (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_multi_keyword_evidence_aggregation_and_unique_column_id) ... ok
+test_multi_table_join_path_and_relation_fields_completed (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_multi_table_join_path_and_relation_fields_completed) ... ok
+test_same_name_columns_in_different_tables_are_isolated (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_same_name_columns_in_different_tables_are_isolated) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.834s
+
+OK
+
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=36 cols after=29 cols ratio=0.8056 required_retained=5/5
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=36 cols after=29 cols ratio=0.8056 required_retained=5/5
+关键词提取: ['会员', '优惠', '合计', '金额', '2025年各会员等级的优惠金额合计是多少？']
+关键词提取: ['会员', '优惠', '合计', '金额', '2025年各会员等级的优惠金额合计是多少？']
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=4 cols after=4 cols ratio=1.0 required_retained=2/2
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=63 cols after=38 cols ratio=0.6032 required_retained=2/2
+❌ [FilterTable] Schema 压缩完整性校验失败，必需字段或 JOIN 路径无法恢复：；缺失字段=fact_order.order_status, fact_order.pay_time
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=48 cols after=29 cols ratio=0.6042 required_retained=2/2
+召回信息合并成功：候选表 2 张、候选字段 8 个、必需字段 4 个
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=8 cols after=8 cols ratio=1.0 required_retained=6/6
+🔍 [ColumnRecall] 开始执行物理字段与语义向量召回...
+✨ [ColumnRecall] 召回成功，共锁定 2 个候选列
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=53 cols after=13 cols ratio=0.2453 required_retained=12/12
+🔍 [ColumnRecall] 开始执行物理字段与语义向量召回...
+✨ [ColumnRecall] 召回成功，共锁定 2 个候选列
+

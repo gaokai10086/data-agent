@@ -34,7 +34,6 @@ async def metric_recall(state: Dict[str, Any], runtime: Any = None) -> Dict[str,
     """指标召回节点主逻辑"""
     logger.info("📈 [MetricRecall] 开始执行核心业务指标语义向量召回...")
 
-    # ==================== 1. 防御性获取依赖 ====================
     embedding_client = None
     metric_repo = None
 
@@ -44,7 +43,6 @@ async def metric_recall(state: Dict[str, Any], runtime: Any = None) -> Dict[str,
             embedding_client = context.get("embedding_client")
             metric_repo = context.get("metric_qdrant_repository")
 
-    # 如果外部未注入，启用自愈获取
     if embedding_client is None:
         embedding_client = get_metric_components()
 
@@ -52,9 +50,9 @@ async def metric_recall(state: Dict[str, Any], runtime: Any = None) -> Dict[str,
     keywords: List[str] = state.get("keywords", [])
     search_terms = list(dict.fromkeys([query] + keywords)) if keywords else [query]
 
-    recalled_metrics: List[Dict[str, Any]] = []
+    aggregated: Dict[str, Dict[str, Any]] = {}
 
-    # 如果 metric_repo 存在，执行召回；若不存在或暂未启用，优雅降级返回空列表，绝不崩掉图流程
+    # 沿用每个检索词一次 Embedding + 一次指标向量检索，不新增调用。
     if metric_repo is not None:
         for term in search_terms:
             if not term or not term.strip():
@@ -65,13 +63,53 @@ async def metric_recall(state: Dict[str, Any], runtime: Any = None) -> Dict[str,
                 else:
                     query_vector = await asyncio.to_thread(embedding_client.embed_query, term)
                 matched = await metric_repo.search(query_vector, limit=3)
-                for item in matched:
-                    # 结果归一化处理
-                    recalled_metrics.append(item if isinstance(item, dict) else dict(item))
+                for rank, item in enumerate(matched, start=1):
+                    payload = item if isinstance(item, dict) else dict(item)
+                    name = payload.get("name")
+                    if not name:
+                        continue
+                    key = str(payload.get("metric_key") or name)
+                    try:
+                        score = float(payload.get("score", 0.0) or 0.0)
+                    except (TypeError, ValueError):
+                        score = 0.0
+                    hit = {
+                        "source": "metric_semantic",
+                        "search_term": term,
+                        "score": round(score, 4),
+                        "rank": rank,
+                    }
+                    aggregate = aggregated.get(key)
+                    if aggregate is None:
+                        aggregate = dict(payload)
+                        aggregate["unique_id"] = key
+                        aggregate["source"] = "metric_semantic"
+                        aggregate["sources"] = ["metric_semantic"]
+                        aggregate["evidence"] = []
+                        aggregate["search_terms"] = []
+                        aggregate["hit_count"] = 0
+                        aggregate["max_score"] = 0.0
+                        aggregate["search_term"] = term
+                        aggregate["rank"] = rank
+                        aggregated[key] = aggregate
+                    aggregate["evidence"].append(hit)
+                    if term not in aggregate["search_terms"]:
+                        aggregate["search_terms"].append(term)
+                    aggregate["hit_count"] += 1
+                    if score > aggregate["max_score"]:
+                        aggregate["max_score"] = round(score, 4)
+                        aggregate["score"] = round(score, 4)
+                        aggregate["search_term"] = term
+                        aggregate["rank"] = rank
             except Exception as e:
                 logger.warning(f"⚠️ [MetricRecall] 指标检索词 [{term}] 波动: {e}")
     else:
         logger.info("ℹ️ [MetricRecall] 未检测到 metric_qdrant_repository 仓储，指标召回步骤优雅跳过。")
+
+    recalled_metrics = list(aggregated.values())
+    recalled_metrics.sort(
+        key=lambda item: (-float(item.get("max_score", 0.0)), -int(item.get("hit_count", 0)), str(item.get("unique_id")))
+    )
 
     logger.info(f"✨ [MetricRecall] 指标召回完毕，共锁定 {len(recalled_metrics)} 个核心指标。")
     emit_node_result(runtime, f"业务指标：召回 {len(recalled_metrics)} 个")

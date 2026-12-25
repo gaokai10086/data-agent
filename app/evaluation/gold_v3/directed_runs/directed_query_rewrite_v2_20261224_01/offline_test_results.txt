@@ -1,0 +1,11 @@
+== Query Rewrite V2.0 离线测试（Mock LLM / 无真实模型调用） ==
+Thu Dec 24 16:20:40 CST 2026
+........................................................................ [ 52%]
+................................................................                                            [100%]
+=============================== warnings summary ===============================
+app/clients/embedding_client.py:12
+  /Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/clients/embedding_client.py:12: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+    from langchain_community.embeddings import ZhipuAIEmbeddings
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+136 passed, 1 warning, 37 subtests passed in 3.08s

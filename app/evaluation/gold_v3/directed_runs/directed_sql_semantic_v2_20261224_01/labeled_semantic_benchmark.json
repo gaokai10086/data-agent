@@ -1,0 +1,864 @@
+{
+  "dataset_kind": "explicit_labeled_sql_semantic_benchmark_v2",
+  "not_based_on_sql_execution_success": true,
+  "total_cases": 30,
+  "error_case_count": 20,
+  "error_detected_count": 20,
+  "error_detection_rate": 1.0,
+  "valid_case_count": 10,
+  "valid_false_intercept_count": 0,
+  "valid_false_intercept_rate": 0.0,
+  "valid_not_verified_count": 4,
+  "results": [
+    {
+      "id": "V01",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "v3_026 等价正确参考 SQL",
+      "expected_statuses": [
+        "passed"
+      ],
+      "expected_error_types": [],
+      "actual_status": "passed",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V02",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "单值 IN、大小写、别名、AND 顺序、聚合表达式排序等价",
+      "expected_statuses": [
+        "passed"
+      ],
+      "expected_error_types": [],
+      "actual_status": "passed",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "extra_stable_tiebreaker_order_allowed"
+      ],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V03",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "DATE 列 BETWEEN 整日范围等价于左闭右开",
+      "expected_statuses": [
+        "passed"
+      ],
+      "expected_error_types": [],
+      "actual_status": "passed",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "not_applicable",
+        "group_by": "not_applicable",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V04",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "合法 CTE 预聚合含中间额外分组但最终粒度正确",
+      "expected_statuses": [
+        "passed"
+      ],
+      "expected_error_types": [],
+      "actual_status": "passed",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V05",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "额外稳定次级排序允许",
+      "expected_statuses": [
+        "passed"
+      ],
+      "expected_error_types": [],
+      "actual_status": "passed",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "extra_stable_tiebreaker_order_allowed"
+      ],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V06",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "未要求排序时正确 SQL 不添加 ORDER BY",
+      "expected_statuses": [
+        "passed"
+      ],
+      "expected_error_types": [],
+      "actual_status": "passed",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V07",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "多周期同比保守标 not_verified 而不是误报失败",
+      "expected_statuses": [
+        "not_verified"
+      ],
+      "expected_error_types": [],
+      "actual_status": "not_verified",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "comparative_or_multi_period_time_conservative"
+      ],
+      "checks": {
+        "time_range": "not_verified",
+        "filters": "not_applicable",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V08",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "DATETIME 秒级闭区间末边界无法严格证明，标 not_verified",
+      "expected_statuses": [
+        "not_verified"
+      ],
+      "expected_error_types": [],
+      "actual_status": "not_verified",
+      "actual_error_types": [],
+      "not_verified_error_types": [
+        "TIME_RANGE_MISMATCH"
+      ],
+      "boundary_notes": [
+        "datetime_inclusive_upper_precision_unknown"
+      ],
+      "checks": {
+        "time_range": "not_verified",
+        "filters": "not_applicable",
+        "group_by": "not_applicable",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V09",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "历史引用实体 OR 组合精确匹配",
+      "expected_statuses": [
+        "not_verified"
+      ],
+      "expected_error_types": [],
+      "actual_status": "not_verified",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "comparative_or_multi_period_time_conservative",
+        "referenced_entity_historical_topn_not_required",
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "checks": {
+        "time_range": "not_verified",
+        "filters": "not_applicable",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "passed"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "V10",
+      "label": "valid",
+      "category": "query_semantic",
+      "description": "历史引用实体元组 IN 等价写法",
+      "expected_statuses": [
+        "not_verified"
+      ],
+      "expected_error_types": [],
+      "actual_status": "not_verified",
+      "actual_error_types": [],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "comparative_or_multi_period_time_conservative",
+        "referenced_entity_historical_topn_not_required",
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "checks": {
+        "time_range": "not_verified",
+        "filters": "not_applicable",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "passed"
+      },
+      "detected": null,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E01",
+      "label": "error",
+      "category": "metric_semantic",
+      "description": "错误指标字段（订单金额替代商品明细销售额）",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "METRIC_GRAIN_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "METRIC_GRAIN_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {},
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E02",
+      "label": "error",
+      "category": "metric_semantic",
+      "description": "错误聚合方式（AVG 替代 SUM）",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "METRIC_AGGREGATION_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "METRIC_AGGREGATION_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {},
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E03",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "错误年份范围",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "TIME_RANGE_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "TIME_RANGE_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "failed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E04",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "错误指标时间字段",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "TIME_RANGE_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "TIME_RANGE_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "failed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E05",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "错误地区筛选值",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "FILTER_VALUE_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "FILTER_VALUE_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "failed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E06",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "遗漏必需地区筛选",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "REQUIRED_FILTER_MISSING"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "REQUIRED_FILTER_MISSING"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "failed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E07",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "未经允许的额外渠道筛选",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "UNEXPECTED_FILTER_RESTRICTION"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "UNEXPECTED_FILTER_RESTRICTION"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "failed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E08",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "错误分组维度（二级类目）",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "GROUP_BY_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "GROUP_BY_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "failed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E09",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "额外分组维度改变最终粒度",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "GROUP_BY_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "GROUP_BY_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "failed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E10",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "错误排序方向",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "ORDER_DIRECTION_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "ORDER_DIRECTION_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "failed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E11",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "缺少用户要求排序",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "ORDER_BY_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "ORDER_BY_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "failed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E12",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "排序目标前插入改变主顺序的额外排序键",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "ORDER_BY_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "ORDER_BY_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "passed",
+        "group_by": "passed",
+        "order_by": "failed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E13",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "OR 扩大筛选范围",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "FILTER_VALUE_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "FILTER_VALUE_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "failed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E14",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "OR 分支未限制时间扩大范围",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "TIME_RANGE_MISMATCH",
+        "FILTER_VALUE_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "FILTER_VALUE_MISMATCH",
+        "TIME_RANGE_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "failed",
+        "filters": "failed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E15",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "正确条件只存在于未使用/无关 CTE",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "REQUIRED_FILTER_MISSING"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "REQUIRED_FILTER_MISSING"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "checks": {
+        "time_range": "passed",
+        "filters": "failed",
+        "group_by": "passed",
+        "order_by": "passed",
+        "top_n": "not_applicable",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E16",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "TopN 数量错误",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "TOPN_VALUE_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "TOPN_VALUE_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "not_applicable",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "failed",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E17",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "分组 TopN 错写为全局排名",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "TOPN_SCOPE_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "TOPN_SCOPE_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "checks": {
+        "time_range": "passed",
+        "filters": "not_applicable",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "failed",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E18",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "遗漏 TopN 限制",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "TOPN_MISSING"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "TOPN_MISSING"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [],
+      "checks": {
+        "time_range": "passed",
+        "filters": "not_applicable",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "failed",
+        "referenced_entities": "not_applicable"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E19",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "历史引用实体独立 IN 交叉扩大组合",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "REFERENCED_ENTITY_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "REFERENCED_ENTITY_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "comparative_or_multi_period_time_conservative",
+        "referenced_entity_historical_topn_not_required",
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "checks": {
+        "time_range": "not_verified",
+        "filters": "not_applicable",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "failed"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    },
+    {
+      "id": "E20",
+      "label": "error",
+      "category": "query_semantic",
+      "description": "历史引用实体缺失组合",
+      "expected_statuses": [
+        "failed"
+      ],
+      "expected_error_types": [
+        "REFERENCED_ENTITY_MISMATCH"
+      ],
+      "actual_status": "failed",
+      "actual_error_types": [
+        "REFERENCED_ENTITY_MISMATCH"
+      ],
+      "not_verified_error_types": [],
+      "boundary_notes": [
+        "comparative_or_multi_period_time_conservative",
+        "referenced_entity_historical_topn_not_required",
+        "cte_or_subquery_parsed_by_ast"
+      ],
+      "checks": {
+        "time_range": "not_verified",
+        "filters": "not_applicable",
+        "group_by": "passed",
+        "order_by": "not_applicable",
+        "top_n": "not_applicable",
+        "referenced_entities": "failed"
+      },
+      "detected": true,
+      "false_intercept": false,
+      "pass": true
+    }
+  ]
+}

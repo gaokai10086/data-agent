@@ -1,0 +1,38 @@
+{
+  "metric": {
+    "id": "da3d1ced66f740ed808bf4fd49fa027c",
+    "metric_key": "sales_amount",
+    "name": "销售额",
+    "status": "published",
+    "version": 4,
+    "implementations": null,
+    "default_implementation": null
+  },
+  "columns_existed": {
+    "metric_info.implementations": false,
+    "metric_info.default_implementation": false,
+    "table_relation.cardinality": false
+  },
+  "relation_updates": [
+    {
+      "id": 1,
+      "cardinality": "MANY_TO_ONE"
+    },
+    {
+      "id": 2,
+      "cardinality": "MANY_TO_ONE"
+    },
+    {
+      "id": 3,
+      "cardinality": "MANY_TO_ONE"
+    },
+    {
+      "id": 4,
+      "cardinality": "MANY_TO_ONE"
+    },
+    {
+      "id": 5,
+      "cardinality": "MANY_TO_ONE"
+    }
+  ]
+}

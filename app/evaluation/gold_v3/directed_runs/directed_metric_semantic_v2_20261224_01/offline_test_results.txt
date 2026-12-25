@@ -1,0 +1,232 @@
+🧭 [MetricResolver] status=blocked metrics=['sales_amount:unsupported']
+召回信息合并成功：候选表 1 张、候选字段 2 个、必需字段 0 个、指标解析=blocked
+GenerateSQL: 指标口径解析未通过，安全终止，不调用 LLM：指标口径无法可靠确定，停止生成猜测性 SQL：sales_amount:unsupported:没有与当前业务意图/分析维度兼容的指标计算口径
+🧭 [MetricResolver] status=resolved metrics=['sales_amount:product_level']
+召回信息合并成功：候选表 3 张、候选字段 13 个、必需字段 8 个、指标解析=resolved
+🔗 [ResolveRelations] 候选表 [dim_product, fact_order, fact_order_detail] 解析到 2 条 Join 关系
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=13 cols after=13 cols ratio=1.0 required_retained=12/12
+🔗 [ResolveRelations] 候选表 [dim_product, fact_order, fact_order_detail] 解析到 2 条 Join 关系
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=13 cols after=13 cols ratio=1.0 required_retained=12/12
+🧱 [BuildSchemaContext] relations=2 mode=unchanged_small_schema retention=1.0
+🧭 [MetricResolver] status=resolved metrics=['sales_amount:product_level']
+召回信息合并成功：候选表 3 张、候选字段 12 个、必需字段 8 个、指标解析=resolved
+🔗 [ResolveRelations] 候选表 [dim_product, fact_order, fact_order_detail] 解析到 2 条 Join 关系
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=12 cols after=12 cols ratio=1.0 required_retained=12/12
+🧱 [BuildSchemaContext] relations=2 mode=unchanged_small_schema retention=1.0
+SQL metric_resolution failed: category=metric_semantic exception=MetricResolutionError detail=指标口径无法可靠确定
+SQL validate failed: category=repairable exception=SQLSemanticValidationError detail=SQL 业务语义校验失败：指标粒度不匹配，存在错误事实表度量或订单金额重复聚合风险
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=36 cols after=29 cols ratio=0.8056 required_retained=5/5
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=36 cols after=29 cols ratio=0.8056 required_retained=5/5
+关键词提取: ['会员', '优惠', '合计', '金额', '2025年各会员等级的优惠金额合计是多少？']
+关键词提取: ['会员', '优惠', '合计', '金额', '2025年各会员等级的优惠金额合计是多少？']
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=4 cols after=4 cols ratio=1.0 required_retained=2/2
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=63 cols after=38 cols ratio=0.6032 required_retained=2/2
+❌ [FilterTable] Schema 压缩完整性校验失败，必需字段或 JOIN 路径无法恢复：；缺失字段=fact_order.order_status, fact_order.pay_time
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=48 cols after=29 cols ratio=0.6042 required_retained=2/2
+🧭 [MetricResolver] status=resolved metrics=['sales_amount:legacy_default']
+召回信息合并成功：候选表 2 张、候选字段 8 个、必需字段 4 个、指标解析=resolved
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=8 cols after=8 cols ratio=1.0 required_retained=6/6
+🔍 [ColumnRecall] 开始执行物理字段与语义向量召回...
+✨ [ColumnRecall] 召回成功，共锁定 2 个候选列
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=53 cols after=13 cols ratio=0.2453 required_retained=12/12
+🔍 [ColumnRecall] 开始执行物理字段与语义向量召回...
+✨ [ColumnRecall] 召回成功，共锁定 2 个候选列
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=repairable exception=DBAPIError detail=(1054, 'injected failure')
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=repairable exception=DBAPIError detail=(1054, 'injected failure')
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=repairable exception=DBAPIError detail=(1054, 'injected failure')
+错误信息业务化翻译完成
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=repairable exception=DBAPIError detail=(1146, 'injected failure')
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL执行结果: [{'value': 1}]
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=safety exception=SQLSafetyError detail=unsafe
+错误信息业务化翻译完成
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=permission exception=DBAPIError detail=(1045, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL temporary connection failure; retry=1/2 detail=(2003, 'password=[REDACTED]
+SQL temporary connection failure; retry=2/2 detail=(2003, 'password=[REDACTED]
+SQL execute failed: category=connection exception=DBAPIError detail=(2003, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=unknown exception=DBAPIError detail=(9999, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL validate failed: category=permission exception=DBAPIError detail=(1045, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL temporary connection failure; retry=1/2 detail=(2003, 'password=[REDACTED]
+SQL temporary connection failure; retry=2/2 detail=(2003, 'password=[REDACTED]
+SQL validate failed: category=connection exception=DBAPIError detail=(2003, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL validate failed: category=unknown exception=DBAPIError detail=(9999, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL temporary connection failure; retry=1/2 detail=(2013, 'injected failure')
+SQL temporary connection failure; retry=2/2 detail=(2013, 'injected failure')
+SQL session rollback failed: cleanup
+SQL temporary connection failure; retry=1/2 detail=(2003, 'injected failure')
+SQL temporary connection failure; retry=2/2 detail=(2003, 'injected failure')
+[Chat API] received provider=deepseek model=flash session_id=045dc3e09988405e9b7279b36b10302c query=test
+[Chat API] received provider=deepseek model=flash session_id=1957045276ac42c996489814bf6f6da7 query=test
+[Chat API] received provider=deepseek model=flash session_id=4224b7b854e54c629dae3288498a7811 query=test
+Chat stream failed: (2003, 'mysql://[REDACTED]@host/db password=[REDACTED]
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：DELETE FROM fact_order
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：DELETE FROM fact_order
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT 1 AS value
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL执行结果: [{'value': 1}]
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT 1 AS value
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL执行结果: [{'value': 1}]
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT missing_column FROM fact_order
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT missing_column FROM fact_order
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT missing_column FROM fact_order
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT missing_column FROM fact_order
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+SQL校验通过 semantic_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL validate failed: category=repairable exception=SQLReferenceError detail=SQL引用校验失败：未知字段
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许一条查询语句
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许一条查询语句
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许一条查询语句
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=禁止 SQL 可执行注释
+SQL validate failed: category=safety exception=SQLSafetyError detail=禁止 SQL 可执行注释
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 必须以 SELECT 或 WITH 开头
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 必须以 SELECT 或 WITH 开头
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 必须以 SELECT 或 WITH 开头
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 不能为空
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 不能为空
+test_inference_and_inverse (app.tests.test_metric_semantic_v2_unit.CardinalityTest.test_inference_and_inverse) ... ok
+test_ambiguous_implementations_are_not_guessed (app.tests.test_metric_semantic_v2_unit.ResolverTest.test_ambiguous_implementations_are_not_guessed) ... ok
+test_default_order_level (app.tests.test_metric_semantic_v2_unit.ResolverTest.test_default_order_level) ... ok
+test_legacy_single_implementation_compatible (app.tests.test_metric_semantic_v2_unit.ResolverTest.test_legacy_single_implementation_compatible) ... ok
+test_no_compatible_implementation_is_unsupported (app.tests.test_metric_semantic_v2_unit.ResolverTest.test_no_compatible_implementation_is_unsupported) ... ok
+test_product_category_and_brand_dimensions (app.tests.test_metric_semantic_v2_unit.ResolverTest.test_product_category_and_brand_dimensions) ... ok
+test_product_filter_does_not_switch_order_amount (app.tests.test_metric_semantic_v2_unit.ResolverTest.test_product_filter_does_not_switch_order_amount) ... ok
+test_product_itself_uses_product_level (app.tests.test_metric_semantic_v2_unit.ResolverTest.test_product_itself_uses_product_level) ... ok
+test_schema_validation_rejects_duplicate_or_missing_default (app.tests.test_metric_semantic_v2_unit.ResolverTest.test_schema_validation_rejects_duplicate_or_missing_default) ... ok
+test_blocked_resolution_does_not_call_llm (app.tests.test_metric_semantic_v2_unit.SchemaContextTest.test_blocked_resolution_does_not_call_llm) ... ok
+test_build_schema_context_matches_legacy_two_node_chain (app.tests.test_metric_semantic_v2_unit.SchemaContextTest.test_build_schema_context_matches_legacy_two_node_chain) ... ok
+test_full_and_lean_graph_compatibility_and_anomaly_metric_legacy (app.tests.test_metric_semantic_v2_unit.SchemaContextTest.test_full_and_lean_graph_compatibility_and_anomaly_metric_legacy) ... ok
+test_product_metric_supplements_unrecalled_fact_table_and_protects_fields (app.tests.test_metric_semantic_v2_unit.SchemaContextTest.test_product_metric_supplements_unrecalled_fact_table_and_protects_fields) ... ok
+test_aggregation_mismatch (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_aggregation_mismatch) ... ok
+test_fixed_filter_and_time_constraints (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_fixed_filter_and_time_constraints) ... ok
+test_passes_count_distinct_order_count (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_passes_count_distinct_order_count) ... ok
+test_passes_exists_filter_without_duplication (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_passes_exists_filter_without_duplication) ... ok
+test_passes_order_level_sales_amount_and_alias_recognition (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_passes_order_level_sales_amount_and_alias_recognition) ... ok
+test_passes_product_detail_sales_amount (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_passes_product_detail_sales_amount) ... ok
+test_passes_safe_order_preaggregation (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_passes_safe_order_preaggregation) ... ok
+test_rejects_metric_grain_mismatch_with_structured_error (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_rejects_metric_grain_mismatch_with_structured_error) ... ok
+test_rejects_non_standard_amount_allocation (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_rejects_non_standard_amount_allocation) ... ok
+test_rejects_order_amount_after_one_to_many_join (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_rejects_order_amount_after_one_to_many_join) ... ok
+test_rejects_sum_distinct_pay_amount_as_general_dedup (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_rejects_sum_distinct_pay_amount_as_general_dedup) ... ok
+test_service_wrapper_and_error_classification (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_service_wrapper_and_error_classification) ... ok
+test_unknown_cardinality_and_complex_structure_are_not_verified (app.tests.test_metric_semantic_v2_unit.SqlSemanticValidatorTest.test_unknown_cardinality_and_complex_structure_are_not_verified) ... ok
+test_blocked_metric_resolution_does_not_enter_correction (app.tests.test_metric_semantic_v2_unit.ValidateSqlIntegrationTest.test_blocked_metric_resolution_does_not_enter_correction) ... ok
+test_semantic_failure_enters_existing_correction_loop_with_structured_error (app.tests.test_metric_semantic_v2_unit.ValidateSqlIntegrationTest.test_semantic_failure_enters_existing_correction_loop_with_structured_error) ... ok
+test_deterministic_outputs (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_deterministic_outputs) ... Building prefix dict from the default dictionary ...
+Loading model from cache /var/folders/y4/n4k32fh92216pkz06vyzdbvr0000gn/T/jieba.cache
+Loading model cost 0.455 seconds.
+Prefix dict has been built successfully.
+Executing <Task finished name='Task-31' coro=<SchemaLinkingV2OfflineTest.test_deterministic_outputs() done, defined at /Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/tests/test_schema_linking_v2_unit.py:572> result=None created at /opt/anaconda3/envs/data-agent/lib/python3.12/asyncio/runners.py:100> took 0.468 seconds
+ok
+test_dynamic_compression_small_preserved_large_trimmed_and_exception (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_dynamic_compression_small_preserved_large_trimmed_and_exception) ... ok
+test_evidence_conflict_missing_metadata_and_irrelevant_metric (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_evidence_conflict_missing_metadata_and_irrelevant_metric) ... ok
+test_explicit_business_alias_protects_low_score_field (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_explicit_business_alias_protects_low_score_field) ... ok
+test_full_and_lean_graph_reuse_same_schema_linking_nodes (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_full_and_lean_graph_reuse_same_schema_linking_nodes) ... ok
+test_merge_retrieved_info_fuses_sources_and_keeps_golden_non_required (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_merge_retrieved_info_fuses_sources_and_keeps_golden_non_required) ... ok
+test_metric_and_enum_fields_are_required_and_retained (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_metric_and_enum_fields_are_required_and_retained) ... ok
+test_multi_keyword_evidence_aggregation_and_unique_column_id (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_multi_keyword_evidence_aggregation_and_unique_column_id) ... ok
+test_multi_table_join_path_and_relation_fields_completed (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_multi_table_join_path_and_relation_fields_completed) ... ok
+test_same_name_columns_in_different_tables_are_isolated (app.tests.test_schema_linking_v2_unit.SchemaLinkingV2OfflineTest.test_same_name_columns_in_different_tables_are_isolated) ... ok
+test_apply_snapshots_and_only_updates_decomposition_once (app.tests.test_metric_decomposition_unit.MigrationTest.test_apply_snapshots_and_only_updates_decomposition_once) ... ok
+test_conflicting_manual_config_and_invalid_scope_not_overwritten (app.tests.test_metric_decomposition_unit.MigrationTest.test_conflicting_manual_config_and_invalid_scope_not_overwritten) ... ok
+test_preview_has_no_ddl_dml_or_snapshot (app.tests.test_metric_decomposition_unit.MigrationTest.test_preview_has_no_ddl_dml_or_snapshot) ... ok
+test_config_round_trip_and_old_metric_compatibility (app.tests.test_metric_decomposition_unit.SchemaTest.test_config_round_trip_and_old_metric_compatibility) ... ok
+test_reject_arbitrary_expression_or_unsupported_policy (app.tests.test_metric_decomposition_unit.SchemaTest.test_reject_arbitrary_expression_or_unsupported_policy) ... ok
+test_reject_duplicate_or_inconsistent_factors (app.tests.test_metric_decomposition_unit.SchemaTest.test_reject_duplicate_or_inconsistent_factors) ... ok
+test_agent_loads_config_and_checks_reference (app.tests.test_metric_decomposition_unit.ValidationTest.test_agent_loads_config_and_checks_reference) ... ok
+test_index_payload_keeps_config (app.tests.test_metric_decomposition_unit.ValidationTest.test_index_payload_keeps_config) ... ok
+test_invalid_reference_or_scope_rejected (app.tests.test_metric_decomposition_unit.ValidationTest.test_invalid_reference_or_scope_rejected) ... ok
+test_no_decomposition_needs_no_reference_lookup (app.tests.test_metric_decomposition_unit.ValidationTest.test_no_decomposition_needs_no_reference_lookup) ... ok
+test_same_scope_and_published_count_pass (app.tests.test_metric_decomposition_unit.ValidationTest.test_same_scope_and_published_count_pass) ... ok
+test_submission_persists_config (app.tests.test_metric_decomposition_unit.ValidationTest.test_submission_persists_config) ... ok
+test_wrong_target_or_non_sum_rejected (app.tests.test_metric_decomposition_unit.ValidationTest.test_wrong_target_or_non_sum_rejected) ... ok
+test_column_drop_invalidates_dependent_metric (app.tests.test_schema_impact_analysis.ImpactAnalysisTest.test_column_drop_invalidates_dependent_metric) ... ok
+test_column_modify_marks_metric_for_revalidation_not_invalid (app.tests.test_schema_impact_analysis.ImpactAnalysisTest.test_column_modify_marks_metric_for_revalidation_not_invalid) ... ok
+test_decomposition_indirect_impact (app.tests.test_schema_impact_analysis.ImpactAnalysisTest.test_decomposition_indirect_impact) ... ok
+test_no_change_has_no_impact (app.tests.test_schema_impact_analysis.ImpactAnalysisTest.test_no_change_has_no_impact) ... ok
+test_table_drop_invalidates_metric_golden_and_relation (app.tests.test_schema_impact_analysis.ImpactAnalysisTest.test_table_drop_invalidates_metric_golden_and_relation) ... ok
+test_driver_codes_and_sqlalchemy_wrappers (app.tests.test_sql_error_recovery.ClassificationTest.test_driver_codes_and_sqlalchemy_wrappers) ... ok
+test_log_redaction_omits_sqlalchemy_parameters (app.tests.test_sql_error_recovery.ClassificationTest.test_log_redaction_omits_sqlalchemy_parameters) ... ok
+test_production_graphs_use_conditional_execution_edges (app.tests.test_sql_error_recovery.ClassificationTest.test_production_graphs_use_conditional_execution_edges) ... ok
+test_execution_error_reenters_correction_and_validation (app.tests.test_sql_error_recovery.RecoveryGraphTest.test_execution_error_reenters_correction_and_validation) ... ok
+test_execution_repair_succeeds_and_clears_error (app.tests.test_sql_error_recovery.RecoveryGraphTest.test_execution_repair_succeeds_and_clears_error) ... ok
+test_execution_safety_failure_stops (app.tests.test_sql_error_recovery.RecoveryGraphTest.test_execution_safety_failure_stops) ... ok
+test_terminal_failures_never_correct_and_emit_one_safe_error (app.tests.test_sql_error_recovery.RecoveryGraphTest.test_terminal_failures_never_correct_and_emit_one_safe_error) ... ok
+test_connection_recovery_rolls_back_before_retry (app.tests.test_sql_error_recovery.RetryTest.test_connection_recovery_rolls_back_before_retry) ... ok
+test_failed_cleanup_stops_retry_with_original_error (app.tests.test_sql_error_recovery.RetryTest.test_failed_cleanup_stops_retry_with_original_error) ... ok
+test_request_cancellation_is_not_swallowed (app.tests.test_sql_error_recovery.RetryTest.test_request_cancellation_is_not_swallowed) ... ok
+test_retry_exhaustion_and_non_transient_failures (app.tests.test_sql_error_recovery.RetryTest.test_retry_exhaustion_and_non_transient_failures) ... ok
+test_timeout_cancels_operation_and_does_not_replay (app.tests.test_sql_error_recovery.RetryTest.test_timeout_cancels_operation_and_does_not_replay) ... ok
+test_success_report_and_classified_error_pass_through (app.tests.test_sql_error_recovery.SSETest.test_success_report_and_classified_error_pass_through) ... Executing <Task finished name='Task-341' coro=<SSETest.test_success_report_and_classified_error_pass_through() done, defined at /Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/tests/test_sql_error_recovery.py:214> result=None created at /opt/anaconda3/envs/data-agent/lib/python3.12/asyncio/runners.py:100> took 0.156 seconds
+ok
+test_unhandled_error_is_safe_and_stream_ends (app.tests.test_sql_error_recovery.SSETest.test_unhandled_error_is_safe_and_stream_ends) ... Executing <Task finished name='Task-346' coro=<SSETest.test_unhandled_error_is_safe_and_stream_ends() done, defined at /Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/tests/test_sql_error_recovery.py:205> result=None created at /opt/anaconda3/envs/data-agent/lib/python3.12/asyncio/runners.py:100> took 0.137 seconds
+ok
+test_correction_that_generates_unsafe_sql_stops_immediately (app.tests.test_sql_read_only_safety.CorrectionLoopTest.test_correction_that_generates_unsafe_sql_stops_immediately) ... ok
+test_rejected_sql_is_corrected_revalidated_and_executed (app.tests.test_sql_read_only_safety.CorrectionLoopTest.test_rejected_sql_is_corrected_revalidated_and_executed) ... ok
+test_three_failed_validations_stop_without_executing (app.tests.test_sql_read_only_safety.CorrectionLoopTest.test_three_failed_validations_stop_without_executing) ... ok
+test_direct_execution_cannot_bypass_policy (app.tests.test_sql_read_only_safety.RepositorySafetyTest.test_direct_execution_cannot_bypass_policy) ... ok
+test_evaluation_refresh_uses_guarded_entry_and_preserves_snapshot (app.tests.test_sql_read_only_safety.RepositorySafetyTest.test_evaluation_refresh_uses_guarded_entry_and_preserves_snapshot) ... ok
+test_metadata_show_columns_remains_available (app.tests.test_sql_read_only_safety.RepositorySafetyTest.test_metadata_show_columns_remains_available) ... ok
+test_select_and_cte_preserve_rows_and_execute_only_once (app.tests.test_sql_read_only_safety.RepositorySafetyTest.test_select_and_cte_preserve_rows_and_execute_only_once) ... ok
+test_existing_evaluation_gold_queries_remain_accepted (app.tests.test_sql_read_only_safety.SQLSafetyPolicyTest.test_existing_evaluation_gold_queries_remain_accepted) ... ok
+test_select_and_cte_are_allowed (app.tests.test_sql_read_only_safety.SQLSafetyPolicyTest.test_select_and_cte_are_allowed) ... ok
+test_shared_policy_preserves_old_import (app.tests.test_sql_read_only_safety.SQLSafetyPolicyTest.test_shared_policy_preserves_old_import) ... ok
+test_writes_multi_statements_and_known_bypasses_are_rejected (app.tests.test_sql_read_only_safety.SQLSafetyPolicyTest.test_writes_multi_statements_and_known_bypasses_are_rejected) ... ok
+test_explain_failure_skips_schema_and_enters_correction (app.tests.test_sql_read_only_safety.ValidationNodeTest.test_explain_failure_skips_schema_and_enters_correction) ... ok
+test_read_only_validation_precedes_existing_references (app.tests.test_sql_read_only_safety.ValidationNodeTest.test_read_only_validation_precedes_existing_references) ... ok
+test_schema_failure_retains_error_and_retry_contract (app.tests.test_sql_read_only_safety.ValidationNodeTest.test_schema_failure_retains_error_and_retry_contract) ... ok
+test_unsafe_sql_never_reaches_explain_or_schema (app.tests.test_sql_read_only_safety.ValidationNodeTest.test_unsafe_sql_never_reaches_explain_or_schema) ... ok
+
+----------------------------------------------------------------------
+Ran 85 tests in 1.230s
+
+OK
+
+

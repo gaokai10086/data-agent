@@ -34,6 +34,8 @@ DW 表的粒度、主外键和推荐 Join 路径见：
 
 👉 [docs/业务指标口径.md](docs/业务指标口径.md)
 
+销售额 `sales_amount` 已支持 Meta 多计算口径（`order_level` 默认 / `product_level`），由确定性 Metric Resolver 依据显式口径、分析维度与已发布默认规则选择；旧指标（如 `order_count`）按 legacy 单口径兼容；SQL 生成前有业务语义校验与有限纠错。规则见 [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md)。
+
 ## Meta 数据库
 
 智能问数控制平面的表设计、职责和初始化方式见：
@@ -99,17 +101,20 @@ pytest app/tests/test_llm_config_factory.py app/tests/test_llm_model_usage.py ap
 ## 核心链路
 
 ```text
-用户问题 → 多路召回 → 上下文组装 → SQL 生成 → EXPLAIN 校验
-→ SQL 自愈 → 只读执行 → 结构化 BI 报告
+用户问题 → 多路召回 → merge_retrieved_info（证据融合 + Metric Resolver + 必需表/字段补齐）
+→ build_schema_context（表关系解析 + 动态 Schema 压缩）→ 上下文组装 → SQL 生成
+→ 只读/引用/业务语义校验 → SQL 有限自愈 → 只读执行 → 结构化 BI 报告
 ```
+
+完整 Graph 与 Lean Graph（`query_graph.py:data_query_graph`）共享查询节点，不新增 LLM 节点；指标语义层实现与迁移见 `app/core/meta/metric_resolver.py`、`app/service/sql_semantic_validator.py`、`app/scripts/sync_metric_semantic_layer.py`；SQL Semantic Validation V2.0（Expected/Actual Query Contract + Semantic Comparator + `validate_sql` 集成）见 `app/core/query_semantics/`。
 
 ## 当前阶段
 
-项目目前属于架构较完整的 MVP / Demo 向工程化过渡阶段。已实现 Orchestrator 分流、智能问数、异动归因、Meta 治理与 MCP Connector V1.0 基础设施；金标 V1.0 待人工审核，V2.0 阶段一与 Baseline 已完成、正式金标待建。
+项目目前属于架构较完整的 MVP / Demo 向工程化过渡阶段。已实现 Orchestrator 分流、智能问数、异动归因、Meta 治理与 MCP Connector V1.0 基础设施；金标 V1.0 待人工审核，V2.0 阶段一与 Baseline 已完成、正式金标待建，V3.0 阶段一 30 条候选、Baseline Run `baseline_v3_20261224_01`、Schema Linking V2 定向验证 `directed_schema_v2_20261224_01`、指标语义层 V2 定向验证 `directed_metric_semantic_v2_20261224_01`、Query Rewrite V2 定向验证 `directed_query_rewrite_v2_20261224_02` 与 SQL Semantic Validation V2 定向验证 `directed_sql_semantic_v2_20261224_01` 已完成、正式金标待建。
 
 当前真实状态、已知问题与后续优先级见 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。总体推进顺序仍为：
 
 1. SQL 安全与数据权限。
-2. Text-to-SQL 自动化评测（V2 正式金标与人工审核）。
+2. Text-to-SQL 自动化评测（V3 阶段一候选确认 → 正式金标与人工审核）。
 3. 可靠性、延迟和成本观测。
 4. 测试、部署和文档完善。

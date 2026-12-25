@@ -1,0 +1,193 @@
+.............................校正SQL结果：SELECT SUM(fo.pay_amount) AS sales FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id WHERE fo.pay_time >= '2025-01-01' AND fo.pay_time < '2026-01-01' AND ds.region = '华北'
+.🧐 [GenerateSQL-Probe] 捕获 retrieved_examples 原始条数: 0
+🧐 [GenerateSQL-Probe] 最终注入 Prompt 的 sql_examples 内容:
+暂无直接相关的参考范例。
+GenerateSQL: 开始获取 LLM 客户端
+GenerateSQL: LLM 客户端获取完成
+GenerateSQL: 即将调用 LLM
+GenerateSQL: LLM 调用成功返回
+✨ [GenerateSQL] 成功生成 SQL:
+SELECT 1 AS x
+.GenerateSQL: 查询契约存在歧义，安全终止，不调用 LLM：用户查询条件存在歧义，无法可靠生成 SQL：ambiguous_time
+.SQL validate failed: category=query_semantic_ambiguous exception=QuerySemanticAmbiguityError detail=用户查询契约存在歧义，需要澄清而不能反复纠错猜测
+..SQL validate failed: category=repairable exception=SQLSemanticValidationError detail=SQL 业务语义校验失败：REQUIRED_FILTER_MISSING
+SQL validate failed: category=repairable exception=SQLSemanticValidationError detail=SQL 业务语义校验失败：REQUIRED_FILTER_MISSING
+SQL validate failed: category=repairable exception=SQLSemanticValidationError detail=SQL 业务语义校验失败：REQUIRED_FILTER_MISSING
+.SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+.SQL validate failed: category=repairable exception=SQLSemanticValidationError detail=SQL 业务语义校验失败：REQUIRED_FILTER_MISSING
+SQL校验通过 overall_semantic_status=passed metric_status=not_applicable query_status=passed boundary=['no_resolved_metric_contract']
+.SQL validate failed: category=query_semantic_ambiguous exception=QuerySemanticAmbiguityError detail=用户查询契约存在歧义，需要澄清而不能反复纠错猜测
+.SQL validate failed: category=repairable exception=SQLSemanticValidationError detail=SQL 业务语义校验失败：指标聚合函数/去重方式与已解析口径不一致
+.SQL 查询语义校验未完成（not_verified）：boundary_notes=['comparative_or_multi_period_time_conservative']
+SQL校验通过 overall_semantic_status=not_verified metric_status=passed query_status=not_verified boundary=['comparative_or_multi_period_time_conservative']
+.SQL validate failed: category=repairable exception=SQLSemanticValidationError detail=SQL 业务语义校验失败：REQUIRED_FILTER_MISSING
+SQL校验通过 overall_semantic_status=passed metric_status=not_applicable query_status=passed boundary=['no_resolved_metric_contract']
+..........🧭 [MetricResolver] status=blocked metrics=['sales_amount:unsupported']
+召回信息合并成功：候选表 1 张、候选字段 2 个、必需字段 0 个、指标解析=blocked
+GenerateSQL: 指标口径解析未通过，安全终止，不调用 LLM：指标口径无法可靠确定，停止生成猜测性 SQL：sales_amount:unsupported:没有与当前业务意图/分析维度兼容的指标计算口径
+.🧭 [MetricResolver] status=resolved metrics=['sales_amount:product_level']
+召回信息合并成功：候选表 3 张、候选字段 13 个、必需字段 8 个、指标解析=resolved
+🔗 [ResolveRelations] 候选表 [dim_product, fact_order, fact_order_detail] 解析到 2 条 Join 关系
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=13 cols after=13 cols ratio=1.0 required_retained=12/12
+🔗 [ResolveRelations] 候选表 [dim_product, fact_order, fact_order_detail] 解析到 2 条 Join 关系
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=13 cols after=13 cols ratio=1.0 required_retained=12/12
+🧱 [BuildSchemaContext] relations=2 mode=unchanged_small_schema retention=1.0
+..🧭 [MetricResolver] status=resolved metrics=['sales_amount:product_level']
+召回信息合并成功：候选表 3 张、候选字段 12 个、必需字段 8 个、指标解析=resolved
+🔗 [ResolveRelations] 候选表 [dim_product, fact_order, fact_order_detail] 解析到 2 条 Join 关系
+📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=12 cols after=12 cols ratio=1.0 required_retained=12/12
+🧱 [BuildSchemaContext] relations=2 mode=unchanged_small_schema retention=1.0
+..............SQL metric_resolution failed: category=metric_semantic exception=MetricResolutionError detail=指标口径无法可靠确定
+.SQL validate failed: category=repairable exception=SQLSemanticValidationError detail=SQL 业务语义校验失败：指标粒度不匹配，存在错误事实表度量或订单金额重复聚合风险
+.SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：DELETE FROM fact_order
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：DELETE FROM fact_order
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+.SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT 1 AS value
+SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL执行结果: [{'value': 1}]
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT 1 AS value
+SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL执行结果: [{'value': 1}]
+.SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT missing_column FROM fact_order
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT missing_column FROM fact_order
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT missing_column FROM fact_order
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+校正SQL结果：SELECT missing_column FROM fact_order
+SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+.........SQL validate failed: category=repairable exception=SQLReferenceError detail=Unknown column
+.SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+.SQL validate failed: category=repairable exception=SQLReferenceError detail=SQL引用校验失败：未知字段
+.SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许一条查询语句
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许一条查询语句
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许一条查询语句
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=禁止 SQL 可执行注释
+SQL validate failed: category=safety exception=SQLSafetyError detail=禁止 SQL 可执行注释
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许查询，禁止 INSERT、UPDATE、DELETE、DDL、INTO 等写操作
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=只允许只读查询，禁止锁定、变量赋值及已知副作用函数
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 必须以 SELECT 或 WITH 开头
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 必须以 SELECT 或 WITH 开头
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 必须以 SELECT 或 WITH 开头
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 不能为空
+SQL validate failed: category=safety exception=SQLSafetyError detail=SQL 不能为空
+....SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=repairable exception=DBAPIError detail=(1054, 'injected failure')
+SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=repairable exception=DBAPIError detail=(1054, 'injected failure')
+SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=repairable exception=DBAPIError detail=(1054, 'injected failure')
+错误信息业务化翻译完成
+.SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=repairable exception=DBAPIError detail=(1146, 'injected failure')
+SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL执行结果: [{'value': 1}]
+.SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=safety exception=SQLSafetyError detail=unsafe
+错误信息业务化翻译完成
+.SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=permission exception=DBAPIError detail=(1045, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL temporary connection failure; retry=1/2 detail=(2003, 'password=[REDACTED]
+SQL temporary connection failure; retry=2/2 detail=(2003, 'password=[REDACTED]
+SQL execute failed: category=connection exception=DBAPIError detail=(2003, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL校验通过 overall_semantic_status=not_applicable metric_status=not_applicable query_status=not_applicable boundary=['no_resolved_metric_contract']
+SQL execute failed: category=unknown exception=DBAPIError detail=(9999, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL validate failed: category=permission exception=DBAPIError detail=(1045, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL temporary connection failure; retry=1/2 detail=(2003, 'password=[REDACTED]
+SQL temporary connection failure; retry=2/2 detail=(2003, 'password=[REDACTED]
+SQL validate failed: category=connection exception=DBAPIError detail=(2003, 'password=[REDACTED]
+错误信息业务化翻译完成
+SQL validate failed: category=unknown exception=DBAPIError detail=(9999, 'password=[REDACTED]
+错误信息业务化翻译完成
+.SQL temporary connection failure; retry=1/2 detail=(2013, 'injected failure')
+SQL temporary connection failure; retry=2/2 detail=(2013, 'injected failure')
+.SQL session rollback failed: cleanup
+..SQL temporary connection failure; retry=1/2 detail=(2003, 'injected failure')
+SQL temporary connection failure; retry=2/2 detail=(2003, 'injected failure')
+..[Chat API] received provider=deepseek model=flash session_id=57b843c8b8ee419fa981b548ef18a39d query=test
+[Chat API] received provider=deepseek model=flash session_id=5c3afc257f0e44d496539ff9fee603e5 query=test
+Executing <Task finished name='Task-613' coro=<SSETest.test_success_report_and_classified_error_pass_through() done, defined at /Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/tests/test_sql_error_recovery.py:214> result=None created at /opt/anaconda3/envs/data-agent/lib/python3.12/asyncio/runners.py:100> took 0.151 seconds
+.[Chat API] received provider=deepseek model=flash session_id=c8809de768dd4f079183b7e4ed97fc47 query=test
+Chat stream failed: (2003, 'mysql://[REDACTED]@host/db password=[REDACTED]
+.📋 [FilterTable] 压缩完成 mode=dynamic_trim before=36 cols after=29 cols ratio=0.8056 required_retained=5/5
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=36 cols after=29 cols ratio=0.8056 required_retained=5/5
+Building prefix dict from the default dictionary ...
+Loading model from cache /var/folders/y4/n4k32fh92216pkz06vyzdbvr0000gn/T/jieba.cache
+Loading model cost 0.398 seconds.
+Prefix dict has been built successfully.
+关键词提取: ['会员', '优惠', '合计', '金额', '2025年各会员等级的优惠金额合计是多少？']
+关键词提取: ['会员', '优惠', '合计', '金额', '2025年各会员等级的优惠金额合计是多少？']
+Executing <Task finished name='Task-623' coro=<SchemaLinkingV2OfflineTest.test_deterministic_outputs() done, defined at /Users/gaokai/Desktop/CodeProjects/large_models/Data_Agent/app/tests/test_schema_linking_v2_unit.py:572> result=None created at /opt/anaconda3/envs/data-agent/lib/python3.12/asyncio/runners.py:100> took 0.409 seconds
+.📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=4 cols after=4 cols ratio=1.0 required_retained=2/2
+📋 [FilterTable] 压缩完成 mode=dynamic_trim before=63 cols after=38 cols ratio=0.6032 required_retained=2/2
+❌ [FilterTable] Schema 压缩完整性校验失败，必需字段或 JOIN 路径无法恢复：；缺失字段=fact_order.order_status, fact_order.pay_time
+..📋 [FilterTable] 压缩完成 mode=dynamic_trim before=48 cols after=29 cols ratio=0.6042 required_retained=2/2
+..🧭 [MetricResolver] status=resolved metrics=['sales_amount:legacy_default']
+召回信息合并成功：候选表 2 张、候选字段 8 个、必需字段 4 个、指标解析=resolved
+.📋 [FilterTable] 压缩完成 mode=unchanged_small_schema before=8 cols after=8 cols ratio=1.0 required_retained=6/6
+.🔍 [ColumnRecall] 开始执行物理字段与语义向量召回...
+✨ [ColumnRecall] 召回成功，共锁定 2 个候选列
+.📋 [FilterTable] 压缩完成 mode=dynamic_trim before=53 cols after=13 cols ratio=0.2453 required_retained=12/12
+.🔍 [ColumnRecall] 开始执行物理字段与语义向量召回...
+✨ [ColumnRecall] 召回成功，共锁定 2 个候选列
+.......[QueryRewrite] status=clarification_required session_id=s history_turns=1 history_summary_chars=545 injected_chars=680 referenced_turn_id=None referenced_entity_count=0 summary_truncated=True degraded=False validation_issues=[] original_query='那这些类目呢？' rewritten_query='无法确定您指代的历史查询对象，请补充具体对象或范围后重试。'
+.[QueryRewrite] status=rewritten session_id=s history_turns=3 history_summary_chars=1273 injected_chars=1580 referenced_turn_id=turn_8ca2e3e81c26 referenced_entity_count=1 summary_truncated=False degraded=False validation_issues=[] original_query='那第二名呢？' rewritten_query='2026年第二名渠道线下的销售额是多少？'
+.[QueryRewrite] status=rewritten session_id=s history_turns=1 history_summary_chars=544 injected_chars=679 referenced_turn_id=turn_7d09c1c862ee referenced_entity_count=3 summary_truncated=False degraded=False validation_issues=[] original_query='那这些类目相比2025年同期增长了多少？' rewritten_query='2026年各大区排名前三的类目（华北-手机数码、华北-家用电器、华南-手机数码）相比2025年同期增长了多少？'
+.[QueryRewrite] status=rewritten session_id=s history_turns=1 history_summary_chars=544 injected_chars=679 referenced_turn_id=None referenced_entity_count=0 summary_truncated=False degraded=False validation_issues=[] original_query='重新排名，所有类目里前三是谁？' rewritten_query='重新计算2026年各大区销售额排名前三的所有商品类目，不要限定上一轮结果'
+.Orchestrator 问题改写失败，使用原问题: %s
+[QueryRewrite] status=degraded session_id=s history_turns=1 history_summary_chars=544 injected_chars=679 referenced_turn_id=None referenced_entity_count=0 summary_truncated=False degraded=True validation_issues=['rewrite_exception:OutputParserException'] original_query='那华南呢？' rewritten_query='那华南呢？'
+.Orchestrator 问题改写失败，使用原问题: %s
+[QueryRewrite] status=degraded session_id=s history_turns=1 history_summary_chars=544 injected_chars=679 referenced_turn_id=None referenced_entity_count=0 summary_truncated=False degraded=True validation_issues=['rewrite_exception:RuntimeError'] original_query='那华南呢？' rewritten_query='那华南呢？'
+.[QueryRewrite] status=passthrough session_id=none history_turns=0 history_summary_chars=0 referenced_turn_id=None referenced_entity_count=0 summary_truncated=False degraded=False original_query='2026年销售额是多少？' rewritten_query='2026年销售额是多少？'
+.[QueryRewrite] status=passthrough session_id=s history_turns=1 history_summary_chars=544 injected_chars=679 referenced_turn_id=None referenced_entity_count=0 summary_truncated=False degraded=False validation_issues=[] original_query='2026年2月订单量是多少？' rewritten_query='2026年2月订单量是多少？'
+.[QueryRewrite] status=rewritten session_id=s history_turns=1 history_summary_chars=544 injected_chars=679 referenced_turn_id=turn_56c7edaa8d9e referenced_entity_count=1 summary_truncated=False degraded=False validation_issues=[] original_query='那第二名相比去年增长了多少？' rewritten_query='2026年华北地区第二名类目家用电器相比去年增长了多少？'
+..[QueryRewrite] status=rewritten session_id=s history_turns=1 history_summary_chars=405 injected_chars=540 referenced_turn_id=None referenced_entity_count=0 summary_truncated=False degraded=False validation_issues=[] original_query='那华南呢？' rewritten_query='2026年华南地区销售额是多少？'
+.[QueryRewrite] status=clarification_required session_id=s history_turns=1 history_summary_chars=545 injected_chars=680 referenced_turn_id=None referenced_entity_count=0 summary_truncated=True degraded=False validation_issues=[] original_query='这些类目相比去年增长了多少？' rewritten_query='请问“这些类目”是指上一轮返回的全部 60 个类目，还是其中某几个大区的类目？'
+.[QueryRewrite] 结构化引用校验失败，安全降级: session_id=s issues=['unverifiable_reference_entity:{"大区": "华北", "类目": "运动户外"}']
+[QueryRewrite] status=degraded session_id=s history_turns=1 history_summary_chars=544 injected_chars=679 referenced_turn_id=None referenced_entity_count=0 summary_truncated=False degraded=True validation_issues=['unverifiable_reference_entity:{"大区": "华北", "类目": "运动户外"}'] original_query='那第一名呢？' rewritten_query='那第一名呢？'
+.[Conversation] session_id=anomaly turn_id=turn_5e25851311c1 intent=anomaly_analysis status=success rewrite_status=passthrough summary_chars=0 summary_truncated=False entity_count=0 history_turns=1
+.[Conversation] session_id=knowledge turn_id=turn_1ab4c773e962 intent=direct_answer status=success rewrite_status=passthrough summary_chars=0 summary_truncated=False entity_count=0 history_turns=1
+.[Conversation] session_id=empty turn_id=turn_79ee0e30edf4 intent=query_database status=empty rewrite_status=passthrough summary_chars=675 summary_truncated=False entity_count=0 history_turns=1
+.[Conversation] session_id=s turn_id=turn_c229a3d2fa46 intent=query_database status=success rewrite_status=rewritten summary_chars=844 summary_truncated=False entity_count=3 history_turns=1
+[Conversation] session_id=s turn_id=turn_ad86f96d9451 intent=query_database status=failed rewrite_status=rewritten summary_chars=0 summary_truncated=False entity_count=0 history_turns=2
+.[Conversation] session_id=ref turn_id=turn_0584858bb201 intent=query_database status=success rewrite_status=rewritten summary_chars=844 summary_truncated=False entity_count=3 history_turns=1
+.[Conversation] session_id=run turn_id=turn_b57c483ca42d intent=query_database status=success rewrite_status=rewritten summary_chars=844 summary_truncated=False entity_count=3 history_turns=1
+[Chat Service] selected provider=deepseek model_key=flash model_id=deepseek-flash
+[Conversation] session_id=stream turn_id=turn_f15aea851899 intent=query_database status=success rewrite_status=rewritten summary_chars=844 summary_truncated=False entity_count=3 history_turns=1
+...............SQL validate failed: category=repairable exception=SQLReferenceError detail=SQL引用校验失败：城市取值校验失败：用户表达 [北京] 应筛选 dim_store.city = '北京'；不能替换为门店名、大区、其他对象的城市或未登记别名
+.
+----------------------------------------------------------------------
+Ran 148 tests in 1.066s
+
+OK

@@ -47,6 +47,10 @@ async def run_direct_answer(
 ) -> dict[str, object]:
     runtime.stream_writer({"stage": "直接回复"})
     query = state.get("rewritten_query") or state.get("query", "")
+    # 改写节点判定历史引用不可确定时，直接输出澄清问题，不再调用 LLM 猜测。
+    if state.get("rewrite_status") == "clarification_required":
+        runtime.stream_writer({"type": "token", "content": query})
+        return {"agent_result": {"final_answer": query, "clarification": True}}
     if is_capability_query(query):
         runtime.stream_writer({"type": "token", "content": CAPABILITY_RESPONSE})
         return {"agent_result": {"final_answer": CAPABILITY_RESPONSE}}

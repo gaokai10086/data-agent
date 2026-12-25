@@ -8,6 +8,11 @@ from app.agent.data_agent.state import DataAgentState
 from app.core.logging import logger
 from app.prompt.prompt_loader import load_prompt
 from app.core.meta.value_grounding import prompt_value_evidence
+from app.core.meta.metric_resolver import prompt_resolved_metrics_contract
+from app.core.query_semantics.query_contract import (
+    ensure_query_contract_from_state,
+    prompt_query_contract,
+)
 import yaml
 
 
@@ -29,11 +34,19 @@ async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
     metric_infos = state["metric_infos"]  #  遵循指标定义
     date_info = state["date_info"]   #  解析相当时间
     db_info = state["db_info"]  #  适配数据库语法
+    resolved_metrics = prompt_resolved_metrics_contract(state.get("resolved_metrics", []))
+    semantic_errors = state.get("sql_semantic_errors") or []
+    # Expected Contract 在纠错期间保持只读不变，不得根据错误 SQL 修改契约迎合。
+    query_contract = ensure_query_contract_from_state(state)
+    prompt_contract = prompt_query_contract(query_contract)
+    query_semantic_errors = state.get("sql_query_semantic_errors") or []
 
     try:
         #。把 query + sql + error + table_infos 四者合一，大模型就能进行高精度的因果推断
         prompt = PromptTemplate(template=load_prompt("data_agent/correct_sql"),
-                                input_variables=["query", "sql", "error", "table_infos", "metric_infos", "date_info",
+                                input_variables=["query", "sql", "error", "table_infos", "metric_infos",
+                                                 "resolved_metrics", "query_contract", "sql_semantic_errors",
+                                                 "query_semantic_errors", "date_info",
                                                  "db_info", "value_groundings"])
         #  为什么使用 StrOutputParser？
         """
@@ -46,7 +59,20 @@ async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
         chain = prompt | llm | output_parser
 
         result = await chain.ainvoke(
-            {"query": query, "sql": sql, "error": error, "table_infos": table_infos, "metric_infos": metric_infos,
+            {"query": query, "sql": sql, "error": error, "table_infos": table_infos,
+             "metric_infos": [
+                 {key: value for key, value in metric.items()
+                  if key not in {"implementations", "default_implementation"}}
+                 for metric in metric_infos
+             ],
+             "resolved_metrics": yaml.safe_dump(resolved_metrics, allow_unicode=True, sort_keys=False)
+             if resolved_metrics else "无已解析指标契约",
+             "query_contract": yaml.safe_dump(prompt_contract, allow_unicode=True, sort_keys=False)
+             if query_contract.get("status") not in {None, "not_applicable"} else "无额外用户查询约束契约",
+             "sql_semantic_errors": yaml.safe_dump(semantic_errors, allow_unicode=True, sort_keys=False)
+             if semantic_errors else "无结构化指标语义错误",
+             "query_semantic_errors": yaml.safe_dump(query_semantic_errors, allow_unicode=True, sort_keys=False)
+             if query_semantic_errors else "无结构化查询语义错误",
              "date_info": date_info, "db_info": db_info,
              "value_groundings": yaml.safe_dump(prompt_value_evidence(state.get("retrieved_values", [])),
                                                 allow_unicode=True, sort_keys=False)})

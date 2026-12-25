@@ -1,0 +1,281 @@
+{
+  "run_id": "directed_sql_semantic_v2_20261224_01",
+  "case_order": [
+    "v3_007",
+    "v3_012",
+    "v3_026",
+    "v3_028",
+    "v3_029",
+    "v3_030"
+  ],
+  "metrics": {
+    "case_count": 6,
+    "turn_count": 7,
+    "executed_cases": 6,
+    "query_turn_status_counts": {
+      "passed": 6,
+      "failed": 0,
+      "not_verified": 1,
+      "ambiguous": 0
+    },
+    "metric_not_verified_turns": 1,
+    "real_query_failed_error_count": 0,
+    "correction_triggered_count_real": 0,
+    "correction_success_count_real": 0,
+    "constraint_coverage": {
+      "checked_categories_in_parsed_turns": 19,
+      "verified_categories_in_parsed_turns": 19,
+      "verified_over_checked_rate": 1.0,
+      "expected_required_categories_across_all_turns": 21,
+      "verified_over_all_required_rate": 0.9048,
+      "not_verified_turns": 1,
+      "note": "v3_029 第二轮 SQL 含 UNION ALL，结构化解析器不支持集合操作，整轮查询语义标 not_verified；其余已解析轮次约束类别全部验证通过（19/19），按全部轮次必需约束类别计 19/21。"
+    },
+    "false_interception": {
+      "real_run_failed_or_corrected_cases": 0,
+      "real_run_not_verified_cases": 1,
+      "note": "真实 SQL 未被误判 failed，也未触发纠错；v3_029 为 not_verified 保守边界，不计作误拦截。"
+    },
+    "turn_statuses": [
+      {
+        "case_id": "v3_007",
+        "turn": 1,
+        "query_status": "passed",
+        "metric_status": "not_applicable",
+        "overall_status": "passed",
+        "checked_categories": 2,
+        "verified_categories": 2,
+        "failed_query_errors": [],
+        "not_verified_query_errors": [],
+        "boundary_notes": [
+          "no_resolved_metric_contract"
+        ]
+      },
+      {
+        "case_id": "v3_012",
+        "turn": 1,
+        "query_status": "passed",
+        "metric_status": "passed",
+        "overall_status": "passed",
+        "checked_categories": 3,
+        "verified_categories": 3,
+        "failed_query_errors": [],
+        "not_verified_query_errors": [],
+        "boundary_notes": []
+      },
+      {
+        "case_id": "v3_026",
+        "turn": 1,
+        "query_status": "passed",
+        "metric_status": "passed",
+        "overall_status": "passed",
+        "checked_categories": 4,
+        "verified_categories": 4,
+        "failed_query_errors": [],
+        "not_verified_query_errors": [],
+        "boundary_notes": [
+          "extra_stable_tiebreaker_order_allowed"
+        ]
+      },
+      {
+        "case_id": "v3_028",
+        "turn": 1,
+        "query_status": "passed",
+        "metric_status": "passed",
+        "overall_status": "passed",
+        "checked_categories": 3,
+        "verified_categories": 3,
+        "failed_query_errors": [],
+        "not_verified_query_errors": [],
+        "boundary_notes": [
+          "cte_or_subquery_parsed_by_ast",
+          "topn_tie_rule_unspecified_not_forced"
+        ]
+      },
+      {
+        "case_id": "v3_029",
+        "turn": 1,
+        "query_status": "passed",
+        "metric_status": "passed",
+        "overall_status": "passed",
+        "checked_categories": 3,
+        "verified_categories": 3,
+        "failed_query_errors": [],
+        "not_verified_query_errors": [],
+        "boundary_notes": [
+          "cte_or_subquery_parsed_by_ast",
+          "topn_tie_rule_unspecified_not_forced"
+        ]
+      },
+      {
+        "case_id": "v3_029",
+        "turn": 2,
+        "query_status": "not_verified",
+        "metric_status": "not_verified",
+        "overall_status": "not_verified",
+        "checked_categories": 0,
+        "verified_categories": 0,
+        "failed_query_errors": [],
+        "not_verified_query_errors": [
+          "QUERY_CONTRACT_PARSE_FAILED"
+        ],
+        "boundary_notes": [
+          "comparative_or_multi_period_time_conservative",
+          "referenced_entity_historical_topn_not_required",
+          "sql_parse_unsupported:set_operation:UNION",
+          "sql_parse_unsupported:set_operation:UNION"
+        ]
+      },
+      {
+        "case_id": "v3_030",
+        "turn": 1,
+        "query_status": "passed",
+        "metric_status": "passed",
+        "overall_status": "passed",
+        "checked_categories": 4,
+        "verified_categories": 4,
+        "failed_query_errors": [],
+        "not_verified_query_errors": [],
+        "boundary_notes": [
+          "extra_stable_tiebreaker_order_allowed"
+        ]
+      }
+    ],
+    "engineering": {
+      "current_llm_calls_total": 15,
+      "current_llm_calls_avg": 2.5,
+      "current_tokens_total": 55990,
+      "current_tokens_avg": 9331.7,
+      "current_input_tokens_avg": 7068.2,
+      "current_output_tokens_avg": 2263.5,
+      "current_latency_ms_avg": 18206.8,
+      "prior_llm_calls_total": 15,
+      "prior_tokens_total": 43468,
+      "prior_tokens_avg": 7244.7,
+      "prior_latency_ms_avg": 19661.4,
+      "token_total_delta_pct": 28.8,
+      "per_case_token_delta": {
+        "v3_007": 594,
+        "v3_012": 570,
+        "v3_026": 959,
+        "v3_028": 1294,
+        "v3_029": 7835,
+        "v3_030": 1270
+      },
+      "prior_run": "directed_metric_semantic_v2_20261224_01"
+    },
+    "graph_nodes": {
+      "full_graph_node_count": 21,
+      "lean_graph_node_count": 14,
+      "new_graph_node_count": 0,
+      "shared_query_node_count": 13,
+      "shared_query_nodes_present_in_both": true,
+      "lean_nodes": [
+        "__start__",
+        "add_context",
+        "build_schema_context",
+        "column_recall",
+        "correct_sql",
+        "example_recall",
+        "execute_sql",
+        "extract_keywords",
+        "generate_sql",
+        "merge_retrieved_info",
+        "metric_recall",
+        "translate_error",
+        "validate_sql",
+        "value_recall"
+      ],
+      "full_nodes": [
+        "__start__",
+        "add_context",
+        "build_schema_context",
+        "chart_decision",
+        "chart_generate",
+        "column_recall",
+        "correct_sql",
+        "example_recall",
+        "execute_sql",
+        "extract_keywords",
+        "followup_suggestions",
+        "generate_sql",
+        "insight_generation",
+        "join_final_outputs",
+        "merge_retrieved_info",
+        "metric_recall",
+        "present_result",
+        "result_analysis",
+        "translate_error",
+        "validate_sql",
+        "value_recall"
+      ]
+    },
+    "offline_tests": {
+      "status": "passed",
+      "test_count": 148,
+      "file": "offline_test_results.txt"
+    },
+    "benchmark": {
+      "dataset_kind": "explicit_labeled_sql_semantic_benchmark_v2",
+      "not_based_on_sql_execution_success": true,
+      "total_cases": 30,
+      "error_case_count": 20,
+      "error_detected_count": 20,
+      "error_detection_rate": 1.0,
+      "valid_case_count": 10,
+      "valid_false_intercept_count": 0,
+      "valid_false_intercept_rate": 0.0,
+      "valid_not_verified_count": 4
+    },
+    "reference_checks": {
+      "v3_007": {
+        "match": true,
+        "match_full_year": null,
+        "match_ytd": null,
+        "summary": "match=True actual=436614.0 reference=436614.0 abs_diff=0.0",
+        "normalization": null,
+        "note": null
+      },
+      "v3_012": {
+        "match": true,
+        "match_full_year": null,
+        "match_ytd": null,
+        "summary": "match=True keys_equal=True rows=5/5 diffs=0 max_abs_diff=0.0",
+        "normalization": "实际列 一级类目/销售额 ↔ 参考列 category_level1/sales_amount；仅列别名映射。",
+        "note": null
+      },
+      "v3_026": {
+        "match": true,
+        "match_full_year": null,
+        "match_ytd": null,
+        "summary": "match=True keys_equal=True rows=5/5 diffs=0 max_abs_diff=0.0",
+        "normalization": "同名列直接对账。",
+        "note": null
+      },
+      "v3_028": {
+        "match": true,
+        "match_full_year": null,
+        "match_ytd": null,
+        "summary": "match=True keys_equal=True rows=180/180 diffs=0 max_abs_diff=0.0",
+        "normalization": "实际列 region/pay_month/category_level1/category_sales/sales_ratio ↔ 参考 大区/自然月/一级类目/销售额/销售额占比百分比；比例小数 ×100 统一为百分比；参考多输出“排名”列，实际以排序顺序体现。",
+        "note": "业务指标销售额与占比对账一致；输出列名/占比单位表示差异（小数比例 vs 百分比）及未单独输出排名列为展示复核项；并列规则未发布。"
+      },
+      "v3_029": {
+        "match": null,
+        "match_full_year": true,
+        "match_ytd": false,
+        "summary": "full_year match=True keys=True rows=15/15 diffs=0 max_abs_diff=0.0; ytd match=False diffs=17 max_abs_diff=137096.91",
+        "normalization": "实际列 同比增长额/同比增长率(%) ↔ 参考 增长额/增长率(%)；实际额外输出 2026年销售额/2025年同期销售额；固定实体集合来自第一轮真实结果 15 个 (大区, 类目) 组合。",
+        "note": "实际 SQL 采用 2026/2025 完整自然年窗口，与 full_year 参考一致；与系统日期 2026-12-24 YTD 参考口径不同。两期/增长指标与固定 15 组合一致，期间口径（全年 vs YTD）及并列规则为业务复核项。"
+      },
+      "v3_030": {
+        "match": true,
+        "match_full_year": null,
+        "match_ytd": null,
+        "summary": "match=True keys_equal=True rows=100/100 diffs=0 max_abs_diff=0.0",
+        "normalization": "同名列直接对账。",
+        "note": null
+      }
+    }
+  }
+}

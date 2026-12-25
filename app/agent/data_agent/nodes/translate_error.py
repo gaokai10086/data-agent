@@ -12,6 +12,8 @@ def _classify_error(state: DataAgentState) -> tuple[str, str]:
         "connection": "数据服务连接失败",
         "timeout": "查询超时",
         "repairable": "SQL 语法或逻辑错误",
+        "metric_semantic": "指标口径无法可靠确定",
+        "query_semantic_ambiguous": "查询条件存在歧义",
         "unknown": "查询执行失败",
     }
     kind = state.get("sql_error_kind")
@@ -42,6 +44,8 @@ def _fallback_message(error_type: str) -> str:
         "数据服务连接失败": "暂时无法连接数据服务，请稍后重试；如果问题持续，请联系管理员。",
         "字段或数据表不存在": "查询涉及的数据结构暂未找到，请确认业务名称或联系管理员核对数据表配置。",
         "SQL 语法或逻辑错误": "查询语句未能通过校验，请尝试简化查询条件后重试。",
+        "指标口径无法可靠确定": "当前问题涉及的指标口径无法可靠确定或存在业务歧义，请补充说明分析对象或统计口径后重试。",
+        "查询条件存在歧义": "当前问题中的时间范围、筛选对象或分析维度存在歧义，请补充确认后重试。",
     }
     return messages.get(error_type, "暂时无法完成这次数据查询，请稍后重试或联系管理员。")
 

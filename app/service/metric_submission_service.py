@@ -51,6 +51,8 @@ class MetricSubmissionService:
 
         await validate_dependency_data([item.model_dump() for item in request.dimensions], self.dw_repository)
         await validate_metric_decomposition(request, request.decomposition, self.meta_repository)
+        for implementation in request.implementations:
+            await self._validate_implementation(implementation)
 
         metric = MetricInfoMySQL(
             metric_key=metric_key,
@@ -65,6 +67,8 @@ class MetricSubmissionService:
             alias=[alias.strip() for alias in request.alias if alias.strip()],
             dimensions=[item.model_dump() for item in request.dimensions],
             decomposition=request.decomposition.model_dump(mode="json") if request.decomposition else None,
+            implementations=[item.model_dump() for item in request.implementations],
+            default_implementation=request.default_implementation,
             relevant_columns=[f"{fact_table}.{measure_column}"],
             status="published",
             version=1,
@@ -80,3 +84,28 @@ class MetricSubmissionService:
                 ColumnMetricMySQL(column_id=measure_column_record.id, metric_id=metric.id)
             )
         return metric
+
+    async def _validate_implementation(self, implementation) -> None:
+        """校验一个多口径实现的物理字段、维度与必需关联都已存在。"""
+        fact_table = implementation.fact_table.strip()
+        if await self.meta_repository.get_table_by_name(fact_table) is None:
+            raise ValueError(f"口径 [{implementation.implementation_key}] 的事实表 [{fact_table}] 不存在")
+        await self.sql_validator.resolve_column(implementation.measure_column.strip(), fact_table)
+        if implementation.time_column:
+            await self.sql_validator.resolve_column(implementation.time_column.strip(), fact_table)
+        for item in implementation.filters:
+            await self.sql_validator.resolve_column(item.column.strip(), fact_table)
+        for item in implementation.supported_dimensions:
+            await self.sql_validator.resolve_column(item.column.strip(), fact_table)
+        await validate_dependency_data(
+            [item.model_dump() for item in implementation.supported_dimensions], self.dw_repository
+        )
+        for reference in implementation.required_columns:
+            await self.sql_validator.resolve_column(str(reference).strip(), fact_table)
+        for relation in implementation.required_relations:
+            await self.sql_validator.resolve_column(
+                f"{relation.source_table}.{relation.source_column}", fact_table
+            )
+            await self.sql_validator.resolve_column(
+                f"{relation.target_table}.{relation.target_column}", fact_table
+            )

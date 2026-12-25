@@ -17,6 +17,11 @@ import yaml
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
+from app.config.conversation_memory_config import (
+    ConversationMemoryConfig,
+    get_conversation_memory_config,
+)
+
 
 # 项目根目录：配置文件统一通过绝对路径定位，避免工作目录变化造成加载失败。
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -239,6 +244,7 @@ class AppConfig(BaseModel):
     llm: LLMConfig
     zhipu_llm: ZhipuLLMConfig
     llm_catalog: LLMCatalogConfig
+    conversation_memory: ConversationMemoryConfig = Field(default_factory=get_conversation_memory_config)
 
     @classmethod
     def load_from_env(cls, llm_config_path: Path | None = None) -> "AppConfig":
@@ -308,6 +314,7 @@ class AppConfig(BaseModel):
                 base_url=os.getenv("ZHIPU_LLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4"),
             ),
             llm_catalog=load_llm_catalog(llm_config_path),
+            conversation_memory=get_conversation_memory_config(),
         )
 
 

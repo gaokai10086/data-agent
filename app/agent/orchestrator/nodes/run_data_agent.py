@@ -26,7 +26,12 @@ async def run_data_agent(
 
     result: dict[str, object] = {}
     async for mode, chunk in data_agent_graph.astream(
-        input=DataAgentState(query=state.get("rewritten_query") or state.get("query", "")),
+        input=DataAgentState(
+            query=state.get("rewritten_query") or state.get("query", ""),
+            original_query=state.get("query", ""),
+            referenced_turn_id=state.get("referenced_turn_id"),
+            referenced_entities=list(state.get("referenced_entities") or []),
+        ),
         context=runtime.context,
         stream_mode=["custom", "values"],
     ):

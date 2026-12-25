@@ -1,0 +1,33 @@
+{
+  "collected_at": "2026-12-24T11:59:27",
+  "pollution_check": {
+    "golden_sql_count": 0,
+    "qdrant_sql_examples_points": 0,
+    "clean": true
+  },
+  "meta": {
+    "ok": true,
+    "metrics": [
+      {
+        "metric_key": "order_count",
+        "name": "订单数量",
+        "version": 1,
+        "status": "published",
+        "updated_at": "2026-09-16 06:15:38"
+      },
+      {
+        "metric_key": "sales_amount",
+        "name": "销售额",
+        "version": 4,
+        "status": "published",
+        "updated_at": "2026-10-16 08:59:15"
+      }
+    ],
+    "golden_sql_count": 0
+  },
+  "qdrant_target_counts": {
+    "data_agent_metric": 2,
+    "data_agent_column": 48,
+    "data_agent_sql_examples": 0
+  }
+}
