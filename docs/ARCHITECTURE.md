@@ -1,6 +1,6 @@
 # Data-Agent 架构说明
 
-> 最后核对：2026-12-24（基于当前代码与配置静态核对）。历史设计文档见文末索引。
+> 最后核对：2026-12-26（基于当前代码与配置静态核对）。历史设计文档见文末索引。
 
 ## 1. 系统总览
 
@@ -96,10 +96,14 @@ START → extract_keywords
   - Expected Contract：`app/core/query_semantics/query_contract.py` 在 `add_context` 汇总日期/候选 Schema/`resolved_metrics`/枚举/改写问题/结构化引用后确定性构建（已有则复用，不增加节点）；包含 `metric_refs`、`group_by`、`filters`、`time_range(s)`（左闭右开，含日期字段类型与来源证据）、`order_by`、`top_n`、`referenced_entities`、歧义/边界说明；未匹配已发布指标仍构建时间/筛选契约；多周期/同比环比保守记为 `time_ranges` ambiguous；引用实体字段优先进入分组/联合组合并延迟至 `referenced_entities` 校验；多轮历史排名词在原始问题无排名意图时抑制 TopN 约束；`prompt_query_contract` 输出紧凑 Prompt 视图。
   - Actual Contract：`app/core/query_semantics/actual_contract.py` 复用现有 SQL tokenizer/结构化解析/Schema 引用/血缘能力（`parse_sql_structure` 共享解析结果），仅分析根查询与可达 CTE/派生表（未使用 CTE 条件不扩大实际约束），提取物理表/别名、输出字段、真实聚合与最终分组（区分中间 CTE 预聚合）、WHERE/HAVING DNF 布尔（OR/AND/BETWEEN/IN/元组 IN）、时间范围与时桶、排序（别名/序号/聚合表达式）、LIMIT、窗口 `ROW_NUMBER/RANK/DENSE_RANK` 与分区 TopN、字段物理归属、引用实体组合；UNION/INTERSECT/EXCEPT、递归 CTE 等显式 `not_verified`。
   - Semantic Comparator：`app/core/query_semantics/semantic_comparator.py` 确定性比对时间范围（含 DATE/DATETIME 包含关系与左闭右开边界）、筛选值/DNF 分支（OR 扩大范围或部分分支拒绝）、缺失必选条件、额外限制、最终分组粒度/时桶、排序方向/顺序、全局/分组 TopN 与作用域、引用实体组合（支持 OR/元组 IN，拒绝独立 IN 交叉扩大与缺失组合）；错误码含 `TIME_RANGE_MISMATCH`、`FILTER_VALUE_MISMATCH`、`REQUIRED_FILTER_MISSING`、`UNEXPECTED_FILTER_RESTRICTION`、`GROUP_BY_MISMATCH`、`ORDER_DIRECTION_MISMATCH`、`ORDER_BY_MISMATCH`、`TOPN_VALUE_MISMATCH`、`TOPN_SCOPE_MISMATCH`、`TOPN_MISSING`、`REFERENCED_ENTITY_MISMATCH` 等；无法证明的边界返回 `not_verified`/`ambiguous`，不冒充通过；状态合并优先级 failed > ambiguous > not_verified > passed > not_applicable。
-  - `validate_sql` 集成顺序：只读安全 → `EXPLAIN`/语法 → Schema 引用 → 共享 SQL 结构解析 → 指标语义 → 查询语义 → 统一报告；指标/查询语义分别记录 `passed/failed/not_applicable/not_verified/ambiguous`；failed 进入既有有限纠错；`QuerySemanticAmbiguityError` 非修复安全失败；只读安全拒绝不可被纠错绕过；`validate_query_semantics` 与 `build_unified_sql_semantic_report` 位于 `sql_validation_service.py`。
+  - `validate_sql` 集成顺序：只读安全 → `EXPLAIN`/语法 → Schema 引用 → 共享 SQL 结构解析 → JOIN 关系结构化校验 → 指标语义 → 查询语义 → 统一报告；指标/查询/JOIN 语义分别记录 `passed/failed/not_applicable/not_verified/ambiguous`；failed 进入既有有限纠错；`QuerySemanticAmbiguityError` 非修复安全失败；只读安全拒绝不可被纠错绕过；`validate_query_semantics` 与 `build_unified_sql_semantic_report` 位于 `sql_validation_service.py`。
   - `generate_sql`/`correct_sql` Prompt 注入紧凑 `query_contract` 与结构化查询语义错误；纠错期间 Expected Contract 只读不变，不迎合错误 SQL；保留既有有限重试。State 新增 `query_contract`、`sql_query_semantic_*`、`sql_semantic_report`（`NotRequired` 兼容旧 State）。Query Rewrite V2 核心未改，通过已有 `referenced_entities`/`referenced_turn_id` 接口兼容多轮引用。
   - 离线测试 `app/tests/test_query_semantic_validation_v2_unit.py` 42 tests，相关回归 148 tests OK；显式离线基准 30 例（20 错误注入 + 10 正确回归）20/20 检出、0/10 误拦截；真实六例 Lean Graph 定向 Run `directed_sql_semantic_v2_20261224_01` 见 `directed_runs/directed_sql_semantic_v2_20261224_01/directed_sql_semantic_report.md`。
-- 状态：`DataAgentState`（含 `schema_evidence`、`schema_compression_info`、`resolved_metrics`、`metric_resolution_*`、`sql_semantic_*`、`query_contract`、`sql_query_semantic_*`、`sql_semantic_report` 等可观测字段）；上下文：`DataAgentContext`。
+- **JOIN 关系结构化校验 V2.0（2026-12-26）**：
+  - `app/service/sql_join_validation.py` 复用共享 `ParsedSql`/`JoinClause` 与 `SqlSemanticAnalyzer.resolve_refs`，按每个 JOIN 实例从 ON 顶层 AND 中提取物理表字段等值对，与 `State.table_relations` 按表对、无序字段对和操作符标准化比较；常量过滤、IN/BETWEEN/IS/LIKE 不当作 JOIN 关系，左右顺序与别名/大小写/反引号归一化；多可信候选全部返回。
+  - 状态：`passed` / `failed` / `not_verified` / `not_applicable`；无对应可信关系、USING/NATURAL/无 ON、派生表/CTE、OR/子查询/复杂表达式等返回 `not_verified`，不伪报通过也不直接判错；明确错误 `JOIN_RELATION_MISMATCH` 抛 `SQLJoinRelationError(SQLReferenceError)`（`repairable`），复用既有 `correct_sql`；不新增 Node/LLM，不修改 Meta 或 `table_relations` 生成逻辑，不合并指标契约 `required_relations`。
+  - `validate_references` 移除旧的 `used_columns` 字段集合 JOIN 检查；共享解析同时供 JOIN/指标/查询语义使用；`correct_sql` 只传入错误相关的 `actual_relation` 与 `expected_relations`；State 新增 `sql_join_relation_validation/status/errors`，统一报告增加 `join_status/join_error_count/join_errors/join_boundary_notes`。离线新增 20 tests（J01—J12）、SQL 相关回归 119 tests OK、Schema/枚举相关 19 tests OK；F04 已离线复现检出；真实模型定向回归 F04/F05/C02/C03 待用户确认后执行，当前不宣称最终验收通过；详见 `docs/JOIN关系结构化校验_V2.0_开发报告.md`。
+- 状态：`DataAgentState`（含 `schema_evidence`、`schema_compression_info`、`resolved_metrics`、`metric_resolution_*`、`sql_semantic_*`、`query_contract`、`sql_query_semantic_*`、`sql_join_relation_*`、`sql_semantic_report` 等可观测字段）；上下文：`DataAgentContext`。
 
 ## 5. 异动归因 Anomaly Agent
 
@@ -161,8 +165,8 @@ Agent（未来接入）
 ### 6.1 File Agent V1.0 / V1.1 与 MCP Tool Adapter
 
 - `app/mcp/tool_adapter.py`：动态调用 `connector.get_agent_tools("file_agent")`，按业务白名单仅开放 8 个 MCP 工具（filesystem 3 个只读 + excel 5 个读写），直接复用原始 JSON Schema，工具别名 `server__tool`，统一转发 `connector.call_tool` 并保留可信 `ToolCallContext`；结果转为受限体积的 `ToolMessage`，保留 `tool_call_id` 与结构化错误。
-- `app/agent/file_agent/`：`prepare_context → call_model → execute_tools → call_model … → finalize` 受控 ReAct Graph（V1.1 保持四节点，不新增 Node）；State 仅保存可序列化业务字段，Connector/LLM/Adapter 等放在 Runtime Context；预算默认 8 次模型调用、20 次工具调用、30 步 Graph、120s 超时；工具串行执行。
-- 交付契约 V1.1（`app/agent/file_agent/delivery.py`）：State 新增 `delivery_contract` 与 `execution_evidence`；契约支持 `text_only / file_only / text_and_file`、`required_file_formats`（当前 `xlsx`）、`expected_filenames`、`required_sheets`、`required_content`（`csv_group_sum`）与 `require_readback_verification`。优先使用业务层传入的可信契约（非法则 `INVALID_DELIVERY_CONTRACT` 拒绝）；缺失时通过本地受控工具 `local__declare_delivery_contract` 声明，业务工具在契约通过校验前被门禁拒绝（`DELIVERY_CONTRACT_REQUIRED`），支持同轮先声明后执行且有界修正。
+- `app/agent/file_agent/`：`prepare_context → call_model → execute_tools → call_model … → finalize` 受控 ReAct Graph（V1.1 保持四节点，不新增 Node）；State 仅保存可序列化业务字段，Connector/LLM/Adapter 等放在 Runtime Context；预算默认 12 次模型调用、30 次工具调用、40 步 Graph、180s 超时（2026-12-25 经用户授权由 8/20/30/120 调整，可配置）；工具串行执行。
+- 交付契约 V1.1（`app/agent/file_agent/delivery.py`）：State 新增 `delivery_contract` 与 `execution_evidence`；契约支持 `text_only / file_only / text_and_file`、`required_file_formats`（当前 `xlsx`）、`expected_filenames`、`required_sheets`、`required_content`（`csv_group_sum`）与 `require_readback_verification`。优先使用业务层传入的可信契约（非法则 `INVALID_DELIVERY_CONTRACT` 拒绝；合法时同时转为模型可见说明追加到用户消息，作为流程指引而非校验依据）；缺失时通过本地受控工具 `local__declare_delivery_contract` 声明，业务工具在契约通过校验前被门禁拒绝（`DELIVERY_CONTRACT_REQUIRED`），支持同轮先声明后执行且有界修正。系统提示词 V1.1 要求遵循契约、查看目录直接指向 `input`/`output`（不列出根目录 `.`）；用户明确要求覆盖已存在交付文件时直接操作契约/用户指定目标文件，不另存新文件名规避审批，收到 `APPROVAL_REQUIRED` 立即停止并由 Gateway 审批决定。
 - 确定性工具 `local__group_sum_csv`（`app/agent/file_agent/tools.py`）：CSV 分组求和（`csv` + `Decimal`），不依赖大模型计算，与 MCP 工具共享授权、Schema 校验与调用预算。
 - 执行证据与错误恢复 V1.1（`nodes.py`）：`successful_tools / generated_files / file_verifications / readback_verification / content_verification / error_recovery` 仅由工具返回、Gateway 任务归属与真实文件检查生成；错误状态为 `unresolved / resolved / terminal`，仅同一工具以修正参数后续成功时置 `resolved`（记录 `resolved_by` 与原因），原始审计保留；审批/预算/超时等为 `terminal`。
 - `finalize` 确定性交付校验：`text_only` 不要求文件且不扫描示例路径；文件交付依据 Gateway 归属校验文件存在/指定文件名/格式/必要 Sheet，并通过真实 Excel MCP 回读与 `group_sum_csv` 确定性结果比对（不一致 `CONTENT_MISMATCH`）；移除 `_claims_deliverable` 文本正则主控。`APPROVAL_REQUIRED` 时保存 `pending_approval`、置 `needs_approval` 并停止，不执行后续调用；`budget_exhausted` 即使存在部分文件也保持原状态（完整 HITL 待后续接入）。

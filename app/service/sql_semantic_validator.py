@@ -61,6 +61,8 @@ class JoinClause:
     join_type: str
     table: TableRef
     on_tokens: list[Token] = field(default_factory=list)
+    # USING (...) 的原始 Token；单独保存，避免与 ON 条件混淆。
+    using_tokens: list[Token] = field(default_factory=list)
 
 
 @dataclass
@@ -405,6 +407,7 @@ def _parse_from(tokens: list[Token], ctes: dict[str, QueryBlock]) -> tuple[list[
         index += 1
         ref, index = _parse_table_factor(tokens, index, ctes)
         on_tokens: list[Token] = []
+        using_tokens: list[Token] = []
         if _upper(tokens, index) == "ON":
             index += 1
             start = index
@@ -425,9 +428,14 @@ def _parse_from(tokens: list[Token], ctes: dict[str, QueryBlock]) -> tuple[list[
             if index >= len(tokens) or tokens[index].value != "(":
                 raise SQLParseUnsupported("using_missing_paren")
             close = _matching_paren(tokens, index)
-            on_tokens = tokens[index:close + 1]
+            using_tokens = tokens[index:close + 1]
             index = close + 1
-        joins.append(JoinClause(join_type=join_type, table=ref, on_tokens=on_tokens))
+        joins.append(JoinClause(
+            join_type=join_type,
+            table=ref,
+            on_tokens=on_tokens,
+            using_tokens=using_tokens,
+        ))
     return from_tables, joins
 
 

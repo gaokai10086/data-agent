@@ -22,6 +22,9 @@
 结构化查询语义错误（如存在，必须按 error_type / expected / actual / field 逐项针对性修复）：
 {query_semantic_errors}
 
+结构化 JOIN 关系错误（如存在，必须按 actual_relation 与 expected_relations 修复对应 JOIN 的 ON 条件；expected_relations 是可信候选关系，若存在多条请结合业务需求判断，禁止编造未确认关系）：
+{join_relation_errors}
+
 已核对的筛选取值证据如下：
 {value_groundings}
 若错误涉及筛选语义，按证据中的 column 和 database_value 修复；用户地名表达不得替代实际存储值。
@@ -62,5 +65,6 @@ SQL 执行错误信息如下：
     - 排序目标/方向/相对顺序必须按契约修正；TopN 数量与 global/group 作用域、partition_by 必须一致；
     - referenced_entities 必须保持组合绑定，不得交叉扩展；
     - 不得删除、弱化 Expected Contract 的必需约束来让 SQL 通过校验，也不得绕过只读安全校验。
+13. 【JOIN 关系结构化纠错】：若存在 JOIN_RELATION_MISMATCH，必须依据 actual_relation 与 expected_relations 修正对应 JOIN 的 ON 字段；表别名可以不同，但物理表与字段必须匹配可信候选关系。不得删除合法的业务过滤条件，也不得改用未确认的关联字段；同一物理表多次 JOIN 时需逐个别名核对，避免误改其他正确 JOIN。
 
 输出：

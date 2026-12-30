@@ -40,13 +40,14 @@ async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
     query_contract = ensure_query_contract_from_state(state)
     prompt_contract = prompt_query_contract(query_contract)
     query_semantic_errors = state.get("sql_query_semantic_errors") or []
+    join_relation_errors = state.get("sql_join_relation_errors") or []
 
     try:
         #。把 query + sql + error + table_infos 四者合一，大模型就能进行高精度的因果推断
         prompt = PromptTemplate(template=load_prompt("data_agent/correct_sql"),
                                 input_variables=["query", "sql", "error", "table_infos", "metric_infos",
                                                  "resolved_metrics", "query_contract", "sql_semantic_errors",
-                                                 "query_semantic_errors", "date_info",
+                                                 "query_semantic_errors", "join_relation_errors", "date_info",
                                                  "db_info", "value_groundings"])
         #  为什么使用 StrOutputParser？
         """
@@ -73,6 +74,8 @@ async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
              if semantic_errors else "无结构化指标语义错误",
              "query_semantic_errors": yaml.safe_dump(query_semantic_errors, allow_unicode=True, sort_keys=False)
              if query_semantic_errors else "无结构化查询语义错误",
+             "join_relation_errors": yaml.safe_dump(join_relation_errors, allow_unicode=True, sort_keys=False)
+             if join_relation_errors else "无结构化 JOIN 关系错误",
              "date_info": date_info, "db_info": db_info,
              "value_groundings": yaml.safe_dump(prompt_value_evidence(state.get("retrieved_values", [])),
                                                 allow_unicode=True, sort_keys=False)})

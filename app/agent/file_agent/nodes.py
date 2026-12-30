@@ -256,6 +256,41 @@ def _signature_for_contract_errors(arguments: Any) -> str:
     return _arguments_signature(arguments if isinstance(arguments, dict) else {})
 
 
+def _delivery_contract_message(contract: dict[str, Any]) -> str:
+    """将业务层可信契约转成模型可见的交付要求说明（仅说明要求，不替代程序校验）。"""
+    delivery_type = str(contract.get("delivery_type", ""))
+    lines = [
+        "交付契约（业务层已提供，必须满足；任务结束时由系统按此契约做确定性校验）：",
+        f"- 交付类型: {delivery_type}",
+    ]
+    if delivery_type == "text_only":
+        lines.append("- 本任务仅需最终文本回答，无需生成文件")
+        return "\n".join(lines)
+    formats = contract.get("required_file_formats") or []
+    if formats:
+        lines.append(f"- 必需输出文件格式: {', '.join(str(item) for item in formats)}")
+    expected = contract.get("expected_filenames") or []
+    if expected:
+        lines.append(f"- 期望输出文件: {', '.join(str(item) for item in expected)}")
+    sheets = contract.get("required_sheets") or []
+    if sheets:
+        lines.append(f"- 必需工作表: {', '.join(str(item) for item in sheets)}")
+    content = contract.get("required_content")
+    if isinstance(content, dict):
+        detail = (
+            f"- 必需内容: 基于 {content.get('source_path')} 按「{content.get('group_by')}」"
+            f"分组汇总「{content.get('value_column')}」"
+        )
+        if content.get("require_total"):
+            detail += "（需包含合计行）"
+        lines.append(detail)
+    if contract.get("require_readback_verification"):
+        lines.append("- 文件写入后需回读核对关键数据（任务结束系统亦会程序化回读校验）")
+    if delivery_type == "text_and_file":
+        lines.append("- 除交付文件外，还需给出非空的最终文本答复")
+    return "\n".join(lines)
+
+
 # ----------------------------- prepare_context -----------------------------
 
 
@@ -313,10 +348,12 @@ async def prepare_context(
 
     # 校验交付契约（可信业务层传入时），非法契约显式拒绝。
     contract: dict[str, Any] | None = state.get("delivery_contract")
+    contract_valid = True
     if contract is not None:
         try:
             contract = validate_delivery_contract(contract)
         except ValueError as exc:
+            contract_valid = False
             _append_error(
                 errors,
                 "INVALID_DELIVERY_CONTRACT",
@@ -373,6 +410,8 @@ async def prepare_context(
             f"{DECLARE_CONTRACT_ALIAS} 声明交付契约（text_only / file_only / text_and_file），"
             "再执行其他工具。"
         )
+    elif contract_valid and isinstance(contract, dict):
+        user_content = f"{user_content}\n\n{_delivery_contract_message(contract)}"
     messages: list[AnyMessage] = [
         SystemMessage(content=system_prompt),
         HumanMessage(content=user_content),

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
 from app.agent.file_agent import FileAgent, FileAgentBudget
 from app.agent.file_agent.graph import file_agent_graph
@@ -422,6 +422,11 @@ def test_multi_step_tool_loop_and_finalize(tmp_path: Path):
 
     # 消息协议完整性：第二次模型调用可见第一条 ToolMessage，第三次可见两条
     assert isinstance(llm.seen_messages[0][0], SystemMessage)
+    first_user = llm.seen_messages[0][1]
+    assert isinstance(first_user, HumanMessage)
+    assert "交付契约（业务层已提供" in first_user.content
+    assert "text_and_file" in first_user.content
+    assert "output/report.xlsx" in first_user.content
     third_messages = llm.seen_messages[2]
     tool_messages = [m for m in third_messages if isinstance(m, ToolMessage)]
     assert [m.tool_call_id for m in tool_messages] == ["call-1", "call-2"]
@@ -644,6 +649,32 @@ def test_model_call_budget_exhausted(tmp_path: Path):
     assert llm.calls == 2
     assert len(stub.calls) == 2
     assert any(e["category"] == "MODEL_CALL_BUDGET_EXCEEDED" for e in result["errors"])
+
+
+def test_default_budget_supports_longer_realistic_loop(tmp_path: Path):
+    default_budget = FileAgentBudget()
+    assert default_budget.max_model_calls == 12
+    assert default_budget.max_tool_calls == 30
+    assert default_budget.max_graph_steps == 40
+    assert default_budget.task_timeout_seconds == 180.0
+
+    stub = _setup(tmp_path)
+    call = _tool_call("filesystem__get_file_info", {"path": "input/data.txt"}, "call-loop-ok")
+    script = [AIMessage(content="", tool_calls=[call]) for _ in range(9)]
+    script.append(AIMessage(content="长流程完成。"))
+    llm = ScriptedLLM(script)
+    result = asyncio.run(
+        FileAgent(stub, llm=llm).run(
+            "多步读取后总结",
+            task_id="task-default-budget",
+            delivery_contract={"delivery_type": "text_only"},
+        )
+    )
+    # 旧默认 8 次预算会在第 9 次 call_model 处耗尽；调整后 10 次模型调用可正常完成。
+    assert result["status"] == "completed"
+    assert result["model_call_count"] == 10
+    assert result["tool_call_count"] == 9
+    assert result["errors"] == []
 
 
 def test_tool_call_budget_exhausted_preserves_all_tool_call_ids(tmp_path: Path):

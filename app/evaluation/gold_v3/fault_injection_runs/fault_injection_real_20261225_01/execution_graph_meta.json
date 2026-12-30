@@ -1,0 +1,269 @@
+{
+  "generated_at": "2026-12-25T17:59:19",
+  "actual_graph": "fault_injection_test_graph",
+  "actual_graph_module": "app.evaluation.gold_v3.fault_injection_module.build_fault_injection_graph",
+  "production_lean_graph": {
+    "name": "data_query_graph",
+    "module": "app.agent.data_agent.query_graph"
+  },
+  "graph_selection": "Runner 运行期将 app.agent.orchestrator.nodes.run_data_agent.data_agent_graph 替换为 InnerGraphProxy(build_fault_injection_graph())",
+  "orchestrator_rewrite_preserved": true,
+  "session_context_preserved": true,
+  "injection_location": "test_graph.validate_sql_wrapper_before_real_validate",
+  "injection_modes": [
+    "inject_once",
+    "inject_always",
+    "no_injection"
+  ],
+  "topology_matches_production": true,
+  "test_graph_nodes": [
+    "__end__",
+    "__start__",
+    "add_context",
+    "build_schema_context",
+    "column_recall",
+    "correct_sql",
+    "example_recall",
+    "execute_sql",
+    "extract_keywords",
+    "generate_sql",
+    "merge_retrieved_info",
+    "metric_recall",
+    "translate_error",
+    "validate_sql",
+    "value_recall"
+  ],
+  "test_graph_edges": [
+    {
+      "source": "__start__",
+      "target": "extract_keywords",
+      "data": null
+    },
+    {
+      "source": "add_context",
+      "target": "generate_sql",
+      "data": null
+    },
+    {
+      "source": "build_schema_context",
+      "target": "add_context",
+      "data": null
+    },
+    {
+      "source": "column_recall",
+      "target": "merge_retrieved_info",
+      "data": null
+    },
+    {
+      "source": "correct_sql",
+      "target": "validate_sql",
+      "data": null
+    },
+    {
+      "source": "example_recall",
+      "target": "merge_retrieved_info",
+      "data": null
+    },
+    {
+      "source": "execute_sql",
+      "target": "__end__",
+      "data": "result_analysis"
+    },
+    {
+      "source": "execute_sql",
+      "target": "correct_sql",
+      "data": null
+    },
+    {
+      "source": "execute_sql",
+      "target": "translate_error",
+      "data": null
+    },
+    {
+      "source": "extract_keywords",
+      "target": "column_recall",
+      "data": null
+    },
+    {
+      "source": "extract_keywords",
+      "target": "example_recall",
+      "data": null
+    },
+    {
+      "source": "extract_keywords",
+      "target": "metric_recall",
+      "data": null
+    },
+    {
+      "source": "extract_keywords",
+      "target": "value_recall",
+      "data": null
+    },
+    {
+      "source": "generate_sql",
+      "target": "validate_sql",
+      "data": null
+    },
+    {
+      "source": "merge_retrieved_info",
+      "target": "build_schema_context",
+      "data": null
+    },
+    {
+      "source": "metric_recall",
+      "target": "merge_retrieved_info",
+      "data": null
+    },
+    {
+      "source": "translate_error",
+      "target": "__end__",
+      "data": null
+    },
+    {
+      "source": "validate_sql",
+      "target": "correct_sql",
+      "data": null
+    },
+    {
+      "source": "validate_sql",
+      "target": "execute_sql",
+      "data": null
+    },
+    {
+      "source": "validate_sql",
+      "target": "translate_error",
+      "data": null
+    },
+    {
+      "source": "value_recall",
+      "target": "merge_retrieved_info",
+      "data": null
+    }
+  ],
+  "production_graph_signature": {
+    "nodes": [
+      "__end__",
+      "__start__",
+      "add_context",
+      "build_schema_context",
+      "column_recall",
+      "correct_sql",
+      "example_recall",
+      "execute_sql",
+      "extract_keywords",
+      "generate_sql",
+      "merge_retrieved_info",
+      "metric_recall",
+      "translate_error",
+      "validate_sql",
+      "value_recall"
+    ],
+    "edges": [
+      [
+        "__start__",
+        "extract_keywords",
+        null
+      ],
+      [
+        "add_context",
+        "generate_sql",
+        null
+      ],
+      [
+        "build_schema_context",
+        "add_context",
+        null
+      ],
+      [
+        "column_recall",
+        "merge_retrieved_info",
+        null
+      ],
+      [
+        "correct_sql",
+        "validate_sql",
+        null
+      ],
+      [
+        "example_recall",
+        "merge_retrieved_info",
+        null
+      ],
+      [
+        "execute_sql",
+        "__end__",
+        "result_analysis"
+      ],
+      [
+        "execute_sql",
+        "correct_sql",
+        null
+      ],
+      [
+        "execute_sql",
+        "translate_error",
+        null
+      ],
+      [
+        "extract_keywords",
+        "column_recall",
+        null
+      ],
+      [
+        "extract_keywords",
+        "example_recall",
+        null
+      ],
+      [
+        "extract_keywords",
+        "metric_recall",
+        null
+      ],
+      [
+        "extract_keywords",
+        "value_recall",
+        null
+      ],
+      [
+        "generate_sql",
+        "validate_sql",
+        null
+      ],
+      [
+        "merge_retrieved_info",
+        "build_schema_context",
+        null
+      ],
+      [
+        "metric_recall",
+        "merge_retrieved_info",
+        null
+      ],
+      [
+        "translate_error",
+        "__end__",
+        null
+      ],
+      [
+        "validate_sql",
+        "correct_sql",
+        null
+      ],
+      [
+        "validate_sql",
+        "execute_sql",
+        null
+      ],
+      [
+        "validate_sql",
+        "translate_error",
+        null
+      ],
+      [
+        "value_recall",
+        "merge_retrieved_info",
+        null
+      ]
+    ]
+  }
+}

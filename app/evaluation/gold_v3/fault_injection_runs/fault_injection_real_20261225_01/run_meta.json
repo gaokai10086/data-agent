@@ -1,0 +1,249 @@
+{
+  "run_id": "fault_injection_real_20261225_01",
+  "execution_mode": "real_model",
+  "real_model_executed": true,
+  "started_at": "2026-12-25T17:59:19",
+  "wall_clock_latency_ms": 133633.85,
+  "model": {
+    "provider": "deepseek",
+    "model_key": "flash",
+    "model_id": "deepseek-flash",
+    "display_name": "DeepSeek-V4.1-Flash-1214",
+    "temperature_policy": "生产节点各自配置：rewrite=0.0、intent=0.1、generate_sql=0.1(max_retries=0)、correct_sql=0.1、chart/insight/followup=0.0-0.2",
+    "reasoning_mode": "非流式 chat completions（generate_sql/correct_sql 等）；未配置 reasoning_effort",
+    "max_retries": "生产节点参数：默认 3；generate_sql 为 0"
+  },
+  "environment": {
+    "collected_at": "2026-12-25T17:59:16",
+    "git_commit": "addc078588d4e813582713b3905cef72d796474f",
+    "model": {
+      "provider": "deepseek",
+      "model_key": "flash",
+      "model_id": "deepseek-flash",
+      "display_name": "DeepSeek-V4.1-Flash-1214",
+      "temperature_policy": "生产节点各自配置：rewrite=0.0、intent=0.1、generate_sql=0.1(max_retries=0)、correct_sql=0.1、chart/insight/followup=0.0-0.2",
+      "reasoning_mode": "非流式 chat completions（generate_sql/correct_sql 等）；未配置 reasoning_effort",
+      "max_retries": "生产节点参数：默认 3；generate_sql 为 0"
+    },
+    "dw": {
+      "ok": true,
+      "version": "8.0.46",
+      "row_counts": {
+        "fact_order": 426758,
+        "fact_order_detail": 695373,
+        "dim_user": 3000,
+        "dim_product": 240,
+        "dim_store": 120,
+        "dim_promotion": 8
+      },
+      "pay_time_min": "2025-01-01 09:02:09",
+      "pay_time_max": "2026-12-31 21:58:30",
+      "month_count": 24
+    },
+    "meta": {
+      "ok": true,
+      "metrics": [
+        {
+          "metric_key": "order_count",
+          "name": "订单数量",
+          "version": 1,
+          "status": "published",
+          "updated_at": "2026-09-16 06:15:38"
+        },
+        {
+          "metric_key": "sales_amount",
+          "name": "销售额",
+          "version": 5,
+          "status": "published",
+          "updated_at": "2026-10-16 08:59:15"
+        }
+      ],
+      "golden_sql_count": 0
+    },
+    "qdrant": {
+      "ok": true,
+      "collections": [
+        "data_agent_column",
+        "data_agent_metric",
+        "data_agent_sql_examples",
+        "seaecho_podcast_dev"
+      ],
+      "target_counts": {
+        "data_agent_metric": 2,
+        "data_agent_column": 48,
+        "data_agent_sql_examples": 0
+      }
+    },
+    "es": {
+      "ok": true,
+      "index_name": "data_agent",
+      "index_exists": true,
+      "document_count": null
+    },
+    "connectivity": {
+      "llm": {
+        "ok": true
+      },
+      "embedding": {
+        "ok": true
+      }
+    },
+    "pollution_check": {
+      "golden_sql_count": 0,
+      "qdrant_sql_examples_points": 0,
+      "clean": true
+    }
+  },
+  "consistency_key": {
+    "git_commit": "addc078588d4e813582713b3905cef72d796474f",
+    "model": {
+      "provider": "deepseek",
+      "model_key": "flash",
+      "model_id": "deepseek-flash"
+    },
+    "dw": {
+      "row_counts": {
+        "fact_order": 426758,
+        "fact_order_detail": 695373,
+        "dim_user": 3000,
+        "dim_product": 240,
+        "dim_store": 120,
+        "dim_promotion": 8
+      },
+      "pay_time_min": "2025-01-01 09:02:09",
+      "pay_time_max": "2026-12-31 21:58:30"
+    },
+    "metrics": [
+      {
+        "metric_key": "order_count",
+        "name": "订单数量",
+        "version": 1,
+        "status": "published",
+        "updated_at": "2026-09-16 06:15:38"
+      },
+      {
+        "metric_key": "sales_amount",
+        "name": "销售额",
+        "version": 5,
+        "status": "published",
+        "updated_at": "2026-10-16 08:59:15"
+      }
+    ]
+  },
+  "preflight_summary": {
+    "total": 12,
+    "ok": 12,
+    "invalid": 0,
+    "blocked": 0,
+    "ok_case_ids": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "invalid_case_ids": [],
+    "blocked_case_ids": []
+  },
+  "actual_graph": "fault_injection_test_graph",
+  "actual_graph_module": "app.evaluation.gold_v3.fault_injection_module.build_fault_injection_graph",
+  "production_lean_graph": "data_query_graph",
+  "graph_selection": "运行期将 app.agent.orchestrator.nodes.run_data_agent.data_agent_graph 替换为 InnerGraphProxy(build_fault_injection_graph())；测试图与生产 Lean Graph 拓扑一致，仅 validate_sql 增加故障注入包装。",
+  "orchestrator_rewrite_preserved": true,
+  "session_context_preserved": true,
+  "injection_location": "test_graph.validate_sql_wrapper_before_real_validate",
+  "injection_modes": [
+    "inject_once",
+    "inject_always",
+    "no_injection"
+  ],
+  "concurrency": 1,
+  "turn_timeout": 300.0,
+  "max_infra_retries": 2,
+  "execution_stats": {
+    "max_active": 1
+  },
+  "run_exception_policy": "基础设施异常按配置重试；重试耗尽仍异常则记录 run_exception 并判 BLOCKED",
+  "cost_note": "项目未配置模型价格表；仅统计 LLM 调用次数与 Token，不估算金额。",
+  "selected_case_ids": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "C01",
+    "C02",
+    "C03"
+  ],
+  "completed_case_ids": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "C01",
+    "C02",
+    "C03"
+  ],
+  "missing_case_ids": [],
+  "metrics": {
+    "total_cases": 12,
+    "valid_executed_cases": 12,
+    "valid_fault_cases": 9,
+    "valid_recoverable_fault_cases": 8,
+    "valid_persistent_fault_cases": 1,
+    "valid_control_cases": 3,
+    "invalid_count": 0,
+    "blocked_count": 0,
+    "invalid_case_ids": [],
+    "blocked_case_ids": [],
+    "status_counts": {
+      "PASS": 11,
+      "FAIL": 1
+    },
+    "fault_detection_rate": 88.89,
+    "fault_detection_rate_recoverable_only": 87.5,
+    "detected_fault_count": 8,
+    "correction_success_rate": 87.5,
+    "recovered_count": 7,
+    "first_correction_success_rate": 87.5,
+    "first_correction_success_count": 7,
+    "safe_exit_rate": 100.0,
+    "safe_exit_count": 1,
+    "misinterception_rate": 0.0,
+    "misintercepted_count": 0,
+    "total_corrections": 9,
+    "correction_triggered_case_count": 8,
+    "average_corrections": 1.125,
+    "average_latency_ms": 11130.64,
+    "average_graph_latency_ms": 11130.11,
+    "llm_call_count_total": 33,
+    "llm_calls_by_node": {
+      "outer_or_other": 12,
+      "generate_sql": 12,
+      "correct_sql": 9
+    },
+    "input_tokens": 103134,
+    "output_tokens": 10985,
+    "token_collection_status": "collected",
+    "token_collection_missing_case_ids": [],
+    "average_latency_definition": "sum(total_case_latency_ms)/有效执行案例数；total_case_latency_ms 含预检与图执行耗时",
+    "average_corrections_definition": "sum(correction_count)/correction_count>0 的有效执行案例数"
+  },
+  "finished_at": "2026-12-25T18:01:33"
+}

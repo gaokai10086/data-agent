@@ -1,8 +1,8 @@
 # File Agent V1.1 任务交付校验优化报告
 
-> 日期：2026-12-24
-> 范围：仅交付契约、结构化执行证据、错误恢复状态与 finalize 确定性校验优化
-> 结论：已完成代码实现与离线/真实 MCP 集成测试（92 passed）。后续完成两轮 V1.1 真实模型联调（首次 + 2026-12-25 对 REAL-02/REAL-03 补跑）：REAL-01 `completed`；首次 REAL-02/03 因外部模型 API 异常失败，补跑 REAL-02/03 均 `budget_exhausted`（REAL-02 文件与核心数据正确但预算耗尽，REAL-03 仍另存 v2 未触发覆盖审批），详见 `docs/File_Agent_V1.1_真实模型联调报告.md`。未修改模型配置、凭证、依赖清单或 Git 提交状态。
+> 日期：2026-12-24（2026-12-25 补充用户授权调整与复测）
+> 范围：交付契约、结构化执行证据、错误恢复状态、finalize 确定性校验，以及经用户授权后的真实任务预算/流程调整
+> 结论：已完成代码实现与离线/真实 MCP 集成测试（初版 92 passed，调整后 93 passed）。V1.1 真实模型联调共三轮（首次、2026-12-25 补跑、2026-12-25 用户“授权调整”后复测）：初版/补跑暴露 8 次模型调用预算不足、可信契约模型不可见与覆盖提示词导向问题；经授权调整为默认预算 12/30/40/180、可信契约注入用户消息、提示词 V1.1 对齐契约与覆盖审批后，复测 REAL-01 `completed`、REAL-02 `completed`（finalize 6 项确定性文件校验全部通过）、REAL-03 `needs_approval`（Gateway `APPROVAL_REQUIRED` 生效、旧文件 SHA-256 不变、未另存 v2），详见 `docs/File_Agent_V1.1_真实模型联调报告.md` 第 10 节。未修改模型配置、凭证、依赖清单或 Git 提交状态。
 
 ## 1. 背景与根因
 
@@ -77,14 +77,15 @@
 | 文件 | 改动 |
 | --- | --- |
 | `app/agent/file_agent/delivery.py`（新增） | 交付契约 Schema、语义校验、规范化（省略空 `required_content` 以保持二次校验幂等）、指定文件名匹配 |
-| `app/agent/file_agent/state.py` | State 新增 `delivery_contract`、`execution_evidence` 字段 |
+| `app/agent/file_agent/state.py` | State 新增 `delivery_contract`、`execution_evidence` 字段；2026-12-25 经授权将 `FileAgentBudget` 默认值由 8/20/30/120 调整为 12/30/40/180 |
 | `app/agent/file_agent/tools.py` | 新增本地受控工具 `local__declare_delivery_contract`；`build_file_agent_local_tools(..., allow_contract_declaration=...)` 控制绑定 |
-| `app/agent/file_agent/nodes.py` | 重写 `prepare_context` / `execute_tools` / `finalize`：契约校验与门禁、声明工具处理、结构化证据、错误状态与恢复、确定性 finalize 校验；移除 `_claims_deliverable` 正则判断 |
+| `app/agent/file_agent/nodes.py` | 重写 `prepare_context` / `execute_tools` / `finalize`：契约校验与门禁、声明工具处理、结构化证据、错误状态与恢复、确定性 finalize 校验；移除 `_claims_deliverable` 正则判断；2026-12-25 经授权在 `prepare_context` 将可信契约转为模型可见说明（`_delivery_contract_message`）追加到用户消息 |
 | `app/agent/file_agent/graph.py` | `FileAgent.run` 新增可选 `delivery_contract` 参数并写入初始 State；fallback 结果补充契约与证据字段 |
-| `app/tests/test_file_agent.py` | 旧 16 项测试显式传入对应契约；新增 CASE-01 ~ CASE-11 定向测试 14 项（CASE-11 含 4 个子场景）；StubConnector 补充模拟工作簿元数据/单元格回读 |
+| `prompts/file_agent/system.prompt` | 2026-12-25 经授权升级为 V1.1：遵循交付契约；查看目录直接指向 input/output，不列出根目录 `.`；用户明确要求覆盖已存在交付文件时直接操作契约/用户指定目标文件，不另存新文件名规避审批；收到 `APPROVAL_REQUIRED` 立即停止 |
+| `app/tests/test_file_agent.py` | 旧 16 项测试显式传入对应契约；新增 CASE-01 ~ CASE-11 定向测试 14 项（CASE-11 含 4 个子场景）；StubConnector 补充模拟工作簿元数据/单元格回读；2026-12-25 新增 `test_default_budget_supports_longer_realistic_loop`（10 次模型调用）+ 首个用户消息包含可信契约说明断言 |
 | `app/tests/test_file_agent_integration.py` | 主流程传入 `text_and_file` 可信契约（含 Sheet、确定性内容、回读校验），覆盖测试传入 `file_only` 契约；原断言与安全行为保持不变 |
 
-未修改：模型配置/凭证、`pyproject.toml`/`uv.lock`、提示词 `prompts/file_agent/system.prompt`、MCP Connector 权限策略、Orchestrator 集成。
+未修改：模型配置/凭证、`pyproject.toml`/`uv.lock`、MCP Connector 权限策略、Gateway 覆盖审批逻辑、Orchestrator 集成。初版（2026-12-24）未修改提示词；2026-12-25 经用户“授权调整”后仅调整提示词、默认预算与可信契约对模型可见性。
 
 ## 4. 新旧校验对比
 
@@ -142,13 +143,41 @@ PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest app/tests/test_mcp_*.py a
 
 ### 6.3 后续真实模型联调（2026-12-24，用户确认后执行）
 
-使用默认 `deepseek/flash`（`deepseek-flash`）对 REAL-01/02/03 各执行一次，REAL-01 无业务层契约以验证模型声明路径、REAL-02/03 使用可信契约；默认预算 8/20/30/120 未变。结果：REAL-01 `completed`（模型首次声明 `text_only` + `required_content` 被拒后修正为合法 `text_only`，原错误 `resolved`；读取与分组汇总正确、无文件、无 `OUTPUT_NOT_VERIFIED`）；REAL-02 `failed`（外部 `APIConnectionError`，仅完成 Sheet1 原始数据写入，汇总表为空，未进入 finalize 校验）；REAL-03 `failed`（外部 `APITimeoutError`，仅完成列目录，旧文件 SHA-256 不变，未触发覆盖审批）。合计 13 次模型调用尝试（11 次获响应，38,788 tokens）、15 次工具调用，输入与已有文件均未变、连接归零。2026-12-25 对 REAL-02/03 各补跑一次（同一模型/契约/默认预算）：REAL-02 `budget_exhausted`（8 次模型/15 次工具/36,690 tokens；原始与汇总表数据正确、独立回读确认，但模型侧回读后预算耗尽，未进入 finalize 校验）；REAL-03 `budget_exhausted`（8/12/37,802 tokens；另存 `sales_report_v2.xlsx` 并回读，旧文件 SHA-256 不变、未触发 `APPROVAL_REQUIRED`；`list_directory temp` 错误保持 `unresolved`，预算错误 `terminal`）。补跑合计 16 次模型调用、27 次工具、74,492 tokens，输入/已有文件均未变、连接归零。详见 `docs/File_Agent_V1.1_真实模型联调报告.md`。
+使用默认 `deepseek/flash`（`deepseek-flash`）对 REAL-01/02/03 各执行一次，REAL-01 无业务层契约以验证模型声明路径、REAL-02/03 使用可信契约；默认预算 8/20/30/120 未变。结果：REAL-01 `completed`（模型首次声明 `text_only` + `required_content` 被拒后修正为合法 `text_only`，原错误 `resolved`；读取与分组汇总正确、无文件、无 `OUTPUT_NOT_VERIFIED`）；REAL-02 `failed`（外部 `APIConnectionError`，仅完成 Sheet1 原始数据写入，汇总表为空，未进入 finalize 校验）；REAL-03 `failed`（外部 `APITimeoutError`，仅完成列目录，旧文件 SHA-256 不变，未触发覆盖审批）。合计 13 次模型调用尝试（11 次获响应，38,788 tokens）、15 次工具调用，输入与已有文件均未变、连接归零。2026-12-25 对 REAL-02/03 各补跑一次（同一模型/契约/默认预算）：REAL-02 `budget_exhausted`（8 次模型/15 次工具/36,690 tokens；原始与汇总表数据正确、独立回读确认，但模型侧回读后预算耗尽，未进入 finalize 校验）；REAL-03 `budget_exhausted`（8/12/37,802 tokens；另存 `sales_report_v2.xlsx` 并回读，旧文件 SHA-256 不变、未触发 `APPROVAL_REQUIRED`；`list_directory temp` 错误保持 `unresolved`，预算错误 `terminal`）。补跑合计 16 次模型调用、27 次工具、74,492 tokens，输入/已有文件均未变、连接归零。详见 `docs/File_Agent_V1.1_真实模型联调报告.md` 第 9 节。
+
+### 6.4 经用户授权调整预算与流程后的真实模型复测（2026-12-25）
+
+用户回复“授权调整”后，实施以下调整并完成回归：
+
+1. `FileAgentBudget` 默认值 `8/20/30/120` → `12/30/40/180`；
+2. `prepare_context` 将业务层可信契约转成模型可见说明追加至用户消息；
+3. `prompts/file_agent/system.prompt` 升级为 V1.1：遵循交付契约、查看目录直接指向 `input`/`output`、用户明确要求覆盖已存在交付文件时直接操作目标文件而不另存规避、收到 `APPROVAL_REQUIRED` 立即停止；
+4. 新增 `test_default_budget_supports_longer_realistic_loop` 与可信契约注入断言。
+
+回归命令与结果：
+
+```bash
+PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest app/tests/test_mcp_*.py app/tests/test_file_agent.py app/tests/test_file_agent_integration.py -q
+```
+
+结果：**93 passed in 45.05s**，0 failed，0 skipped。
+
+真实模型复测（默认 `deepseek/flash` / `deepseek-flash`，同一查询与契约，三用例各一次，不重跑；执行开始 2026-12-25 16:51:56）：
+
+| 用例 | 状态 | 模型调用 | 工具调用 | 总 Token | 耗时 | 关键结果 |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| REAL-01 | `completed` | 4 | 3 | 14,523 | 6.665s | 首次即声明 `text_only`；读取/分组汇总正确；无输出文件、无 `OUTPUT_NOT_VERIFIED` |
+| REAL-02 | `completed` | 12 | 15 | 71,539 | 17.724s | 生成 `output/sales_report.xlsx`（6,029 bytes）；finalize 6 项确定性文件校验（文本非空/期望文件名/格式/Sheet/真实 Excel 回读/确定性内容）全部通过；`errors=[]` |
+| REAL-03 | `needs_approval` | 4 | 7 | 16,509 | 9.011s | 对已存在目标文件调用 `create_workbook` 触发 `APPROVAL_REQUIRED`（`terminal`），保存 `pending_approval` 并停止；旧文件 SHA-256 前后一致、未另存 v2 |
+| 合计 | — | 20 | 25 | 102,571 | 33.400s | 输入/已有文件未变，连接归零；成本未获取 |
+
+详见 `docs/File_Agent_V1.1_真实模型联调报告.md` 第 10 节。
 
 ## 7. 剩余风险与未覆盖边界
 
-1. **真实模型联调已补跑，但文件校验/覆盖审批真实路径仍未完整观测**：REAL-01 验证了契约声明、冲突纠正与 `text_only` 完成路径；2026-12-25 补跑消除了首次外部 API 异常，但 REAL-02/03 均因默认 8 次模型调用预算 `budget_exhausted` 结束，未进入 `finalize` 确定性文件校验，REAL-03 模型仍另存新文件未触发覆盖审批；相关校验由离线 CASE-03~06/09 与真实 MCP 集成测试覆盖。
-2. **模型预算未调整且已真实复现瓶颈**：按任务边界未扩大 8 次模型调用 / 20 次工具调用预算；补跑 REAL-02/03 均 `budget_exhausted`，真实模型探索+写入+回读+最终答复超过 8 次调用，需用户决策是否另行授权调整预算或优化流程。
-3. **REAL-03 覆盖语义未改变**：V1.1 不改变 Gateway 覆盖审批逻辑；若模型不尝试覆盖原文件而另存新文件，契约中的 `expected_filenames` 可使最终状态确定性失败（`OUTPUT_FILE_MISSING`），但不会自动让 Gateway 拦截该行为，仍需后续 HITL/文件命名策略或模型提示优化。
+1. **真实模型核心路径已正向观测，但样本与余量有限**：复测中 REAL-01 `completed`（`text_only`）、REAL-02 `completed` 且 finalize 确定性文件校验全部通过、REAL-03 `needs_approval` 覆盖审批生效；但 REAL-02 恰好用满 12 次模型调用上限（余量 0），更复杂真实任务仍可能触达预算，当前仅覆盖 3 个模拟工作区用例，未接入 Orchestrator/完整 HITL。
+2. **预算为默认值调整**：默认预算已改为 12 次模型调用 / 30 次工具调用 / 40 步 Graph / 180s，保持可配置；未按任务动态配置，也未做跨模型/跨任务规模评估。
+3. **覆盖语义边界**：Gateway 覆盖审批逻辑未改；模型现在会被提示词引导在“用户明确要求覆盖”时直接操作目标文件，但覆盖已存在文件仍必须经 `APPROVAL_REQUIRED` 人工审批（当前仅保存 `pending_approval`，完整 HITL 审批恢复未实现）。
 4. **内容校验范围有限**：当前仅支持 `xlsx` 格式与 `csv_group_sum` 确定性内容比对；分组匹配为“行内同时出现分组键与期望数值”，不校验列顺序、表头文案或非汇总附加列；没有通用语义引擎。
 5. **契约声明依赖模型工具调用**：当业务层不提供可信契约时，模型若不调用声明工具会得到 `DELIVERY_CONTRACT_MISSING` 失败而非自动修复；后续可由 Orchestrator/业务层统一提供可信契约降低对模型的依赖。
 6. **错误恢复关系边界**：当前以“同工具 alias + 参数签名变化 + 后续成功”作为纠正关系；更复杂的多步替代（换工具完成同一子目标）仍保持 `unresolved`，属于保守策略。

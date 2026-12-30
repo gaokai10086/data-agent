@@ -8,6 +8,7 @@ from app.repositories.mysql.dw_mysql_repository import DWMySQLRepository
 from app.repositories.mysql.meta_mysql_repository import MetaMySQLRepository
 from app.core.query_semantics.actual_contract import build_actual_query_contract
 from app.core.query_semantics.semantic_comparator import compare_query_semantics
+from app.service.sql_join_validation import validate_join_relations as validate_join_relations_impl
 from app.service.sql_semantic_validator import SqlSemanticValidator, parse_sql_structure
 
 # 只把「表名.字段名」形式的引用纳入候选 Schema 校验，
@@ -119,6 +120,23 @@ class SQLValidationService:
         """共享一次 SQL 词法/结构解析，供指标语义与查询语义复用。"""
         return parse_sql_structure(sql)
 
+    def validate_join_relations(
+        self,
+        sql: str,
+        table_relations: list[dict] | None,
+        table_infos: list[dict] | None = None,
+        parsed=None,
+        parse_boundary: list[str] | None = None,
+    ) -> dict:
+        """按 State.table_relations 对实际 JOIN ON 关系做结构化校验。"""
+        return validate_join_relations_impl(
+            sql=sql,
+            table_relations=table_relations or [],
+            table_infos=table_infos or [],
+            parsed=parsed,
+            parse_boundary=parse_boundary,
+        )
+
     def validate_metric_semantics(
         self,
         sql: str,
@@ -186,7 +204,11 @@ class SQLValidationService:
         retrieved_values: list[dict],
         query: str,
     ) -> list[str]:
-        """检查 SQL 是否只使用候选 Schema，并保留已召回的值与 Join 约束。"""
+        """检查 SQL 是否只使用候选 Schema，并保留已召回的值约束。
+
+        JOIN 关系已由 SQLJoinRelationValidator 基于 AST 与 State.table_relations
+        做结构化比较，本方法不再用 used_columns 字段集合代替关系校验。
+        """
         if self.dw_repository is None:
             raise RuntimeError("缺少 DW 仓储，无法提取 SQL 使用字段")
 
@@ -243,22 +265,7 @@ class SQLValidationService:
                     f"问题涉及枚举值 [{value.get('value')}]，但 SQL 未使用字段 [{table_name}.{column_name}]"
                 )
 
-        table_names = {str(table.get("name")) for table in table_infos if table.get("name")}
-        lowered_sql = sql.lower()
-        for relation in table_relations or []:
-            source_table = str(relation.get("source_table") or "")
-            target_table = str(relation.get("target_table") or "")
-            if source_table not in table_names or target_table not in table_names:
-                continue
-            if source_table.lower() not in lowered_sql or target_table.lower() not in lowered_sql:
-                continue
-            source_column = str(relation.get("source_column") or "")
-            target_column = str(relation.get("target_column") or "")
-            if source_column not in used_columns or target_column not in used_columns:
-                violations.append(
-                    f"SQL 使用多表但缺少确认的 Join 字段 [{source_table}.{source_column} = {target_table}.{target_column}]"
-                )
-
+        # JOIN 关系不在字段集合层面判断，由 validate_sql 中基于解析 AST 的结构化校验负责。
         return list(dict.fromkeys(violations))
 
     @staticmethod
@@ -280,13 +287,20 @@ def build_unified_sql_semantic_report(
     metric_result: dict | None,
     query_result: dict | None,
     query_contract: dict | None = None,
+    join_result: dict | None = None,
 ) -> dict:
-    """合并指标语义与用户查询语义校验结果，分别保留状态且不互相覆盖。"""
+    """合并 JOIN 关系、指标语义与用户查询语义校验结果，分别保留状态且不互相覆盖。"""
     metric_result = metric_result or {"status": "not_applicable", "errors": [], "warnings": [], "boundary_notes": []}
     query_result = query_result or {"status": "not_applicable", "errors": [], "not_verified_errors": [], "warnings": [], "boundary_notes": []}
     metric_status = str(metric_result.get("status") or "not_applicable")
     query_status = str(query_result.get("status") or "not_applicable")
+    join_status = (
+        str(join_result.get("status") or "not_applicable")
+        if isinstance(join_result, dict) else None
+    )
     statuses = [metric_status, query_status]
+    if join_status not in {None, "not_applicable"}:
+        statuses.append(join_status)
     if "failed" in statuses:
         overall = "failed"
     elif "ambiguous" in statuses:
@@ -302,6 +316,8 @@ def build_unified_sql_semantic_report(
     query_failed_errors = list(query_result.get("errors") or [])
     query_not_verified = list(query_result.get("not_verified_errors") or [])
     query_ambiguous = list(query_result.get("ambiguous_errors") or [])
+    join_errors = list((join_result or {}).get("errors") or []) if isinstance(join_result, dict) else []
+    join_boundary_notes = list((join_result or {}).get("boundary_notes") or []) if isinstance(join_result, dict) else []
     metric_not_verified = (
         [{"error_type": "METRIC_SEMANTIC_NOT_VERIFIED", "status": "not_verified", "repairable": False,
           "boundary_notes": list(metric_result.get("boundary_notes") or []), "message": "指标语义校验存在未验证边界"}]
@@ -310,6 +326,7 @@ def build_unified_sql_semantic_report(
     boundary_notes = list(dict.fromkeys(
         list(metric_result.get("boundary_notes") or [])
         + list(query_result.get("boundary_notes") or [])
+        + join_boundary_notes
     ))
     return {
         "version": "2.0",
@@ -317,15 +334,19 @@ def build_unified_sql_semantic_report(
         "semantic_complete": overall == "passed",
         "metric_status": metric_status,
         "query_status": query_status,
+        "join_status": join_status,
         "query_contract_status": (query_contract or {}).get("status") if isinstance(query_contract, dict) else None,
         "metric_error_count": len(metric_errors),
         "query_failed_error_count": len(query_failed_errors),
         "query_not_verified_count": len(query_not_verified),
         "query_ambiguous_count": len(query_ambiguous),
+        "join_error_count": len(join_errors),
         "metric_errors": metric_errors,
         "query_errors": query_failed_errors,
         "query_not_verified": query_not_verified,
         "query_ambiguous": query_ambiguous,
+        "join_errors": join_errors,
+        "join_boundary_notes": join_boundary_notes,
         "metric_not_verified": metric_not_verified,
         "boundary_notes": boundary_notes,
         "constraint_coverage": query_result.get("constraint_coverage") or {},

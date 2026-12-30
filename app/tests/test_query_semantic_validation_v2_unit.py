@@ -783,7 +783,7 @@ class ValidateSqlSemanticIntegrationTest(unittest.IsolatedAsyncioTestCase):
             "sql": sql,
             "query": SIMPLE_QUERY,
             "table_infos": tables(),
-            "table_relations": [],
+            "table_relations": validator_relations(),
             "retrieved_values": [],
             "resolved_metrics": [],
             "query_contract": copy.deepcopy(contract if contract is not None else SIMPLE_CONTRACT),
@@ -972,7 +972,7 @@ class GraphRoutingIntegrationTest(unittest.IsolatedAsyncioTestCase):
         builder.add_edge("translate_error", END)
         state = {
             "query": SIMPLE_QUERY, "sql": initial_sql, "table_infos": tables(),
-            "table_relations": [], "retrieved_values": [], "resolved_metrics": [],
+            "table_relations": validator_relations(), "retrieved_values": [], "resolved_metrics": [],
             "query_contract": copy.deepcopy(contract if contract is not None else SIMPLE_CONTRACT),
             "retry_count": 0,
         }

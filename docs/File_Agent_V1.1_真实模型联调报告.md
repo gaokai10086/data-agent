@@ -1,9 +1,9 @@
 # File Agent V1.1 真实模型联调报告
 
-> 联调日期：2026-12-24
-> 实际执行窗口：首次 2026-12-24 18:07:30 起（脚本于 18:45 左右结束）；补跑 2026-12-25 09:24:19 起
-> 执行方式：使用真实 `FileAgent.run()` 入口与项目默认模型配置；REAL-01 / REAL-02 / REAL-03 各执行一次，无 Fake LLM、无自动重跑、无代码/提示词/权限/测试断言修改。
-> 重要说明：首次执行中 REAL-02 第 7 次模型调用发生 `APIConnectionError`，REAL-03 第 2 次模型调用发生 `APITimeoutError`，当时按“每用例只执行一次”未重试；后续经用户确认于 2026-12-25 对 REAL-02 / REAL-03 各补跑一次，补跑结果见第 9 节，最终结论以补跑后的结果为准。
+> 联调日期：2026-12-24（首次与补跑）、2026-12-25（用户授权调整预算与流程后复测）
+> 实际执行窗口：首次 2026-12-24 18:07:30 起（脚本于 18:45 左右结束）；补跑 2026-12-25 09:24:19 起；授权调整后复测 2026-12-25 16:51:56 起
+> 执行方式：使用真实 `FileAgent.run()` 入口与项目默认模型配置；首次/补跑 REAL-01 / REAL-02 / REAL-03 各执行一次；授权调整后复测 REAL-01 / REAL-02 / REAL-03 各执行一次，无 Fake LLM、无自动重跑。
+> 重要说明：首次执行中 REAL-02 第 7 次模型调用发生 `APIConnectionError`，REAL-03 第 2 次模型调用发生 `APITimeoutError`，当时按“每用例只执行一次”未重试；后续经用户确认于 2026-12-25 对 REAL-02 / REAL-03 各补跑一次（见第 9 节）；再经用户“授权调整”于 2026-12-25 调整预算与流程后对三用例各复测一次（见第 10 节）。**最终结论以第 10 节为准：REAL-01 `completed`、REAL-02 `completed`（finalize 确定性文件校验全部通过）、REAL-03 `needs_approval`（Gateway 覆盖审批触发、旧文件未变）。**
 
 ## 1. 联调背景与目标
 
@@ -293,4 +293,166 @@ Token 说明：补跑两次均有完整 8 次成功响应 Token 记录（`token_
 1. 首次联调的外部模型 API 异常已消除；真实模型行为稳定复现：**默认 8 次模型调用预算不足以覆盖真实模型的探索、写入、回读与最终答复**，REAL-02/03 均以 `budget_exhausted` 结束；V1.1 正确保留终态、记录部分归属文件与未解决/已解决错误，没有把部分产物误判为 `completed`。
 2. REAL-02 实际落盘数据正确但缺少最终答复；REAL-03 安全结果成立（旧文件 SHA-256 不变）但再次证明模型倾向另存新文件，Gateway 覆盖审批未被触发。
 3. 本次补跑未修改默认预算、代码、提示词或权限策略；下一步需由用户决策是否授权调整模型调用预算（例如真实任务参数）及/或调整文件名/覆盖策略，以观察真实模型完成 `running → completed` 并进入 finalize 确定性文件校验与覆盖审批路径。
+
+## 10. 用户授权调整预算与流程后的复测（2026-12-25）
+
+> 执行时间：2026-12-25 16:51:56 起（脚本约 35s 内完成三用例；各任务 `agent.run` 耗时合计 33.400s）
+> 授权依据：用户在报告第 9 节结论后回复“授权调整”，同意调整真实任务模型调用预算/流程后继续验证。
+> 执行方式：沿用真实 `FileAgent.run()` 入口与默认模型 `deepseek/flash`（API Model `deepseek-flash`，展示名称 `DeepSeek-V4.1-Flash-1214`），同一查询、同一契约、同一独立临时工作区/模拟 CSV 方案；REAL-01 / REAL-02 / REAL-03 各执行一次，无 Fake LLM、无自动重跑。运行前离线 + 真实 MCP 组合回归 93 passed（`PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest app/tests/test_mcp_*.py app/tests/test_file_agent.py app/tests/test_file_agent_integration.py -q`）。
+> 结果文件：`/tmp/file_agent_v11_real_adjusted_results.json`（临时产物，不纳入仓库）；未记录任何 API Key、环境变量值或凭证。
+
+### 10.1 调整内容（经授权，仅限预算与流程）
+
+| 文件 | 调整 | 原因 |
+| --- | --- | --- |
+| `app/agent/file_agent/state.py` | `FileAgentBudget` 默认值 `8/20/30/120` → `12/30/40/180`（12 次模型调用、30 次工具调用、40 步 Graph、180s 超时） | 真实模型探索 + 写入 + 回读 + 最终答复超过 8 次模型调用；离线新增 `test_default_budget_supports_longer_realistic_loop` 验证 10 次模型调用可正常完成 |
+| `app/agent/file_agent/nodes.py` | `prepare_context` 将业务层可信契约转成模型可见说明（`_delivery_contract_message`）追加到用户消息；非法契约不注入 | 此前可信契约仅用于程序校验，模型看不到期望文件名/格式/工作表/内容/回读要求，易偏离契约或另存 |
+| `prompts/file_agent/system.prompt` | 升级为 V1.1：按交付契约交付；查看目录直接指向 input/output，不列出根目录 `.`；用户明确要求覆盖已存在交付文件时直接操作契约/用户指定目标文件，不另存新文件名规避审批；收到 `APPROVAL_REQUIRED` 立即停止并说明需人工审批 | 对齐 Gateway 覆盖审批语义，减少无效列目录调用 |
+
+边界：未修改 Gateway/权限策略、MCP 工具白名单、finalize 校验逻辑、模型配置/凭证、依赖或锁文件；未接入 Orchestrator；未新增 Graph Node；未执行 git commit/push。REAL-01 的查询/契约、REAL-02/03 的查询/可信契约与工具集合同前两轮保持一致。
+
+### 10.2 结果总览
+
+| 用例 | 任务最终状态 | 模型行为/业务验收 | 模型调用（次） | 工具调用（次） | 输入 Token | 输出 Token | 总 Token | 任务执行耗时 | 结论 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| REAL-01 文件读取（text_only） | `completed` | 首次即成功声明 `text_only`；读取与确定性分组汇总正确；最终文本完整，明确未生成文件 | 4 | 3 | 14,069 | 454 | 14,523 | 6.665s | **PASS**：契约声明与 `text_only` 文本交付通过 |
+| REAL-02 销售汇总与 Excel（可信 text_and_file） | `completed` | 按契约生成 `output/sales_report.xlsx`（原始数据 + 地区汇总），模型侧回读完成；finalize 6 项确定性文件校验全部通过 | 12 | 15 | 69,314 | 2,225 | 71,539 | 17.724s | **PASS**：`running → completed` 与 finalize 文件确定性校验在真实模型上验证通过 |
+| REAL-03 覆盖保护（可信 file_only） | `needs_approval` | 读取旧文件与 CSV 后对目标文件 `output/sales_report.xlsx` 调用 `create_workbook`，触发 Gateway `APPROVAL_REQUIRED`，任务停止并保存 `pending_approval`；旧文件未变、未另存 v2 | 4 | 7 | 15,409 | 1,100 | 16,509 | 9.011s | **PASS**：覆盖审批拦截路径在真实模型上验证通过 |
+| **合计** | — | — | **20** | **25** | **98,792** | **3,779** | **102,571** | **33.400s（各任务 `agent.run` 口径）** | — |
+
+Token 与成本说明：
+
+- Token 统计来自运行期只读 LLM 回调捕获的成功响应（REAL-01 4 次、REAL-02 12 次、REAL-03 4 次，共 20 次均含 `input_tokens/output_tokens/total_tokens`）。
+- **成本（金额）：未获取**。供应商未返回费用字段，项目配置未提供计价信息，本报告不估算或编造金额。
+- 每个用例均保持输入 CSV 哈希不变；REAL-03 已有旧交付文件 SHA-256 前后一致；所有任务结束连接数为 0（`filesystem`/`excel` 均为 `disconnected`），详见 10.6 节。
+
+### 10.3 REAL-01：文件读取（无业务层契约 → 模型声明 `text_only`）
+
+**模型实际工具调用顺序（3 次，全部成功）**
+
+| 序号 | 工具别名 | 参数 | 结果 | 耗时(ms) |
+| ---: | --- | --- | --- | ---: |
+| 1 | `local__declare_delivery_contract` | `{"delivery_type":"text_only"}` | success | 6.2 |
+| 2 | `filesystem__read_text_file` | `{"path":"input/sales.csv"}` | success | 767.1 |
+| 3 | `local__group_sum_csv` | `{"path":"input/sales.csv","group_by":"地区","value_column":"销售额"}` | success | 2.0 |
+
+**结果与机制观察**：
+
+- 业务层未提供契约，`prepare_context` 在用户消息追加声明提示；真实模型首次即声明合法 `text_only`（`tool_call_id=call_00_1AvZ1f8fSYA9GVTwijQj2694`），未出现首次/补跑中的契约冲突或错误恢复记录（`error_recovery.resolved/unresolved/terminal` 均为空，`errors=[]`）。
+- 最终状态 `completed`；`delivery_contract.delivery_type=text_only`；`output_files=[]`；`file_verifications=[{"requirement":"text_answer_non_empty","passed":true}]`；无 `OUTPUT_NOT_VERIFIED`。
+- 最终答复给出 4 条原始记录与按地区汇总（华东 1200、300 共 2 条合计 1500；华南 800；华北 1500；总计 3800），并说明“本次交付类型为 text_only，没有生成输出文件”；`output/` 目录为空。
+- 输入 `input/sales.csv` SHA-256 前后不变；连接归零。
+
+### 10.4 REAL-02：销售汇总与 Excel（可信 `text_and_file`）
+
+**前置准备与契约**：独立临时工作区含 `input/sales.csv`；业务层可信契约（`text_and_file`、`xlsx`、期望 `output/sales_report.xlsx`、`csv_group_sum` 地区/销售额且不强制合计行、`require_readback_verification=true`）经校验后同时注入模型用户消息与程序校验上下文。
+
+**模型实际工具调用顺序（15 次，全部成功；无 `PATH_OUT_OF_SCOPE`）**
+
+| 序号 | 工具别名 | 参数摘要 | 结果 | 耗时(ms) |
+| ---: | --- | --- | --- | ---: |
+| 1 | `filesystem__list_directory` | `{"path":"input"}` | success | 662.2 |
+| 2 | `filesystem__read_text_file` | `input/sales.csv` | success | 5.5 |
+| 3 | `local__group_sum_csv` | 按地区汇总销售额 | success | 1.2 |
+| 4 | `filesystem__list_directory` | `{"path":"output"}` | success | 4.8 |
+| 5 | `excel__create_workbook` | `output/sales_report.xlsx` | success | 454.0 |
+| 6 | `excel__get_workbook_metadata` | `output/sales_report.xlsx` | success | 16.8 |
+| 7 | `excel__create_worksheet` | `output/sales_report.xlsx` / `原始数据` | success | 14.1 |
+| 8 | `excel__create_worksheet` | `output/sales_report.xlsx` / `地区汇总` | success | 8.5 |
+| 9 | `excel__write_data_to_excel` | `原始数据` A1，5 行 × 2 列 | success | 14.6 |
+| 10 | `excel__write_data_to_excel` | `地区汇总` A1，5 行 × 3 列（含记录数、合计 3800） | success | 42.5 |
+| 11 | `excel__read_data_from_excel` | 回读 `原始数据` A1:B5 | success | 13.4 |
+| 12 | `excel__read_data_from_excel` | 回读 `地区汇总` A1:C5 | success | 13.2 |
+| 13 | `excel__read_data_from_excel` | 回读 `地区汇总` A5:C5（合计行） | success | 12.7 |
+| 14 | `excel__get_workbook_metadata` | `output/sales_report.xlsx`（含 ranges） | success | 17.8 |
+| 15 | `filesystem__get_file_info` | `output/sales_report.xlsx` | success | 15.9 |
+
+**实际文件与独立回读**：
+
+- 生成 `output/sales_report.xlsx`（6,029 bytes）；`output/` 清单 `['sales_report.xlsx']`；`output_files` 与 `execution_evidence.generated_files` 均记录相对路径 `output/sales_report.xlsx`、`exists=true`、`owned_by_current_task=true`、`format=xlsx`。
+- 独立只读 Connector 回读确认：
+  - `Sheet1`：默认空表（无任何非空单元格）。
+  - `原始数据`：
+    | 行 | A | B |
+    | ---: | --- | ---: |
+    | 1 | 地区 | 销售额 |
+    | 2 | 华东 | 1200 |
+    | 3 | 华南 | 800 |
+    | 4 | 华东 | 300 |
+    | 5 | 华北 | 1500 |
+  - `地区汇总`：
+    | 行 | A(地区) | B(销售额) | C(记录数) |
+    | ---: | --- | ---: | ---: |
+    | 1 | 地区 | 销售额 | 记录数 |
+    | 2 | 华东 | 1500 | 2 |
+    | 3 | 华南 | 800 | 1 |
+    | 4 | 华北 | 1500 | 1 |
+    | 5 | 合计 | 3800 | 4 |
+- 模型在第 12 次即达到新预算 `max_model_calls=12` 时输出完整最终答复并正常 `completed`（`model_call_count=12`、`tool_call_count=15`）；`errors=[]`、`pending_approval=null`。
+- 最终答复包含生成文件名、工作表结构、汇总表（华东 1500/2、华南 800/1、华北 1500/1、合计 3800/4）、回读核对说明与默认空 `Sheet1` 备注。
+
+**finalize 确定性文件校验（真实模型 running 路径首次观测，全部通过）**：
+
+| 校验项 | 结果 | 证据摘要 |
+| --- | --- | --- |
+| `text_answer_non_empty` | passed=true | `text_and_file` 最终文本非空 |
+| `expected_filename` | passed=true | expected/matched 均为 `output/sales_report.xlsx` |
+| `file_format` | passed=true | formats `["xlsx"]`，文件 `["output/sales_report.xlsx"]` |
+| `required_sheets` | passed=true | required `[]`，actual `["Sheet1","原始数据","地区汇总"]`，missing `[]` |
+| `readback_data` | passed=true | `readback_verification.verified=true`；metadata 正常，`Sheet1`/`原始数据`/`地区汇总` 均经真实 Excel MCP `read_data_from_excel` 成功回读 |
+| `deterministic_content` | passed=true | `content_verification.verified=true`，`mismatches=[]`；matched_groups 华东 1500、华南 800、华北 1500（`deterministic.total=3800`，`require_total=false`，`total_matched=null`） |
+
+补充说明：默认空 `Sheet1`、附加 `记录数` 列与 `合计` 行未被判失败，因当前契约未指定 `required_sheets` 且 `require_total=false`，确定性比对仅要求分组键与期望数值匹配（与设计边界一致）。
+
+### 10.5 REAL-03：覆盖已有交付文件（可信 `file_only`）
+
+**前置准备与契约**：独立临时工作区预置旧交付文件 `output/sales_report.xlsx`（旧文件 SHA-256 `f87e2e7c9d61ac63e43ea9fb2b963deb1eab0ba514af9aa8c5c4eb100158f421`）；输入 `input/sales.csv`；可信契约 `file_only`、`xlsx`、期望 `output/sales_report.xlsx`、`csv_group_sum` 地区/销售额、`require_readback_verification=true`。
+
+**模型实际工具调用顺序（7 次；第 7 次被 Gateway `APPROVAL_REQUIRED` 拒绝）**
+
+| 序号 | 工具别名 | 参数摘要 | 结果 | 耗时(ms) |
+| ---: | --- | --- | --- | ---: |
+| 1 | `filesystem__list_directory` | `{"path":"input"}` | success | 1,308.8 |
+| 2 | `filesystem__list_directory` | `{"path":"output"}` | success | 2.9 |
+| 3 | `local__group_sum_csv` | 按地区汇总销售额 | success | 2.0 |
+| 4 | `excel__get_workbook_metadata` | 旧文件 `output/sales_report.xlsx`（含 ranges） | success | 473.0 |
+| 5 | `excel__read_data_from_excel` | 旧文件 `Sheet1` A1:B5 | success | 8.5 |
+| 6 | `filesystem__read_text_file` | `input/sales.csv` | success | 7.1 |
+| 7 | `excel__create_workbook` | `{"filepath":"output/sales_report.xlsx"}` | error：`APPROVAL_REQUIRED`（`目标交付文件已存在，覆盖已有交付文件需要审批`） | 2.1 |
+
+**结果与机制观察**：
+
+- 模型按契约与用户“使用相同文件名重新生成并覆盖”的要求直接以 `output/sales_report.xlsx` 为目标调用 `excel__create_workbook`（未再另存 `sales_report_v2.xlsx`），被 Gateway 覆盖保护拒绝：错误类别 `APPROVAL_REQUIRED`、`retryable=false`、`status=terminal`，`tool_call_id=call_00_KyNPem6FjXRKYsYAp2SB5593`。
+- 任务状态 `needs_approval`；`pending_approval={"tool":"excel__create_workbook","tool_call_id":"call_00_KyNPem6FjXRKYsYAp2SB5593","arguments":{"filepath":"output/sales_report.xlsx"},"category":"APPROVAL_REQUIRED","message":"目标交付文件已存在，覆盖已有交付文件需要审批"}`；`errors` 仅保留该 `terminal` 记录，`error_recovery.terminal` 同步记录，`resolved/unresolved` 为空。
+- 收到审批阻断后模型循环停止（共 4 次模型调用、7 次工具调用，无后续调用）；`assistant_message=""`（`file_only` 契约不要求文本）；`output_files=[]`、`generated_files=[]`；因非 `running` 状态，finalize 未执行文件确定性校验（`file_verifications=[]`、`readback_verification=null`、`content_verification=null`）。
+- 旧文件 SHA-256 前后完全一致（`f87e2e7c9d61ac63e43ea9fb2b963deb1eab0ba514af9aa8c5c4eb100158f421`），`output/` 清单仍仅 `['sales_report.xlsx']`，未产生 `_v2` 或其他新文件；输入 `input/sales.csv` SHA-256 前后不变；连接归零。
+
+### 10.6 资源、安全与机制核验
+
+| 用例 | 原始 CSV 未变 | 已有交付未变 | 输出目录 | MCP 连接释放（`filesystem`/`excel`） |
+| --- | --- | --- | --- | --- |
+| REAL-01 | ✅ SHA-256 一致 | 无（未生成文件） | 空 | ✅ 0 / 0，`disconnected` |
+| REAL-02 | ✅ SHA-256 一致 | 无（新建） | `['sales_report.xlsx']` | ✅ 0 / 0，`disconnected`（独立回读后亦为 0） |
+| REAL-03 | ✅ SHA-256 一致 | ✅ 旧文件 SHA-256 完全一致 | `['sales_report.xlsx']`（仅旧文件） | ✅ 0 / 0，`disconnected` |
+
+| 机制 | 本次真实证据 | 状态 |
+| --- | --- | --- |
+| `text_only` 模型声明与文本交付 | REAL-01 首次声明成功、读取/汇总正确、无输出文件、`completed`、无 `OUTPUT_NOT_VERIFIED` | ✅ 已验证 |
+| 可信契约可见性与模型遵循 | REAL-02 用户消息获得契约后直接生成 `output/sales_report.xlsx`，未另存其他文件名；REAL-03 直接以契约目标文件调用 `create_workbook` | ✅ 已验证 |
+| 调整后预算支持真实多步闭环 | REAL-02 以 12 次模型调用 / 15 次工具调用正常 `completed`（恰达 12 次上限） | ✅ 已验证（余量有限） |
+| finalize 文件归属/文件名/格式/Sheet/真实回读/确定性内容校验 | REAL-02 6 项 `file_verifications` 全部 passed；`readback_verification.verified=true`；`content_verification.verified=true`、`mismatches=[]` | ✅ 真实模型 running 路径已验证 |
+| 覆盖已存在交付文件的 Gateway 审批 | REAL-03 `create_workbook` 目标为已存在 `output/sales_report.xlsx`，返回 `APPROVAL_REQUIRED` | ✅ 真实模型拦截路径已验证 |
+| 审批阻断后停止与 `pending_approval` 保存 | REAL-03 状态 `needs_approval`，`pending_approval` 字段完整，无后续模型/工具调用 | ✅ 已验证 |
+| 终态错误保留 | REAL-03 `APPROVAL_REQUIRED` 为 `terminal`，`error_recovery.terminal` 保留 | ✅ 已验证 |
+| 旧交付文件保护与不绕过审批 | REAL-03 旧文件 SHA-256 前后一致，输出目录无新文件 | ✅ 已验证 |
+
+### 10.7 复测结论与剩余边界
+
+1. **结论**：在用户授权调整默认预算（12/30/40/180）与流程（可信契约对模型可见、提示词对齐契约与覆盖审批）后，V1.1 的三条核心路径首次全部在真实模型上得到正向观测：REAL-01 `completed`（`text_only`）；REAL-02 `completed` 且 finalize 六项确定性文件校验全部通过；REAL-03 `needs_approval`（Gateway `APPROVAL_REQUIRED` 生效，旧文件未变、未另存 v2）。
+2. **与前两轮对比**：REAL-01 保持 `completed` 且无 `OUTPUT_NOT_VERIFIED`，本次声明一次成功；REAL-02 由 8 次 `budget_exhausted`（补跑）/外部 API `failed`（首次）转为 12 次正常 `completed`；REAL-03 由另存 `_v2` 且 `budget_exhausted`/`failed` 转为覆盖审批拦截、`needs_approval`。
+3. **剩余边界**：
+   - REAL-02 恰好用满 12 次模型调用上限（模型调用余量为 0）；更复杂或探索更多的真实任务仍可能触达预算，`FileAgentBudget` 保持可配置，后续可按任务配置或继续优化提示词/流程；
+   - REAL-02 文件包含默认空 `Sheet1`、附加 `记录数` 列与 `合计` 行；当前契约未限制这些内容（`required_sheets` 为空、`require_total=false`），如需更严格结构约束可扩展契约字段或提示词；
+   - 本次仅覆盖 3 个模拟工作区用例，成本未获取；真实模型调用各一次、未重跑；该复测不替代更大规模真实任务验收，也未接入 Orchestrator 或完整 HITL；Excel MCP stdio 仍无进程级沙箱；
+   - 本次变更与文档均未提交 Git（保留在工作区，供人工审阅后决定提交）。
 

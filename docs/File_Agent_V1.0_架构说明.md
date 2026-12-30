@@ -157,7 +157,7 @@ State 只保存可序列化业务字段：
 
 `FileAgentContext`（LangGraph Runtime Context）保存不可序列化依赖：`connector`、`llm`、`trusted_context`、`runtime_handle`（承载 Tool Adapter 与运行期产出）、`budget`。这些对象不进入 Checkpoint State。
 
-`FileAgentBudget` 默认值：`max_model_calls=8`、`max_tool_calls=20`、`max_graph_steps=30`、`task_timeout_seconds=120.0`，均可配置；构造时校验正数下限。
+`FileAgentBudget` 默认值：`max_model_calls=8`、`max_tool_calls=20`、`max_graph_steps=30`、`task_timeout_seconds=120.0`，均可配置；构造时校验正数下限。（历史值；2026-12-25 经用户授权在 V1.1 中调整为 12/30/40/180，见 `docs/File_Agent_V1.1_任务交付校验优化报告.md`。）
 
 ### 4.2 节点职责
 

@@ -28,12 +28,16 @@ TERMINAL_STATUSES = {
 
 @dataclass(frozen=True)
 class FileAgentBudget:
-    """File Agent 单任务最小预算（可配置，禁止无限循环）。"""
+    """File Agent 单任务预算（可配置，禁止无限循环）。
 
-    max_model_calls: int = 8
-    max_tool_calls: int = 20
-    max_graph_steps: int = 30
-    task_timeout_seconds: float = 120.0
+    V1.1 真实模型联调显示 8 次模型调用左右不足以覆盖真实模型的探索、写入、回读与
+    最终答复；经用户授权调整为 12 次模型调用 / 30 次工具调用 / 40 步 Graph / 180s。
+    """
+
+    max_model_calls: int = 12
+    max_tool_calls: int = 30
+    max_graph_steps: int = 40
+    task_timeout_seconds: float = 180.0
 
     def __post_init__(self) -> None:
         if self.max_model_calls < 1:

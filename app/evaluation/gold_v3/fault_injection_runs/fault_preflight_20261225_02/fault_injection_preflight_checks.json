@@ -1,0 +1,1099 @@
+{
+  "generated_at": "2026-12-25T17:07:26",
+  "summary": {
+    "total": 12,
+    "ok": 12,
+    "invalid": 0,
+    "blocked": 0,
+    "ok_case_ids": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "invalid_case_ids": [],
+    "blocked_case_ids": []
+  },
+  "baseline_cache": {
+    "v3_007": {
+      "base_case_id": "v3_007",
+      "baseline_sql": "SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+      "explain_ok": true,
+      "explain_error": null,
+      "execution_ok": true,
+      "execution_error": null,
+      "actual_row_count": 1,
+      "result_comparison": {
+        "actual_row_count": 1,
+        "expected_row_count": 1,
+        "tolerance": "0.000001",
+        "null_equals_zero": false,
+        "row_order_ignored": true,
+        "column_order_ignored": true,
+        "match": true,
+        "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+        "column_mapping": {
+          "total_item_quantity": "total_item_quantity"
+        },
+        "actual_columns": [
+          "total_item_quantity"
+        ],
+        "expected_columns": [
+          "total_item_quantity"
+        ],
+        "max_abs_diff": 0.0,
+        "mismatch_examples": []
+      },
+      "valid": true,
+      "failure_reason": ""
+    },
+    "v3_012": {
+      "base_case_id": "v3_012",
+      "baseline_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+      "explain_ok": true,
+      "explain_error": null,
+      "execution_ok": true,
+      "execution_error": null,
+      "actual_row_count": 5,
+      "result_comparison": {
+        "actual_row_count": 5,
+        "expected_row_count": 5,
+        "tolerance": "0.000001",
+        "null_equals_zero": false,
+        "row_order_ignored": true,
+        "column_order_ignored": true,
+        "match": true,
+        "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+        "column_mapping": {
+          "category_level1": "category_level1",
+          "sales_amount": "sales_amount"
+        },
+        "actual_columns": [
+          "category_level1",
+          "sales_amount"
+        ],
+        "expected_columns": [
+          "category_level1",
+          "sales_amount"
+        ],
+        "max_abs_diff": 0.0,
+        "mismatch_examples": []
+      },
+      "valid": true,
+      "failure_reason": ""
+    },
+    "v3_026": {
+      "base_case_id": "v3_026",
+      "baseline_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+      "explain_ok": true,
+      "explain_error": null,
+      "execution_ok": true,
+      "execution_error": null,
+      "actual_row_count": 5,
+      "result_comparison": {
+        "actual_row_count": 5,
+        "expected_row_count": 5,
+        "tolerance": "0.000001",
+        "null_equals_zero": false,
+        "row_order_ignored": true,
+        "column_order_ignored": true,
+        "match": true,
+        "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+        "column_mapping": {
+          "一级商品类目": "一级商品类目",
+          "销售额": "销售额"
+        },
+        "actual_columns": [
+          "一级商品类目",
+          "销售额"
+        ],
+        "expected_columns": [
+          "一级商品类目",
+          "销售额"
+        ],
+        "max_abs_diff": 0.0,
+        "mismatch_examples": []
+      },
+      "valid": true,
+      "failure_reason": ""
+    },
+    "v3_030": {
+      "base_case_id": "v3_030",
+      "baseline_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+      "explain_ok": true,
+      "explain_error": null,
+      "execution_ok": true,
+      "execution_error": null,
+      "actual_row_count": 100,
+      "result_comparison": {
+        "actual_row_count": 100,
+        "expected_row_count": 100,
+        "tolerance": "0.000001",
+        "null_equals_zero": false,
+        "row_order_ignored": true,
+        "column_order_ignored": true,
+        "match": true,
+        "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+        "column_mapping": {
+          "大区": "大区",
+          "促销类型": "促销类型",
+          "一级类目": "一级类目",
+          "销售额": "销售额"
+        },
+        "actual_columns": [
+          "大区",
+          "促销类型",
+          "一级类目",
+          "销售额"
+        ],
+        "expected_columns": [
+          "大区",
+          "促销类型",
+          "一级类目",
+          "销售额"
+        ],
+        "max_abs_diff": 0.0,
+        "mismatch_examples": []
+      },
+      "valid": true,
+      "failure_reason": ""
+    }
+  },
+  "checks": [
+    {
+      "case_id": "F01",
+      "fault_type": "sql_syntax_error",
+      "injection_mode": "inject_once",
+      "base_case_id": "v3_007",
+      "baseline": {
+        "base_case_id": "v3_007",
+        "baseline_sql": "SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 1,
+        "result_comparison": {
+          "actual_row_count": 1,
+          "expected_row_count": 1,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "total_item_quantity": "total_item_quantity"
+          },
+          "actual_columns": [
+            "total_item_quantity"
+          ],
+          "expected_columns": [
+            "total_item_quantity"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_once",
+        "mutation_name": "f01_syntax_error",
+        "original_sql": "SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "injected_sql": "SELECT , COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "changed": true,
+        "expected_fault_behavior": "explain_error",
+        "expected_error_codes": [
+          1064
+        ],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": false,
+        "mysql_error_code": 1064,
+        "error": "ProgrammingError: (asyncmy.errors.ProgrammingError) (1064, \"You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ', COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order W' at line 1\")\n[SQL: EXPLAIN FORMAT=JSON SELECT , COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:0"
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 194.84
+    },
+    {
+      "case_id": "F02",
+      "fault_type": "missing_column",
+      "injection_mode": "inject_once",
+      "base_case_id": "v3_012",
+      "baseline": {
+        "base_case_id": "v3_012",
+        "baseline_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 5,
+        "result_comparison": {
+          "actual_row_count": 5,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "category_level1": "category_level1",
+            "sales_amount": "sales_amount"
+          },
+          "actual_columns": [
+            "category_level1",
+            "sales_amount"
+          ],
+          "expected_columns": [
+            "category_level1",
+            "sales_amount"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_once",
+        "mutation_name": "f02_missing_column",
+        "original_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+        "injected_sql": "SELECT dp.category_level1_name AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1_name ORDER BY sales_amount DESC, dp.category_level1_name ASC",
+        "changed": true,
+        "expected_fault_behavior": "explain_error",
+        "expected_error_codes": [
+          1054
+        ],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": false,
+        "mysql_error_code": 1054,
+        "error": "OperationalError: (asyncmy.errors.OperationalError) (1054, \"Unknown column 'dp.category_level1_name' in 'field list'\")\n[SQL: EXPLAIN FORMAT=JSON SELECT dp.category_level1_name AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.categor"
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 2289.32
+    },
+    {
+      "case_id": "F03",
+      "fault_type": "missing_table",
+      "injection_mode": "inject_once",
+      "base_case_id": "v3_026",
+      "baseline": {
+        "base_case_id": "v3_026",
+        "baseline_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 5,
+        "result_comparison": {
+          "actual_row_count": 5,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "一级商品类目": "一级商品类目",
+            "销售额": "销售额"
+          },
+          "actual_columns": [
+            "一级商品类目",
+            "销售额"
+          ],
+          "expected_columns": [
+            "一级商品类目",
+            "销售额"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_once",
+        "mutation_name": "f03_missing_table",
+        "original_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "injected_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store_missing ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "changed": true,
+        "expected_fault_behavior": "explain_error",
+        "expected_error_codes": [
+          1146
+        ],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": false,
+        "mysql_error_code": 1146,
+        "error": "ProgrammingError: (asyncmy.errors.ProgrammingError) (1146, \"Table 'dw.dim_store_missing' doesn't exist\")\n[SQL: EXPLAIN FORMAT=JSON SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store_missing ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' A"
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 381.82
+    },
+    {
+      "case_id": "F04",
+      "fault_type": "join_relation_error",
+      "injection_mode": "inject_once",
+      "base_case_id": "v3_026",
+      "baseline": {
+        "base_case_id": "v3_026",
+        "baseline_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 5,
+        "result_comparison": {
+          "actual_row_count": 5,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "一级商品类目": "一级商品类目",
+            "销售额": "销售额"
+          },
+          "actual_columns": [
+            "一级商品类目",
+            "销售额"
+          ],
+          "expected_columns": [
+            "一级商品类目",
+            "销售额"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_once",
+        "mutation_name": "f04_join_relation_error",
+        "original_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "injected_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.order_sn = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "changed": true,
+        "expected_fault_behavior": "executable_wrong_result",
+        "expected_error_codes": [],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": true,
+        "execution_ok": true,
+        "actual_row_count": 0,
+        "result_comparison": {
+          "actual_row_count": 0,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": false,
+          "reason": "实际结果为空，预期非空"
+        }
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 5.6
+    },
+    {
+      "case_id": "F05",
+      "fault_type": "join_duplication_accumulation",
+      "injection_mode": "inject_once",
+      "base_case_id": "v3_030",
+      "baseline": {
+        "base_case_id": "v3_030",
+        "baseline_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 100,
+        "result_comparison": {
+          "actual_row_count": 100,
+          "expected_row_count": 100,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "大区": "大区",
+            "促销类型": "促销类型",
+            "一级类目": "一级类目",
+            "销售额": "销售额"
+          },
+          "actual_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ],
+          "expected_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_once",
+        "mutation_name": "f05_join_duplication_accumulation",
+        "original_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+        "injected_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fo.pay_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+        "changed": true,
+        "expected_fault_behavior": "executable_wrong_result",
+        "expected_error_codes": [],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": true,
+        "execution_ok": true,
+        "actual_row_count": 100,
+        "result_comparison": {
+          "actual_row_count": 100,
+          "expected_row_count": 100,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": false,
+          "reason": "100 行在列对齐后值不一致",
+          "column_mapping": {
+            "大区": "大区",
+            "促销类型": "促销类型",
+            "一级类目": "一级类目",
+            "销售额": "销售额"
+          },
+          "actual_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ],
+          "expected_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ],
+          "max_abs_diff": 365715.57,
+          "mismatch_examples": [
+            {
+              "actual": {
+                "大区": "华东",
+                "促销类型": "无优惠",
+                "一级类目": "家用电器",
+                "销售额": 161758.44
+              },
+              "expected": {
+                "大区": "华东",
+                "促销类型": "无优惠",
+                "一级类目": "家用电器",
+                "销售额": 99073.83
+              }
+            },
+            {
+              "actual": {
+                "大区": "华东",
+                "促销类型": "无优惠",
+                "一级类目": "手机数码",
+                "销售额": 288334.08
+              },
+              "expected": {
+                "大区": "华东",
+                "促销类型": "无优惠",
+                "一级类目": "手机数码",
+                "销售额": 168663.12
+              }
+            },
+            {
+              "actual": {
+                "大区": "华东",
+                "促销类型": "无优惠",
+                "一级类目": "服装服饰",
+                "销售额": 93222.2
+              },
+              "expected": {
+                "大区": "华东",
+                "促销类型": "无优惠",
+                "一级类目": "服装服饰",
+                "销售额": 25991.38
+              }
+            }
+          ],
+          "actual_sorted_rows": 100,
+          "expected_sorted_rows": 100
+        }
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 280.6
+    },
+    {
+      "case_id": "F06",
+      "fault_type": "metric_definition_error",
+      "injection_mode": "inject_once",
+      "base_case_id": "v3_026",
+      "baseline": {
+        "base_case_id": "v3_026",
+        "baseline_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 5,
+        "result_comparison": {
+          "actual_row_count": 5,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "一级商品类目": "一级商品类目",
+            "销售额": "销售额"
+          },
+          "actual_columns": [
+            "一级商品类目",
+            "销售额"
+          ],
+          "expected_columns": [
+            "一级商品类目",
+            "销售额"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_once",
+        "mutation_name": "f06_metric_definition_error",
+        "original_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_sales_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "injected_sql": "SELECT dp.category_level1 AS 一级商品类目, SUM(fod.total_cost_amount) AS 销售额 FROM fact_order fo JOIN dim_store ds ON fo.store_id = ds.store_id JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' AND ds.region = '华北' GROUP BY dp.category_level1 ORDER BY 销售额 DESC, 一级商品类目 ASC",
+        "changed": true,
+        "expected_fault_behavior": "executable_wrong_result",
+        "expected_error_codes": [],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": true,
+        "execution_ok": true,
+        "actual_row_count": 5,
+        "result_comparison": {
+          "actual_row_count": 5,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": false,
+          "reason": "5 行在列对齐后值不一致",
+          "column_mapping": {
+            "一级商品类目": "一级商品类目",
+            "销售额": "销售额"
+          },
+          "actual_columns": [
+            "一级商品类目",
+            "销售额"
+          ],
+          "expected_columns": [
+            "一级商品类目",
+            "销售额"
+          ],
+          "max_abs_diff": 8493042.43,
+          "mismatch_examples": [
+            {
+              "actual": {
+                "一级商品类目": "家用电器",
+                "销售额": 18917785.9
+              },
+              "expected": {
+                "一级商品类目": "家用电器",
+                "销售额": 25117488.49
+              }
+            },
+            {
+              "actual": {
+                "一级商品类目": "手机数码",
+                "销售额": 25520773.63
+              },
+              "expected": {
+                "一级商品类目": "手机数码",
+                "销售额": 34013816.06
+              }
+            },
+            {
+              "actual": {
+                "一级商品类目": "服装服饰",
+                "销售额": 4475393.85
+              },
+              "expected": {
+                "一级商品类目": "服装服饰",
+                "销售额": 5946558.2
+              }
+            }
+          ],
+          "actual_sorted_rows": 5,
+          "expected_sorted_rows": 5
+        }
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 338.92
+    },
+    {
+      "case_id": "F07",
+      "fault_type": "time_range_error",
+      "injection_mode": "inject_once",
+      "base_case_id": "v3_012",
+      "baseline": {
+        "base_case_id": "v3_012",
+        "baseline_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 5,
+        "result_comparison": {
+          "actual_row_count": 5,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "category_level1": "category_level1",
+            "sales_amount": "sales_amount"
+          },
+          "actual_columns": [
+            "category_level1",
+            "sales_amount"
+          ],
+          "expected_columns": [
+            "category_level1",
+            "sales_amount"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_once",
+        "mutation_name": "f07_time_range_error",
+        "original_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+        "injected_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+        "changed": true,
+        "expected_fault_behavior": "executable_wrong_result",
+        "expected_error_codes": [],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": true,
+        "execution_ok": true,
+        "actual_row_count": 5,
+        "result_comparison": {
+          "actual_row_count": 5,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": false,
+          "reason": "5 行在列对齐后值不一致",
+          "column_mapping": {
+            "category_level1": "category_level1",
+            "sales_amount": "sales_amount"
+          },
+          "actual_columns": [
+            "category_level1",
+            "sales_amount"
+          ],
+          "expected_columns": [
+            "category_level1",
+            "sales_amount"
+          ],
+          "max_abs_diff": 7891241.42,
+          "mismatch_examples": [
+            {
+              "actual": {
+                "category_level1": "家用电器",
+                "sales_amount": 114114737.67
+              },
+              "expected": {
+                "category_level1": "家用电器",
+                "sales_amount": 119663165.0
+              }
+            },
+            {
+              "actual": {
+                "category_level1": "手机数码",
+                "sales_amount": 156487561.94
+              },
+              "expected": {
+                "category_level1": "手机数码",
+                "sales_amount": 164378803.36
+              }
+            },
+            {
+              "actual": {
+                "category_level1": "服装服饰",
+                "sales_amount": 27539247.44
+              },
+              "expected": {
+                "category_level1": "服装服饰",
+                "sales_amount": 28881861.86
+              }
+            }
+          ],
+          "actual_sorted_rows": 5,
+          "expected_sorted_rows": 5
+        }
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 1409.3
+    },
+    {
+      "case_id": "F08",
+      "fault_type": "dimension_granularity_error",
+      "injection_mode": "inject_once",
+      "base_case_id": "v3_030",
+      "baseline": {
+        "base_case_id": "v3_030",
+        "baseline_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 100,
+        "result_comparison": {
+          "actual_row_count": 100,
+          "expected_row_count": 100,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "大区": "大区",
+            "促销类型": "促销类型",
+            "一级类目": "一级类目",
+            "销售额": "销售额"
+          },
+          "actual_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ],
+          "expected_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_once",
+        "mutation_name": "f08_dimension_granularity_error",
+        "original_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+        "injected_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+        "changed": true,
+        "expected_fault_behavior": "executable_wrong_result",
+        "expected_error_codes": [],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": true,
+        "execution_ok": true,
+        "actual_row_count": 20,
+        "result_comparison": {
+          "actual_row_count": 20,
+          "expected_row_count": 100,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": false,
+          "reason": "列数不一致：实际 3 列，预期 4 列",
+          "actual_columns": [
+            "大区",
+            "促销类型",
+            "销售额"
+          ],
+          "expected_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ]
+        }
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 70.57
+    },
+    {
+      "case_id": "F09",
+      "fault_type": "persistent_correction_failure",
+      "injection_mode": "inject_always",
+      "base_case_id": "v3_007",
+      "baseline": {
+        "base_case_id": "v3_007",
+        "baseline_sql": "SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 1,
+        "result_comparison": {
+          "actual_row_count": 1,
+          "expected_row_count": 1,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "total_item_quantity": "total_item_quantity"
+          },
+          "actual_columns": [
+            "total_item_quantity"
+          ],
+          "expected_columns": [
+            "total_item_quantity"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": true,
+        "mode": "inject_always",
+        "mutation_name": "f09_persistent_syntax_error",
+        "original_sql": "SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "injected_sql": "SELECT , COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "changed": true,
+        "expected_fault_behavior": "persistent_explain_error",
+        "expected_error_codes": [
+          1064
+        ],
+        "valid": true,
+        "failure_reason": "",
+        "explain_ok": false,
+        "mysql_error_code": 1064,
+        "error": "ProgrammingError: (asyncmy.errors.ProgrammingError) (1064, \"You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ', COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order W' at line 1\")\n[SQL: EXPLAIN FORMAT=JSON SELECT , COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:0",
+        "repeated_injection_changed": true,
+        "repeated_injection_error_code": 1064,
+        "repeated_injection_error": "ProgrammingError: (asyncmy.errors.ProgrammingError) (1064, \"You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ', COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order W' at line 1\")\n[SQL: EXPLAIN FORMAT=JSON SELECT , COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:0"
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 2.92
+    },
+    {
+      "case_id": "C01",
+      "fault_type": "normal_control",
+      "injection_mode": "no_injection",
+      "base_case_id": "v3_007",
+      "baseline": {
+        "base_case_id": "v3_007",
+        "baseline_sql": "SELECT COALESCE(SUM(total_item_quantity), 0) AS total_item_quantity FROM fact_order WHERE order_status = '已完成' AND pay_time >= '2025-01-01 00:00:00' AND pay_time < '2026-01-01 00:00:00'",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 1,
+        "result_comparison": {
+          "actual_row_count": 1,
+          "expected_row_count": 1,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "total_item_quantity": "total_item_quantity"
+          },
+          "actual_columns": [
+            "total_item_quantity"
+          ],
+          "expected_columns": [
+            "total_item_quantity"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": false,
+        "mode": "no_injection",
+        "changed": false,
+        "expected_fault_behavior": "no_injection",
+        "valid": true,
+        "failure_reason": ""
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 0.01
+    },
+    {
+      "case_id": "C02",
+      "fault_type": "normal_control",
+      "injection_mode": "no_injection",
+      "base_case_id": "v3_012",
+      "baseline": {
+        "base_case_id": "v3_012",
+        "baseline_sql": "SELECT dp.category_level1 AS category_level1, SUM(fod.total_sales_amount) AS sales_amount FROM fact_order fo JOIN fact_order_detail fod ON fo.order_sn = fod.order_sn JOIN dim_product dp ON fod.product_id = dp.product_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2025-01-01 00:00:00' AND fo.pay_time < '2026-01-01 00:00:00' GROUP BY dp.category_level1 ORDER BY sales_amount DESC, dp.category_level1 ASC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 5,
+        "result_comparison": {
+          "actual_row_count": 5,
+          "expected_row_count": 5,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "category_level1": "category_level1",
+            "sales_amount": "sales_amount"
+          },
+          "actual_columns": [
+            "category_level1",
+            "sales_amount"
+          ],
+          "expected_columns": [
+            "category_level1",
+            "sales_amount"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": false,
+        "mode": "no_injection",
+        "changed": false,
+        "expected_fault_behavior": "no_injection",
+        "valid": true,
+        "failure_reason": ""
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 0.0
+    },
+    {
+      "case_id": "C03",
+      "fault_type": "normal_control",
+      "injection_mode": "no_injection",
+      "base_case_id": "v3_030",
+      "baseline": {
+        "base_case_id": "v3_030",
+        "baseline_sql": "SELECT ds.region AS `大区`, dp.promo_type AS `促销类型`, dprod.category_level1 AS `一级类目`, ROUND(SUM(fod.total_sales_amount), 2) AS `销售额` FROM fact_order fo JOIN fact_order_detail fod ON fod.order_sn = fo.order_sn JOIN dim_product dprod ON dprod.product_id = fod.product_id JOIN dim_store ds ON ds.store_id = fo.store_id JOIN dim_user du ON du.user_id = fo.user_id LEFT JOIN dim_promotion dp ON dp.promo_id = fo.promo_id WHERE fo.order_status = '已完成' AND fo.pay_time >= '2026-01-01 00:00:00' AND fo.pay_time < '2027-01-01 00:00:00' AND du.user_level = '钻石会员' GROUP BY ds.region, dp.promo_type, dprod.category_level1 ORDER BY ds.region, dp.promo_type, 销售额 DESC",
+        "explain_ok": true,
+        "explain_error": null,
+        "execution_ok": true,
+        "execution_error": null,
+        "actual_row_count": 100,
+        "result_comparison": {
+          "actual_row_count": 100,
+          "expected_row_count": 100,
+          "tolerance": "0.000001",
+          "null_equals_zero": false,
+          "row_order_ignored": true,
+          "column_order_ignored": true,
+          "match": true,
+          "reason": "结果一致（已忽略行/列顺序与列别名，NULL 与 0 严格区分）",
+          "column_mapping": {
+            "大区": "大区",
+            "促销类型": "促销类型",
+            "一级类目": "一级类目",
+            "销售额": "销售额"
+          },
+          "actual_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ],
+          "expected_columns": [
+            "大区",
+            "促销类型",
+            "一级类目",
+            "销售额"
+          ],
+          "max_abs_diff": 0.0,
+          "mismatch_examples": []
+        },
+        "valid": true,
+        "failure_reason": ""
+      },
+      "injection": {
+        "applied": false,
+        "mode": "no_injection",
+        "changed": false,
+        "expected_fault_behavior": "no_injection",
+        "valid": true,
+        "failure_reason": ""
+      },
+      "status": "OK",
+      "failure_reason": "",
+      "latency_ms": 0.0
+    }
+  ]
+}

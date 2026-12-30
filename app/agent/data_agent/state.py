@@ -183,7 +183,11 @@ class DataAgentState(TypedDict):
     sql_query_semantic_validation: NotRequired[dict[str, Any] | None]
     sql_query_semantic_status: NotRequired[str | None]  # passed / failed / not_verified / not_applicable / ambiguous
     sql_query_semantic_errors: NotRequired[list[dict[str, Any]]]  # 进入纠错链路的查询语义错误
-    sql_semantic_report: NotRequired[dict[str, Any] | None]  # 指标语义 + 查询语义统一报告
+    # JOIN Relation Validation V2.0：实际 ON 等值字段对与可信表关系的结构化校验
+    sql_join_relation_validation: NotRequired[dict[str, Any] | None]
+    sql_join_relation_status: NotRequired[str | None]  # passed / failed / not_verified / not_applicable
+    sql_join_relation_errors: NotRequired[list[dict[str, Any]]]  # 进入纠错链路的 JOIN 关系错误
+    sql_semantic_report: NotRequired[dict[str, Any] | None]  # JOIN 关系 + 指标语义 + 查询语义统一报告
 
     # ================ 5. 数据执行与结果输出层 (新增) ================
     sql_result: list[dict[str, Any]] | str | None  # SQL 在业务库执行后返回的真实数据结果 (list[dict])
